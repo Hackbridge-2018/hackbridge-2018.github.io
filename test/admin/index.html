@@ -35,8 +35,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <section id="gate" class="panel stack" style="max-width:560px">
     <span class="lbl">Committee only</span>
     <h1>Committee <em>dashboard.</em></h1>
-    <p class="muted" id="gateText">Log in on the account page first, then come back here.</p>
-    <a class="btn solid" href="../account/" id="gateBtn">Go to log in</a>
+    <p class="muted" id="gateText">Committee members log in with their email. We'll send you a link.</p>
+    <form id="loginForm" class="stack">
+      <label class="f">Email<input type="email" id="email" autocomplete="email" required></label>
+      <button class="btn solid" type="submit" id="loginBtn">Email me a login link</button>
+    </form>
+    <div id="loginMsg" class="msg" hidden></div>
   </section>
 
   <section id="app" hidden>
@@ -91,14 +95,25 @@ const { sb, C, esc, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
 let rows = [], privKey = null, publicKey = null;
 
-function gate(text, btn) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#gateBtn').hidden = !btn; }
+function gate(text, showForm) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#loginForm').hidden = !showForm; }
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#loginMsg'), email = $('#email').value.trim();
+  $('#loginBtn').disabled = true;
+  const { error } = await HB.sendLoginLink(email);
+  $('#loginBtn').disabled = false;
+  m.hidden = false;
+  if (error) { m.className = 'msg bad'; m.textContent = 'Could not send the link: ' + error.message; }
+  else { m.className = 'msg ok'; m.textContent = `Check your inbox at ${email} and open the link on this device.`; }
+});
 
 HB.onSession(async (session) => {
   const user = session?.user;
-  if (!user) return gate('Log in on the account page first, then come back here.', true);
+  if (!user || user.is_anonymous) return gate('Committee members log in with their email. We\'ll send you a link.', true);
+  if (/access_token/.test(location.hash)) history.replaceState(null, '', location.pathname);
   $('#me').hidden = false; $('#meEmail').textContent = user.email || '';
   const { data: isAdmin } = await sb.rpc('is_admin');
-  if (!isAdmin) return gate('This account is not on the committee list. Ask an owner to add you in Supabase.', false);
+  if (!isAdmin) return gate(`${user.email} is not on the committee list yet. Ask an owner to add you in Supabase.`, false);
   $('#gate').hidden = true; $('#app').hidden = false;
   await Promise.all([loadRows(), loadSettings()]);
 });

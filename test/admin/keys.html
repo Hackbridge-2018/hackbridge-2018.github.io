@@ -28,8 +28,8 @@ ol{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px}
 <main class="wrap wrapn noprint">
   <section id="gate" class="panel stack">
     <h1>Encryption <em>key.</em></h1>
-    <p class="muted" id="gateText">Log in on the account page first, then come back here.</p>
-    <a class="btn solid" href="../account/" id="gateBtn">Go to log in</a>
+    <p class="muted" id="gateText">Log in on the committee dashboard first, then come back here.</p>
+    <a class="btn solid" href="./" id="gateBtn">Go to the dashboard</a>
   </section>
 
   <section id="app" class="stack" hidden style="gap:22px">
@@ -78,7 +78,7 @@ const $ = (s) => document.querySelector(s);
 let pair = null, existing = null;
 
 HB.onSession(async (session) => {
-  if (!session?.user) return;
+  if (!session?.user || session.user.is_anonymous) return;
   const { data: isAdmin } = await sb.rpc('is_admin');
   if (!isAdmin) { $('#gateText').textContent = 'This account is not on the committee list.'; $('#gateBtn').hidden = true; return; }
   $('#gate').hidden = true; $('#app').hidden = false;
