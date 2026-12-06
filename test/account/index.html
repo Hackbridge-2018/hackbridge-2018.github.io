@@ -63,9 +63,9 @@ details.edit .stack{padding:0 16px 16px}
 
   <!-- ===== My profile ===== -->
   <section id="profile" data-tab hidden>
-    <div class="layout">
+    <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
       <div class="stack" style="gap:28px">
-        <div><span class="lbl">Three steps</span><h2 style="margin-top:8px">Your teammate <em>profile.</em></h2>
+        <div><span class="lbl">Two steps</span><h2 style="margin-top:8px">Your <em>profile.</em></h2>
           <p class="small" style="margin-top:10px">No sign-up needed. Your profile is saved in this browser: come back on the same browser to edit it.</p></div>
 
         <div class="step" id="step1">
@@ -73,12 +73,12 @@ details.edit .stack{padding:0 16px 16px}
           <div class="stack">
             <h3>Upload your CV</h3>
             <label class="check"><input type="checkbox" id="consentStore">
-              <span>I agree that Hackbridge stores my CV and profile for up to <span class="years">10</span> years after my last login.
-                <small>Your CV is encrypted in your browser before upload: only the Hackbridge committee can open it. <a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
+              <span>I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.
+                <small>Your CV is encrypted in your browser before upload: only the Hackbridge committee can open it. Stored for up to <span class="years">10</span> years after your last login, or until you delete it. <a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
             <div id="cvCurrent" class="cvrow" hidden></div>
             <label class="drop" id="drop" for="cvFile">
               <b id="dropTitle">Choose a PDF or drop it here</b>
-              <span class="small">PDF, up to <span id="maxMb">10</span> MB. We read it to fill in your card, then encrypt it.</span>
+              <span class="small">PDF, up to <span id="maxMb">10</span> MB. Encrypted in your browser before upload.</span>
               <input type="file" id="cvFile" accept="application/pdf,.pdf" hidden>
             </label>
             <div id="cvMsg" class="msg" hidden></div>
@@ -88,41 +88,10 @@ details.edit .stack{padding:0 16px 16px}
         <div class="step" id="step2">
           <div class="num">2</div>
           <div class="stack">
-            <h3>Choose a track</h3>
+            <h3>What positions are you interested in?</h3>
+            <p class="small">Pick any that apply. This helps recruiter companies find the right people.</p>
             <div class="tracks" id="tracks"></div>
           </div>
-        </div>
-
-        <div class="step" id="step3">
-          <div class="num">3</div>
-          <div class="stack">
-            <h3>Your idea <span class="small">(optional)</span></h3>
-            <textarea id="idea" maxlength="1500" placeholder="What would you like to build? A sentence or two is plenty."></textarea>
-            <div class="count"><span id="ideaCount">0</span> / 1500</div>
-          </div>
-        </div>
-
-        <details class="edit" id="cardEdit">
-          <summary>Check your card details</summary>
-          <div class="stack">
-            <p class="small">Filled in from your CV. Fix anything that's wrong.</p>
-            <label class="f">Name<input type="text" id="f_full_name" maxlength="120"></label>
-            <div class="grid2">
-              <label class="f">University<input type="text" id="f_school" maxlength="160"></label>
-              <label class="f">Course<input type="text" id="f_course" maxlength="160"></label>
-            </div>
-            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea>
-              <small>Filled in from your CV when you upload it. Edit them, or write your own.</small></label>
-            <label class="f">How Hackbridge can reach you<input type="text" id="f_contact" maxlength="200" placeholder="email or @handle">
-              <small>Only used by Hackbridge to match you with teammates. Not shown on your card.</small></label>
-          </div>
-        </details>
-
-        <div class="stack">
-          <label class="check"><input type="checkbox" id="consentSponsors">
-            <span>Share my CV with Hackbridge partner companies <small>Optional. Partner companies may contact you about internships and jobs.</small></span></label>
-          <label class="check" hidden><input type="checkbox" id="published">
-            <span>Show my card in Find teammates <small>Anyone who opens this page can see it. Your CV is never shown.</small></span></label>
         </div>
 
         <div class="savebar"><button class="btn solid" id="save" type="button">Save profile</button><span id="saveMsg" class="small"></span></div>
@@ -134,12 +103,6 @@ details.edit .stack{padding:0 16px 16px}
         </div>
         <div id="confirmBox" class="msg bad" hidden></div>
       </div>
-
-      <aside class="preview">
-        <span class="lbl">Card preview</span>
-        <div id="preview"></div>
-        <p class="small" id="previewNote"></p>
-      </aside>
     </div>
   </section>
 
@@ -166,7 +129,6 @@ details.edit .stack{padding:0 16px 16px}
 {
 const { sb, C, esc, safeUrl, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
-const FIELDS = ['full_name','school','course','contact'];
 let user = null, profile = null, publicKey = null, teammates = [], track = 'All';
 
 $('#maxMb').textContent = C.MAX_CV_MB;
@@ -199,31 +161,25 @@ function cardHTML(p) {
 }
 
 // ---------- form <-> profile ----------
+// Selected positions are stored joined in the existing `track` column (no schema change).
 function formToProfile() {
-  const p = {};
-  FIELDS.forEach(k => p[k] = $('#f_' + k).value.trim());
-  p.highlights = $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
-  p.track = (document.querySelector('input[name=track]:checked') || {}).value || null;
-  p.idea = $('#idea').value.trim();
-  p.consent_store = $('#consentStore').checked;
-  p.consent_sponsors = $('#consentSponsors').checked;
-  p.card_published = $('#published').checked;
-  return p;
+  const positions = [...document.querySelectorAll('input[name=position]:checked')].map(el => el.value);
+  const consent = $('#consentStore').checked;
+  return {
+    track: positions.join(', ') || null,
+    consent_store: consent,
+    consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters
+    card_published: false,
+  };
 }
 function fillForm(p) {
-  FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
-  $('#f_highlights').value = (p.highlights || []).join('\n');
-  document.querySelectorAll('input[name=track]').forEach(r => r.checked = r.value === p.track);
-  $('#idea').value = p.idea || ''; $('#ideaCount').textContent = $('#idea').value.length;
-  $('#consentStore').checked = !!p.consent_store; $('#consentSponsors').checked = !!p.consent_sponsors; $('#published').checked = !!p.card_published;
+  const sel = (p.track || '').split(',').map(s => s.trim()).filter(Boolean);
+  document.querySelectorAll('input[name=position]').forEach(c => c.checked = sel.includes(c.value));
+  $('#consentStore').checked = !!p.consent_store;
 }
 function renderPreview() {
-  const p = formToProfile();
-  $('#preview').innerHTML = cardHTML(p);
-  $('#previewNote').textContent = 'This is a preview of your profile card.';
   $('#step1').classList.toggle('done', !!profile?.cv_path);
-  $('#step2').classList.toggle('done', !!p.track);
-  $('#step3').classList.toggle('done', !!p.idea);
+  $('#step2').classList.toggle('done', document.querySelector('input[name=position]:checked') != null);
 }
 function renderCv() {
   const has = !!profile?.cv_path;
@@ -233,9 +189,9 @@ function renderCv() {
   $('#delCv').disabled = !has;
 }
 
-// ---------- tracks ----------
-$('#tracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
-  `<label><input type="radio" name="track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+// ---------- positions (multi-select) ----------
+$('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
+  `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
 $('#trackF').innerHTML = ['All', ...C.TRACKS].map(t =>
   `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All tracks' : t)}</button>`).join('');
 
@@ -267,33 +223,6 @@ async function save(extra = {}, quiet = false) {
 $('#save').addEventListener('click', () => save());
 
 // ---------- CV upload ----------
-async function pdfText(buf) {
-  if (!window.pdfjsLib) return '';
-  const doc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
-  let out = '';
-  for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
-    const page = await doc.getPage(i);
-    const tc = await page.getTextContent();
-    out += tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
-  }
-  return out;
-}
-async function prefill(text) {
-  const { data, error } = await sb.functions.invoke('prefill', { body: { text } });
-  if (error) {
-    let m = 'We could not fill in your card automatically. Please check the details below.';
-    try { const b = await error.context.json(); if (b?.error) m = b.error; } catch {}
-    throw new Error(m);
-  }
-  return data.card;
-}
-function applyCard(card) {
-  // Only fill empty fields, so we never overwrite what the user typed.
-  FIELDS.forEach(k => { if (card[k] && !$('#f_' + k).value.trim()) $('#f_' + k).value = card[k]; });
-  if (card.email && !$('#f_contact').value.trim()) $('#f_contact').value = card.email;
-  if (card.highlights?.length && !$('#f_highlights').value.trim()) $('#f_highlights').value = card.highlights.slice(0, 3).join('\n');
-  $('#cardEdit').open = true; renderPreview();
-}
 async function handleFile(file) {
   const m = $('#cvMsg');
   if (!file) return;
@@ -304,22 +233,14 @@ async function handleFile(file) {
   $('#cvFile').disabled = true;
   try {
     const buf = await file.arrayBuffer();
-    msg(m, 'Reading your CV…', 'info');
-    let text = '';
-    try { text = await pdfText(buf); } catch { text = ''; }
-    let note = '';
-    if (text.trim().length > 80) {
-      msg(m, 'Filling in your card…', 'info');
-      try { applyCard(await prefill(text)); } catch (e) { note = e.message; }
-    } else note = 'This PDF has little readable text (it may be scanned), so please fill in your card by hand.';
     msg(m, 'Encrypting and uploading…', 'info');
     const enc = await HBCrypto.encryptFile(buf, publicKey);
     const path = `${user.id}/cv.enc`;
     const up = await sb.storage.from('cvs').upload(path, new Blob([enc], { type: 'application/octet-stream' }), { upsert: true, contentType: 'application/octet-stream' });
     if (up.error) throw new Error('Upload failed: ' + up.error.message);
-    const ok = await save({ consent_store: true, cv_path: path, cv_key_id: await HBCrypto.keyId(publicKey), cv_uploaded_at: new Date().toISOString() }, true);
+    const ok = await save({ consent_store: true, consent_sponsors: true, cv_path: path, cv_key_id: await HBCrypto.keyId(publicKey), cv_uploaded_at: new Date().toISOString() }, true);
     if (!ok) throw new Error('Your CV was uploaded but the profile did not save. Please press Save profile.');
-    msg(m, note ? 'CV uploaded and encrypted. ' + note : 'CV uploaded and encrypted. Your card is filled in: check it, choose a track, then save.', note ? 'info' : 'ok');
+    msg(m, 'CV uploaded and encrypted. Pick the positions you’re interested in, then press Save.', 'ok');
   } catch (e) {
     msg(m, e.message || 'Something went wrong. Please try again.', 'bad');
   } finally { $('#cvFile').disabled = false; }
@@ -333,7 +254,6 @@ drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
 // ---------- live preview ----------
 document.querySelector('#profile').addEventListener('input', renderPreview);
 document.querySelector('#profile').addEventListener('change', renderPreview);
-$('#idea').addEventListener('input', () => $('#ideaCount').textContent = $('#idea').value.length);
 
 // ---------- delete (with in-page confirmation) ----------
 function confirmThen(text, label, fn) {
