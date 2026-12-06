@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Committee · Hackbridge</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--bg2);margin:24px 0}
+.stats div{padding:18px 20px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats b{display:block;font:400 40px/1 var(--serif);margin-top:6px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.toolbar input[type=search]{flex:1 1 240px;width:auto}
+td.num,th.num{text-align:right;white-space:nowrap}
+.yes{color:var(--ok)}.no{color:var(--dim)}
+.keystate{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="../hackathon/">HACKBRIDGE</a>
+    <span class="where">Committee</span>
+    <div class="me" id="me" hidden><a class="btn sm" href="keys.html">Encryption key</a><span id="meEmail"></span><button class="btn sm" id="logout" type="button">Log out</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="gate" class="panel stack" style="max-width:560px">
+    <span class="lbl">Committee only</span>
+    <h1>Committee <em>dashboard.</em></h1>
+    <p class="muted" id="gateText">Log in on the account page first, then come back here.</p>
+    <a class="btn solid" href="../account/" id="gateBtn">Go to log in</a>
+  </section>
+
+  <section id="app" hidden>
+    <span class="lbl">Committee dashboard</span>
+    <h1 style="margin-top:8px">Profiles <em>&amp; CVs.</em></h1>
+    <div class="stats" id="stats"></div>
+
+    <div class="cols">
+      <div class="panel stack">
+        <h3>Private key</h3>
+        <p class="small">Needed to open CVs. It stays in this browser tab only and is forgotten when you close or reload the page. It is never uploaded.</p>
+        <div class="keystate"><span id="keyState" class="msg">No key loaded</span><button class="btn sm" id="forget" type="button" hidden>Forget key</button></div>
+        <textarea id="pem" rows="4" placeholder="-----BEGIN PRIVATE KEY----- …" spellcheck="false" autocomplete="off"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn line" id="loadKey" type="button">Load pasted key</button>
+          <label class="btn" for="pemFile">Load key file</label><input type="file" id="pemFile" accept=".pem,.txt" hidden></div>
+      </div>
+      <div class="panel stack">
+        <h3>Retention</h3>
+        <p class="small">Accounts with no login for longer than this are listed here so you can delete them with their CVs.</p>
+        <div style="display:flex;gap:10px;align-items:center"><input type="number" id="years" min="1" max="50" style="width:110px"><span class="small">years after last login</span><button class="btn sm" id="saveYears" type="button">Save</button></div>
+        <div id="expired" class="small"></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, email, school, track…" aria-label="Search profiles">
+      <label class="check"><input type="checkbox" id="fSponsor"> Sponsor consent only</label>
+      <label class="check"><input type="checkbox" id="fCv"> Has CV</label>
+      <select id="fTrack" style="width:auto"></select>
+    </div>
+    <div class="toolbar" style="margin-top:0">
+      <button class="btn line sm" id="exportCsv" type="button">Export CSV (filtered)</button>
+      <button class="btn line sm" id="zipCvs" type="button">Download CVs (filtered, needs key)</button>
+      <span id="actMsg" class="small"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>University · course</th><th>Track</th><th>CV</th><th>Sponsors</th><th>Card</th><th>Last login</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="small" id="shown" style="margin-top:10px"></p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
+<script src="../assets/crypto.js"></script>
+<script>
+{
+const { sb, C, esc, fmtDate } = HB;
+const $ = (s) => document.querySelector(s);
+let rows = [], privKey = null, publicKey = null;
+
+function gate(text, btn) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#gateBtn').hidden = !btn; }
+
+HB.onSession(async (session) => {
+  const user = session?.user;
+  if (!user) return gate('Log in on the account page first, then come back here.', true);
+  $('#me').hidden = false; $('#meEmail').textContent = user.email || '';
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) return gate('This account is not on the committee list. Ask an owner to add you in Supabase.', false);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  await Promise.all([loadRows(), loadSettings()]);
+});
+$('#logout').addEventListener('click', HB.logout);
+
+async function loadSettings() {
+  const { data } = await sb.from('settings').select('key,value');
+  const m = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+  publicKey = m.cv_public_key || null;
+  $('#years').value = Number(m.retention_years ?? C.RETENTION_YEARS);
+  if (!publicKey) { $('#keyState').className = 'msg bad'; $('#keyState').textContent = 'No public key set yet: create one on the Encryption key page'; }
+  loadExpired();
+}
+async function loadRows() {
+  const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+  if (error) { $('#rows').innerHTML = `<tr><td colspan="9">${esc(error.message)}</td></tr>`; return; }
+  rows = data || []; render();
+}
+$('#fTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<option>${esc(t)}</option>`).join('');
+
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), t = $('#fTrack').value;
+  return rows.filter(r => (!$('#fSponsor').checked || r.consent_sponsors) && (!$('#fCv').checked || r.cv_path) &&
+    (t === 'All tracks' || r.track === t) &&
+    (!q || [r.full_name, r.email, r.school, r.course, r.track, r.headline].join(' ').toLowerCase().includes(q)));
+}
+function render() {
+  const n = (f) => rows.filter(f).length;
+  $('#stats').innerHTML = [['Accounts', rows.length], ['CVs', n(r => r.cv_path)], ['Sponsor consent', n(r => r.consent_sponsors && r.cv_path)], ['Cards shown', n(r => r.card_published)]]
+    .map(([l, v]) => `<div><span class="lbl">${l}</span><b>${v}</b></div>`).join('');
+  const list = filtered();
+  $('#rows').innerHTML = list.map(r => `<tr>
+    <td>${esc(r.full_name || '—')}</td><td>${esc(r.email)}</td>
+    <td>${esc([r.school, r.course].filter(Boolean).join(' · '))}</td><td>${esc(r.track || '')}</td>
+    <td>${r.cv_path ? `<span class="yes">${esc(fmtDate(r.cv_uploaded_at))}</span>` : '<span class="no">—</span>'}</td>
+    <td>${r.consent_sponsors ? '<span class="yes">Yes</span>' : '<span class="no">No</span>'}</td>
+    <td>${r.card_published ? '<span class="yes">Shown</span>' : '<span class="no">Hidden</span>'}</td>
+    <td>${esc(fmtDate(r.last_seen_at))}</td>
+    <td>${r.cv_path ? `<button class="btn sm" data-cv="${esc(r.id)}" type="button">Open CV</button>` : ''}</td></tr>`).join('')
+    || '<tr><td colspan="9" class="small">No profiles match.</td></tr>';
+  $('#shown').textContent = `Showing ${list.length} of ${rows.length}.`;
+}
+['#q', '#fSponsor', '#fCv', '#fTrack'].forEach(s => $(s).addEventListener('input', render));
+
+// ---------- private key ----------
+async function useKey(pem) {
+  try {
+    const k = await HBCrypto.importPrivatePem(pem);
+    if (publicKey && !(await HBCrypto.keysMatch(k, publicKey))) {
+      $('#keyState').className = 'msg info'; $('#keyState').textContent = 'Key loaded, but it does not match the current public key. It will only open CVs encrypted with an older key.';
+    } else { $('#keyState').className = 'msg ok'; $('#keyState').textContent = 'Key loaded for this tab'; }
+    privKey = k; $('#pem').value = ''; $('#forget').hidden = false;
+  } catch (e) { $('#keyState').className = 'msg bad'; $('#keyState').textContent = 'Could not read that key: ' + e.message; }
+}
+$('#loadKey').addEventListener('click', () => useKey($('#pem').value));
+$('#pemFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await useKey(await f.text()); e.target.value = ''; });
+$('#forget').addEventListener('click', () => { privKey = null; $('#forget').hidden = true; $('#keyState').className = 'msg'; $('#keyState').textContent = 'No key loaded'; });
+
+// ---------- CVs ----------
+const fname = (r) => ((r.full_name || r.email || r.id).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'cv') + '.pdf';
+async function decryptRow(r) {
+  const { data, error } = await sb.storage.from('cvs').download(r.cv_path);
+  if (error) throw new Error(error.message);
+  return HBCrypto.decryptFile(await data.arrayBuffer(), privKey);
+}
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#rows').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cv]'); if (!b) return;
+  if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
+  const r = rows.find(x => x.id === b.dataset.cv);
+  b.disabled = true; $('#actMsg').textContent = 'Decrypting…';
+  try { saveBlob(new Blob([await decryptRow(r)], { type: 'application/pdf' }), fname(r)); $('#actMsg').textContent = ''; }
+  catch (err) { $('#actMsg').textContent = 'Could not open this CV: ' + err.message; }
+  b.disabled = false;
+});
+$('#zipCvs').addEventListener('click', async () => {
+  if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
+  const list = filtered().filter(r => r.cv_path);
+  if (!list.length) { $('#actMsg').textContent = 'No CVs in the current filter.'; return; }
+  const zip = new JSZip(), used = new Set(); let done = 0, failed = 0;
+  for (const r of list) {
+    $('#actMsg').textContent = `Decrypting ${done + 1} of ${list.length}…`;
+    try { let n = fname(r); while (used.has(n)) n = n.replace(/\.pdf$/, '_.pdf'); used.add(n); zip.file(n, await decryptRow(r)); }
+    catch { failed++; }
+    done++;
+  }
+  saveBlob(await zip.generateAsync({ type: 'blob' }), `hackbridge-cvs-${new Date().toISOString().slice(0, 10)}.zip`);
+  $('#actMsg').textContent = `Downloaded ${done - failed} CVs` + (failed ? `, ${failed} could not be opened (different key?)` : '') + '. Only share with sponsors CVs that have sponsor consent.';
+});
+$('#exportCsv').addEventListener('click', () => {
+  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'track', 'idea', 'headline', 'contact', 'consent_sponsors', 'card_published', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
+  const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = [cols.join(','), ...filtered().map(r => cols.map(c => cell(r[c])).join(','))].join('\n');
+  saveBlob(new Blob(['﻿' + csv], { type: 'text/csv' }), `hackbridge-profiles-${new Date().toISOString().slice(0, 10)}.csv`);
+});
+
+// ---------- retention ----------
+$('#saveYears').addEventListener('click', async () => {
+  const y = Math.round(Number($('#years').value));
+  if (!(y >= 1 && y <= 50)) return;
+  const { error } = await sb.from('settings').upsert({ key: 'retention_years', value: y });
+  $('#expired').textContent = error ? 'Could not save: ' + error.message : 'Saved.';
+  loadExpired();
+});
+async function loadExpired() {
+  const { data, error } = await sb.rpc('expired_profiles');
+  if (error) { $('#expired').textContent = error.message; return; }
+  if (!data.length) { $('#expired').textContent = 'No accounts are past the retention period.'; return; }
+  $('#expired').innerHTML = `<p style="margin:8px 0">${data.length} account(s) past the retention period.</p><button class="btn danger sm" id="purge" type="button">Delete them and their CVs</button> <span id="purgeMsg"></span>`;
+  $('#purge').onclick = () => {
+    $('#purgeMsg').innerHTML = 'Sure? This cannot be undone. <button class="btn danger sm" id="purgeYes" type="button">Yes, delete</button>';
+    $('#purgeYes').onclick = async () => {
+      let ok = 0;
+      for (const r of data) {
+        if (r.cv_path) await sb.storage.from('cvs').remove([r.cv_path]);
+        const { error: e } = await sb.rpc('admin_delete_user', { target: r.id });
+        if (!e) ok++;
+      }
+      $('#expired').textContent = `Deleted ${ok} of ${data.length}.`; loadRows();
+    };
+  };
+}
+}
+</script>
+</body>
+</html>

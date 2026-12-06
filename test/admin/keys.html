@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encryption key · Hackbridge</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.wrapn{max-width:760px}
+ol{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:6px}
+#pemOut{min-height:260px;font:12px/1.4 ui-monospace,Menlo,monospace}
+@media print{header,.noprint{display:none!important}body{background:#fff;color:#000}#printArea{display:block!important}#printArea pre{white-space:pre-wrap;font-size:10px}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="../hackathon/">HACKBRIDGE</a>
+    <span class="where">Encryption key</span>
+    <div class="me"><a class="btn sm" href="./">Dashboard</a></div>
+  </div>
+</header>
+<main class="wrap wrapn noprint">
+  <section id="gate" class="panel stack">
+    <h1>Encryption <em>key.</em></h1>
+    <p class="muted" id="gateText">Log in on the account page first, then come back here.</p>
+    <a class="btn solid" href="../account/" id="gateBtn">Go to log in</a>
+  </section>
+
+  <section id="app" class="stack" hidden style="gap:22px">
+    <div><span class="lbl">Committee only</span><h1 style="margin-top:8px">CV encryption <em>key.</em></h1></div>
+    <div id="current" class="msg"></div>
+    <div class="panel stack">
+      <h3>How it works</h3>
+      <ol>
+        <li>This page creates a key pair in your browser. Nothing secret leaves this page.</li>
+        <li>The <b>public key</b> is saved to the platform. Participants' browsers use it to lock their CVs.</li>
+        <li>The <b>private key</b> unlocks CVs. Only you get it: save it in two password managers and print one copy.</li>
+        <li>If the private key is lost, no CV encrypted with it can ever be opened again. Nobody can recover it, including Supabase.</li>
+      </ol>
+    </div>
+    <div class="panel stack" id="genPanel">
+      <h3>1. Create a key pair</h3>
+      <p class="small" id="replaceWarn" hidden>A key already exists. Creating a new one means new CVs use the new key. Keep the old private key too: CVs uploaded before today still need it.</p>
+      <button class="btn solid" id="gen" type="button">Create key pair</button>
+    </div>
+    <div class="panel stack" id="savePanel" hidden>
+      <h3>2. Save the private key</h3>
+      <p class="small">Key ID <code id="kid"></code>. Copy this into two password managers (two committee members), then print one copy and lock it away.</p>
+      <textarea id="pemOut" readonly spellcheck="false"></textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn" id="copy" type="button">Copy</button>
+        <button class="btn" id="dl" type="button">Download .pem</button>
+        <button class="btn" id="print" type="button">Print</button>
+      </div>
+      <label class="check"><input type="checkbox" id="saved"> I have saved the private key in at least two places</label>
+      <h3>3. Turn on encryption</h3>
+      <button class="btn solid" id="publish" type="button" disabled>Save public key to the platform</button>
+      <div id="pubMsg" class="msg" hidden></div>
+    </div>
+  </section>
+</main>
+<div id="printArea"><h2>Hackbridge CV private key</h2><p id="printMeta"></p><pre id="printPem"></pre></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
+<script src="../assets/crypto.js"></script>
+<script>
+{
+const { sb } = HB;
+const $ = (s) => document.querySelector(s);
+let pair = null, existing = null;
+
+HB.onSession(async (session) => {
+  if (!session?.user) return;
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) { $('#gateText').textContent = 'This account is not on the committee list.'; $('#gateBtn').hidden = true; return; }
+  $('#gate').hidden = true; $('#app').hidden = false;
+  const { data } = await sb.from('settings').select('value,updated_at').eq('key', 'cv_public_key').maybeSingle();
+  existing = data?.value || null;
+  if (existing) {
+    $('#current').className = 'msg ok';
+    $('#current').textContent = `Encryption is on. Current key ID ${await HBCrypto.keyId(existing)}, set ${HB.fmtDate(data.updated_at)}.`;
+    $('#replaceWarn').hidden = false; $('#gen').textContent = 'Create a replacement key pair';
+  } else { $('#current').className = 'msg info'; $('#current').textContent = 'No key yet: participants cannot upload CVs until you finish the steps below.'; }
+});
+
+$('#gen').addEventListener('click', async () => {
+  $('#gen').disabled = true; $('#gen').textContent = 'Creating…';
+  pair = await HBCrypto.generateKeyPair();
+  $('#pemOut').value = pair.privatePem; $('#kid').textContent = pair.id;
+  $('#printPem').textContent = pair.privatePem; $('#printMeta').textContent = `Key ID ${pair.id} · created ${new Date().toLocaleDateString('en-GB')} · keep secret`;
+  $('#savePanel').hidden = false; $('#genPanel').hidden = true;
+});
+$('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(pair.privatePem); $('#copy').textContent = 'Copied'; } catch { $('#pemOut').select(); $('#copy').textContent = 'Selected: press Ctrl+C'; } });
+$('#dl').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pair.privatePem], { type: 'application/x-pem-file' })); a.download = `hackbridge-cv-private-key-${pair.id}.pem`; a.click(); });
+$('#print').addEventListener('click', () => window.print());
+$('#saved').addEventListener('change', e => $('#publish').disabled = !e.target.checked);
+$('#publish').addEventListener('click', async () => {
+  const check = await HBCrypto.keysMatch(await HBCrypto.importPrivatePem($('#pemOut').value), pair.publicJwk);
+  if (!check) { $('#pubMsg').hidden = false; $('#pubMsg').className = 'msg bad'; $('#pubMsg').textContent = 'Key check failed. Create the pair again.'; return; }
+  const { error } = await sb.from('settings').upsert({ key: 'cv_public_key', value: pair.publicJwk, updated_at: new Date().toISOString() });
+  $('#pubMsg').hidden = false;
+  if (error) { $('#pubMsg').className = 'msg bad'; $('#pubMsg').textContent = 'Could not save: ' + error.message; return; }
+  $('#pubMsg').className = 'msg ok'; $('#pubMsg').textContent = `Encryption is on with key ${pair.id}. Participants can now upload CVs. You can close this page.`;
+  $('#publish').disabled = true; $('#saved').disabled = true;
+});
+}
+</script>
+</body>
+</html>
