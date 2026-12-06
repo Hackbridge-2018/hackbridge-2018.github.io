@@ -111,23 +111,16 @@ details.edit .stack{padding:0 16px 16px}
               <label class="f">University<input type="text" id="f_school" maxlength="160"></label>
               <label class="f">Course<input type="text" id="f_course" maxlength="160"></label>
             </div>
-            <div class="grid2">
-              <label class="f">Year<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year"></label>
-              <label class="f">How teammates can reach you<input type="text" id="f_contact" maxlength="200" placeholder="email or @handle"></label>
-            </div>
-            <label class="f">One-line summary<input type="text" id="f_headline" maxlength="300"></label>
-            <label class="f">Highlights, one per line (up to 5)<textarea id="f_highlights" rows="5"></textarea></label>
-            <div class="grid2">
-              <label class="f">LinkedIn<input type="url" id="f_linkedin" placeholder="https://"></label>
-              <label class="f">GitHub<input type="url" id="f_github" placeholder="https://"></label>
-            </div>
-            <label class="f">Website<input type="url" id="f_website" placeholder="https://"></label>
+            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea>
+              <small>Filled in from your CV when you upload it. Edit them, or write your own.</small></label>
+            <label class="f">How Hackbridge can reach you<input type="text" id="f_contact" maxlength="200" placeholder="email or @handle">
+              <small>Only used by Hackbridge to match you with teammates. Not shown on your card.</small></label>
           </div>
         </details>
 
         <div class="stack">
           <label class="check"><input type="checkbox" id="consentSponsors">
-            <span>Share my CV with Hackbridge sponsors <small>Optional. Sponsors may contact you about internships and jobs.</small></span></label>
+            <span>Share my CV with Hackbridge partner companies <small>Optional. Partner companies may contact you about internships and jobs.</small></span></label>
           <label class="check"><input type="checkbox" id="published">
             <span>Show my card in Find teammates <small>Anyone who opens this page can see it. Your CV is never shown.</small></span></label>
         </div>
@@ -173,7 +166,7 @@ details.edit .stack{padding:0 16px 16px}
 {
 const { sb, C, esc, safeUrl, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
-const FIELDS = ['full_name','school','course','year_of_study','headline','contact'];
+const FIELDS = ['full_name','school','course','contact'];
 let user = null, profile = null, publicKey = null, teammates = [], track = 'All';
 
 $('#maxMb').textContent = C.MAX_CV_MB;
@@ -184,22 +177,24 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdel
 
 function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
 function initials(n) { return (n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?'; }
+// Show first name + last initial only, e.g. "Kunran C." — keeps the public card lighter on identity.
+function displayName(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'Your name';
+  if (parts.length === 1) return parts[0];
+  return parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.';
+}
 
 // ---------- card rendering (used for preview and teammate list) ----------
 function cardHTML(p) {
-  const sub = [p.course, p.school, p.year_of_study].filter(Boolean).map(esc).join(' · ');
-  const links = [['LinkedIn', p.links?.linkedin], ['GitHub', p.links?.github], ['Website', p.links?.website]]
-    .map(([l, u]) => { const s = safeUrl(u); return s ? `<a href="${esc(s)}" target="_blank" rel="noopener nofollow">${l}</a>` : ''; }).join('');
+  const sub = [p.course, p.school].filter(Boolean).map(esc).join(' · ');
   const hl = (p.highlights || []).filter(Boolean);
   return `<article class="tcard">
-    <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(p.full_name || 'Your name')}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
+    <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(displayName(p.full_name))}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
     <div class="body">
       <div>${p.track ? `<span class="tag">${esc(p.track)}</span>` : '<span class="tag none">Track not chosen</span>'}</div>
-      ${p.headline ? `<p>${esc(p.headline)}</p>` : ''}
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
-      ${p.contact ? `<div class="contact"><span class="lbl">Contact</span><br>${esc(p.contact)}</div>` : ''}
-      ${links ? `<div class="links">${links}</div>` : ''}
     </div></article>`;
 }
 
@@ -207,8 +202,7 @@ function cardHTML(p) {
 function formToProfile() {
   const p = {};
   FIELDS.forEach(k => p[k] = $('#f_' + k).value.trim());
-  p.highlights = $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5);
-  p.links = { linkedin: $('#f_linkedin').value.trim(), github: $('#f_github').value.trim(), website: $('#f_website').value.trim() };
+  p.highlights = $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
   p.track = (document.querySelector('input[name=track]:checked') || {}).value || null;
   p.idea = $('#idea').value.trim();
   p.consent_store = $('#consentStore').checked;
@@ -219,7 +213,6 @@ function formToProfile() {
 function fillForm(p) {
   FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
   $('#f_highlights').value = (p.highlights || []).join('\n');
-  $('#f_linkedin').value = p.links?.linkedin || ''; $('#f_github').value = p.links?.github || ''; $('#f_website').value = p.links?.website || '';
   document.querySelectorAll('input[name=track]').forEach(r => r.checked = r.value === p.track);
   $('#idea').value = p.idea || ''; $('#ideaCount').textContent = $('#idea').value.length;
   $('#consentStore').checked = !!p.consent_store; $('#consentSponsors').checked = !!p.consent_sponsors; $('#published').checked = !!p.card_published;
@@ -298,8 +291,7 @@ function applyCard(card) {
   // Only fill empty fields, so we never overwrite what the user typed.
   FIELDS.forEach(k => { if (card[k] && !$('#f_' + k).value.trim()) $('#f_' + k).value = card[k]; });
   if (card.email && !$('#f_contact').value.trim()) $('#f_contact').value = card.email;
-  if (card.highlights?.length && !$('#f_highlights').value.trim()) $('#f_highlights').value = card.highlights.join('\n');
-  [['linkedin'], ['github'], ['website']].forEach(([k]) => { if (card.links?.[k] && !$('#f_' + k).value.trim()) $('#f_' + k).value = card.links[k]; });
+  if (card.highlights?.length && !$('#f_highlights').value.trim()) $('#f_highlights').value = card.highlights.slice(0, 3).join('\n');
   $('#cardEdit').open = true; renderPreview();
 }
 async function handleFile(file) {
