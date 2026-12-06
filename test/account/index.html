@@ -48,7 +48,7 @@ details.edit .stack{padding:0 16px 16px}
     <span class="where">AI Hackathon 2027</span>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#profile">My profile</a><a href="#teammates">Find teammates</a>
+    <a href="#profile">My profile</a><a href="#teammates" hidden>Find teammates</a>
   </nav>
 </header>
 
@@ -121,7 +121,7 @@ details.edit .stack{padding:0 16px 16px}
         <div class="stack">
           <label class="check"><input type="checkbox" id="consentSponsors">
             <span>Share my CV with Hackbridge partner companies <small>Optional. Partner companies may contact you about internships and jobs.</small></span></label>
-          <label class="check"><input type="checkbox" id="published">
+          <label class="check" hidden><input type="checkbox" id="published">
             <span>Show my card in Find teammates <small>Anyone who opens this page can see it. Your CV is never shown.</small></span></label>
         </div>
 
@@ -220,7 +220,7 @@ function fillForm(p) {
 function renderPreview() {
   const p = formToProfile();
   $('#preview').innerHTML = cardHTML(p);
-  $('#previewNote').textContent = p.card_published ? 'Visible in Find teammates after you save.' : 'Not visible to others until you tick "Show my card" and save.';
+  $('#previewNote').textContent = 'This is a preview of your profile card.';
   $('#step1').classList.toggle('done', !!profile?.cv_path);
   $('#step2').classList.toggle('done', !!p.track);
   $('#step3').classList.toggle('done', !!p.idea);
@@ -378,7 +378,7 @@ $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-
 // ---------- routing ----------
 function route() {
   if (!user) return;
-  const id = location.hash === '#teammates' ? 'teammates' : 'profile';
+  const id = 'profile'; // Find teammates hidden for now — restore `location.hash === '#teammates' ? 'teammates' : 'profile'` to re-enable
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
