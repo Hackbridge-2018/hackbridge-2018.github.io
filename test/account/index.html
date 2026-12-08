@@ -39,6 +39,11 @@ details.edit .stack{padding:0 16px 16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .danger{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .count{font-size:12px;color:var(--dim);text-align:right}
+.teamrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 20px 18px}
+dialog.team{background:var(--paper);color:var(--ink);border:1px solid var(--line2);padding:22px;width:min(520px,92vw)}
+dialog.team::backdrop{background:rgba(0,0,0,.6)}
+.req{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
+.req q{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -48,7 +53,7 @@ details.edit .stack{padding:0 16px 16px}
     <span class="where">AI Hackathon 2027</span>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#profile">My profile</a><a href="#teammates" hidden>Find teammates</a><a href="#settings">Settings</a>
+    <a href="#profile">My profile</a><a href="#teammates">Find teammates</a><a href="#requests" id="reqTab">Requests</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -105,14 +110,23 @@ details.edit .stack{padding:0 16px 16px}
             </div>
             <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
             <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
-            <label class="f">Email recruiters can reach you at<input type="email" id="f_contact" maxlength="200"></label>
+            <label class="f">Your email (seen by recruiters, and by people you start contact with)<input type="email" id="f_contact" maxlength="200"></label>
             <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
+            <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and send you a team-up request. Your email stays hidden.</small></span></label>
           </div>
         </div>
 
         <div class="savebar"><button class="btn solid" id="save" type="button">Save profile</button><span id="saveMsg" class="small"></span></div>
 
       </div>
+    </div>
+  </section>
+
+  <!-- ===== Requests ===== -->
+  <section id="requests" data-tab hidden>
+    <div class="stack" style="gap:14px;max-width:720px">
+      <h2>Team-up <em>requests.</em></h2>
+      <div id="reqList" class="stack" style="gap:12px"></div>
     </div>
   </section>
 
@@ -133,13 +147,26 @@ details.edit .stack{padding:0 16px 16px}
   <section id="teammates" data-tab hidden>
     <span class="lbl">Find teammates</span>
     <h2 style="margin-top:8px">People looking for <em>a team.</em></h2>
-    <p class="muted" style="margin-top:10px;max-width:40em">Everyone here chose to show their card. Reach out using the contact on their card. Want to appear here? Upload your CV in My profile and tick "Show my card".</p>
+    <p class="muted" style="margin-top:10px;max-width:40em">Press Team up to send someone a short note. Want to appear here? Tick "Show my card on Teams" in My profile.</p>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search names, skills, ideas…" aria-label="Search teammates">
       <div id="trackF" style="display:flex;flex-wrap:wrap;gap:8px"></div>
     </div>
     <div class="cards" id="cards"></div>
   </section>
+
+  <dialog class="team" id="teamDlg">
+    <form method="dialog" class="stack" style="gap:12px" id="teamForm">
+      <h3 id="teamTitle">Team up</h3>
+      <textarea id="teamMsg" rows="4" maxlength="300" placeholder="I do frontend and want someone with robotics experience. Robotics track together?"></textarea>
+      <div class="count"><span id="teamCount">0</span> / 300</div>
+      <div id="teamErr" class="msg bad" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn sm" type="button" id="teamCancel">Cancel</button>
+        <button class="btn solid sm" type="submit" id="teamSend">Send request</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 <footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span></div></footer>
 
@@ -170,7 +197,7 @@ function displayName(full) {
 }
 
 // ---------- card rendering (used for preview and teammate list) ----------
-function cardHTML(p) {
+function cardHTML(p, extra = '') {
   const sub = [p.course, p.school].filter(Boolean).map(esc).join(' · ');
   const hl = (p.highlights || []).filter(Boolean);
   return `<article class="tcard">
@@ -180,7 +207,7 @@ function cardHTML(p) {
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
       ${linksHTML(p.links)}
-    </div></article>`;
+    </div>${extra}</article>`;
 }
 
 function linksHTML(l = {}) {
@@ -201,7 +228,7 @@ function formToProfile() {
     track: positions.join(', ') || null,
     consent_store: consent,
     consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters
-    card_published: false,
+    card_published: $('#published').checked,
     ...Object.fromEntries(FIELDS.map(k => [k, $('#f_' + k).value.trim() || null])),
     highlights: $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
     links: { ...(profile?.links || {}), linkedin: withScheme($('#f_linkedin').value.trim()), github: withScheme($('#f_github').value.trim()) },
@@ -211,6 +238,7 @@ function fillForm(p) {
   const sel = (p.track || '').split(',').map(s => s.trim()).filter(Boolean);
   document.querySelectorAll('input[name=position]').forEach(c => c.checked = sel.includes(c.value));
   $('#consentStore').checked = !!p.consent_store;
+  $('#published').checked = !!p.card_published;
   FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
   $('#f_highlights').value = (p.highlights || []).join('\n');
   $('#f_linkedin').value = p.links?.linkedin || '';
@@ -234,8 +262,8 @@ function renderCv() {
 // ---------- positions (multi-select) ----------
 $('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
   `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
-$('#trackF').innerHTML = ['All', ...C.TRACKS].map(t =>
-  `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All tracks' : t)}</button>`).join('');
+$('#trackF').innerHTML = ['All', ...(C.POSITIONS || [])].map(t =>
+  `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All' : t)}</button>`).join('');
 
 // ---------- load ----------
 async function loadProfile() {
@@ -367,24 +395,93 @@ async function loadTeammates() {
   if (error) { $('#cards').innerHTML = `<div class="empty">Could not load teammates: ${esc(error.message)}</div>`; return; }
   teammates = data || []; renderTeammates();
 }
+function teamAction(p) {
+  const r = p.request_status;
+  const inner = r === 'accepted' ? '<span class="small">Connected · see Requests</span>'
+    : r ? '<span class="small">Request sent</span>'
+    : `<button class="btn sm" type="button" data-team="${esc(p.id)}">Team up</button>`;
+  return `<div class="teamrow">${inner}</div>`;
+}
 function renderTeammates() {
   const q = $('#q').value.trim().toLowerCase();
-  const list = teammates.filter(p => (track === 'All' || p.track === track) &&
+  const list = teammates.filter(p => (track === 'All' || (p.track || '').split(', ').includes(track)) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
-  $('#cards').innerHTML = list.length ? list.map(cardHTML).join('')
-    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : 'Be the first: upload your CV in My profile and show your card.'}</p></div>`;
+  $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
+    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or position.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
 }
+
+// ---------- team-up requests (sent and answered through the `team` Edge Function) ----------
+async function teamCall(body) {
+  const { data, error } = await sb.functions.invoke('team', { body });
+  if (error) {
+    let m = 'Something went wrong. Please try again.';
+    try { const b = await error.context.json(); if (b?.error) m = b.error; } catch {}
+    throw new Error(m);
+  }
+  return data;
+}
+let teamTo = null;
+$('#cards').addEventListener('click', e => {
+  const b = e.target.closest('[data-team]'); if (!b) return;
+  teamTo = teammates.find(p => p.id === b.dataset.team);
+  $('#teamTitle').textContent = 'Team up with ' + displayName(teamTo.full_name);
+  $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
+  if (!profile?.full_name || !profile?.contact) msg($('#teamErr'), 'Add your name and email to your card in My profile first, so they know who you are.', 'bad');
+  $('#teamDlg').showModal();
+});
+$('#teamMsg').addEventListener('input', () => $('#teamCount').textContent = $('#teamMsg').value.length);
+$('#teamCancel').addEventListener('click', () => $('#teamDlg').close());
+$('#teamForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#teamMsg').value.trim();
+  if (!text) { msg($('#teamErr'), 'Write a short note first.', 'bad'); return; }
+  $('#teamSend').disabled = true;
+  try {
+    await teamCall({ action: 'send', to: teamTo.id, message: text });
+    teamTo.request_status = 'sent'; renderTeammates(); $('#teamDlg').close();
+  } catch (err) { msg($('#teamErr'), err.message, 'bad'); }
+  finally { $('#teamSend').disabled = false; }
+});
+
+let requests = [];
+async function loadRequests() {
+  const { data, error } = await sb.rpc('my_team_requests');
+  if (error) { $('#reqList').innerHTML = `<div class="empty">Could not load requests: ${esc(error.message)}</div>`; return; }
+  requests = data || [];
+  const waiting = requests.filter(r => r.incoming && r.status === 'pending').length;
+  $('#reqTab').textContent = waiting ? `Requests (${waiting})` : 'Requests';
+  renderRequests();
+}
+function renderRequests() {
+  $('#reqList').innerHTML = requests.length ? requests.map(r => {
+    const who = esc(displayName(r.full_name));
+    const sub = [r.course, r.school, r.track].filter(Boolean).map(esc).join(' · ');
+    const mail = r.contact ? `<a href="mailto:${esc(r.contact)}">${esc(r.contact)}</a>` : '';
+    const foot = r.status === 'accepted' ? `<p>Connected · ${mail}</p>`
+      : r.incoming ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-answer="${esc(r.id)}" data-accept="1">Start contact</button><button class="btn sm" type="button" data-answer="${esc(r.id)}" data-accept="">Decline contact</button></div>`
+      : '<p class="small">Waiting for a reply</p>';
+    return `<div class="req"><div><b>${r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up'}</b><div class="small">${sub}</div></div>
+      <q>${esc(r.message)}</q>${foot}</div>`;
+  }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Team up.</p></div>';
+}
+$('#reqList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-answer]'); if (!b) return;
+  b.disabled = true;
+  try { await teamCall({ action: 'respond', id: b.dataset.answer, accept: !!b.dataset.accept }); await loadRequests(); }
+  catch (err) { b.disabled = false; alert(err.message); }
+});
+
 $('#q').addEventListener('input', renderTeammates);
 $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
 
 // ---------- routing ----------
 function route() {
   if (!user) return;
-  // Find teammates hidden for now — add 'teammates' back to this list to re-enable
-  const id = ['settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
+  const id = ['teammates', 'requests', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
+  if (id === 'requests') loadRequests();
 }
 window.addEventListener('hashchange', route);
 
@@ -403,6 +500,7 @@ HB.onSession(async (session) => {
   if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#profile');
   route();
   await loadProfile();
+  loadRequests();
 });
 }
 </script>
