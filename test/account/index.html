@@ -205,7 +205,7 @@ function cardHTML(p, extra = '') {
   return `<article class="tcard">
     <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(displayName(p.full_name))}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
     <div class="body">
-      <div>${[p.hack_track, p.track].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join(' ') || '<span class="tag none">No track or positions chosen</span>'}</div>
+      <div>${p.hack_track ? `<span class="tag">${esc(p.hack_track)}</span>` : '<span class="tag none">No track chosen</span>'}</div>
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
       ${linksHTML(p.links)}
