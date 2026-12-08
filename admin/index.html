@@ -73,7 +73,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <span id="actMsg" class="small"></span>
     </div>
     <div class="scroll"><table>
-      <thead><tr><th>Name</th><th>Email</th><th>University · course</th><th>Track</th><th>CV</th><th>Sponsors</th><th>Card</th><th>Last login</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Email</th><th>University · course</th><th>Track</th><th>CV</th><th>Sponsors</th><th>Card</th><th>Last login</th><th></th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <p class="small" id="shown" style="margin-top:10px"></p>
@@ -139,8 +139,9 @@ function render() {
     <td>${r.consent_sponsors ? '<span class="yes">Yes</span>' : '<span class="no">No</span>'}</td>
     <td>${r.card_published ? `<span class="yes">Shown</span> <button class="btn sm" data-hide="${esc(r.id)}" type="button">Hide</button>` : '<span class="no">Hidden</span>'}</td>
     <td>${esc(fmtDate(r.last_seen_at))}</td>
-    <td>${r.cv_path ? `<button class="btn sm" data-cv="${esc(r.id)}" type="button">Open CV</button>` : ''}</td></tr>`).join('')
-    || '<tr><td colspan="9" class="small">No profiles match.</td></tr>';
+    <td>${r.cv_path ? `<button class="btn sm" data-cv="${esc(r.id)}" type="button">Open CV</button>` : ''}</td>
+    <td><button class="btn danger sm" data-del="${esc(r.id)}" type="button">Delete</button></td></tr>`).join('')
+    || '<tr><td colspan="10" class="small">No profiles match.</td></tr>';
   $('#shown').textContent = `Showing ${list.length} of ${rows.length}.`;
 }
 ['#q', '#fSponsor', '#fCv', '#fTrack'].forEach(s => $(s).addEventListener('input', render));
@@ -177,6 +178,15 @@ $('#rows').addEventListener('click', async e => {
     const { error } = await sb.rpc('admin_hide_card', { target: h.dataset.hide });
     if (error) return alert(error.message);
     rows.find(x => x.id === h.dataset.hide).card_published = false; return render();
+  }
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    const r = rows.find(x => x.id === d.dataset.del);
+    if (!confirm(`Delete ${r.full_name || r.email || 'this account'} for good? This removes their account, card, CV and team requests. It cannot be undone.`)) return;
+    if (r.cv_path) { const x = await sb.storage.from('cvs').remove([r.cv_path]); if (x.error) return alert('Could not delete CV: ' + x.error.message); }
+    const { error } = await sb.rpc('admin_delete_user', { target: r.id });
+    if (error) return alert(error.message);
+    rows = rows.filter(x => x.id !== r.id); return render();
   }
   const b = e.target.closest('[data-cv]'); if (!b) return;
   if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
