@@ -10,5 +10,5 @@ window.HB_CONFIG = {
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
   PRIVACY_URL: "",          // link to your privacy notice once it is online, e.g. "../privacy/"
-  CONTACT_EMAIL: "hellohackbridge@gmail.com"
+  CONTACT_EMAIL: "hackbridge@cambridgesu.co.uk"
 };

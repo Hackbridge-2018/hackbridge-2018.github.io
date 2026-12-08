@@ -40,8 +40,6 @@ p{margin:0}.muted{color:var(--muted);font-weight:300}
 .btn:hover{border-color:var(--ink);background:rgba(255,255,255,.04)}
 .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.btn.solid:hover{background:var(--accent-hi)}
 .btn.line{border-color:var(--accent);color:var(--accent)}
-.note{font-size:13px;color:var(--muted);margin-top:18px}
-.note::before{content:"Draft · ";color:var(--accent)}
 
 /* header + tabs */
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -142,8 +140,8 @@ td:first-child{font:400 24px/1.2 var(--serif);padding-right:20px}td:last-child{t
 .banner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-bottom:18px;border:1px solid var(--accent);color:var(--accent);font-size:14px}
 
 /* lists, faq, pictures */
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.cols,.cols.two{grid-template-columns:1fr}}
 .box{border:1px solid var(--line);background:var(--paper);padding:26px}
 .box ul{margin:16px 0 0;padding:0;list-style:none}.box li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-weight:300}
 .box li a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
@@ -245,24 +243,21 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
       <div class="box"><h3>Pick a track</h3></div>
       <div class="box"><h3>Share your idea</h3></div>
     </div>
-    <div class="ctas"><a class="btn solid" href="../account/#teammates">Find teammates</a><a class="btn" href="../account/#profile">Create your teammate card</a></div>
+    <div class="ctas"><a class="btn solid" href="../account/#teammates">Find teammates</a><a class="btn" href="../account/?from=teams#profile">Create your teammate card</a></div>
   </div></div>
 </section>
 
 <!-- ============ RESOURCES ============ -->
 <section id="resources" data-tab>
   <div class="band"><div class="wrap">
-    <div class="head"><div><div class="eye">Resources</div><h2>Everything <em>you need.</em></h2></div>
-      <p>Links, what to bring and what to submit. Starter repos, datasets and API credits from partners will be added here before the event.</p></div>
-    <div class="cols">
+    <div class="head"><div><div class="eye">Resources</div><h2>Everything <em>you need.</em></h2></div></div>
+    <div class="cols two">
       <div class="box"><h3>Links</h3><ul><li><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a></li><li><a href="https://hackbridge.tech/" target="_blank" rel="noopener">Hackbridge website</a></li><li>Partner datasets, APIs and credits: coming soon</li></ul></div>
-      <div class="box"><h3>What to bring</h3><ul><li>Laptop and charger</li><li>Student or photo ID for registration</li><li>Headphones for focused work</li><li>Any accounts you'll need, set up in advance</li></ul></div>
-      <div class="box"><h3>What to submit</h3><ul><li>Project name and a two-sentence summary</li><li>Link to your code repository</li><li>A short demo video or live demo link</li><li>Your track, and the names of your team</li></ul></div>
+      <div class="box"><h3>Sponsors</h3><ul><li>To be announced</li></ul></div>
     </div>
-    <p class="note">the submission checklist is a suggestion until the judging format is set.</p>
     <h3 class="sub">Questions</h3>
     <div id="faq"></div>
-    <div class="mail"><code id="email">hellohackbridge@gmail.com</code><button class="btn" id="copy" type="button">Copy email</button></div>
+    <div class="mail"><code id="email">hackbridge@cambridgesu.co.uk</code><button class="btn" id="copy" type="button">Copy email</button></div>
   </div></div>
 </section>
 
@@ -271,7 +266,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
   <div class="band"><div class="wrap">
     <div class="head" style="grid-template-columns:1fr"><div><div class="eye">Recruiting</div><h2>Get noticed by <em>big tech, top startups and other companies hiring.</em></h2>
       <p class="muted" style="margin-top:14px">Hackbridge is partnered with many teams to give you priority in hiring.</p></div></div>
-    <div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="cols two">
       <div class="box"><h3>Upload your CV</h3><ul><li>Upload a PDF of your CV. No sign-up needed.</li></ul></div>
       <div class="box"><h3>Choose to share</h3><ul><li>Hackbridge respects your privacy: your CV is shared with partner companies only if you opt in.</li></ul></div>
     </div>
@@ -285,7 +280,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
   <nav><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
-  <p class="priv" id="privacy"><b>Privacy.</b> We store the CV, card details and email you give us. Your CV is read by our AI provider to fill in your card, and shared with partner companies only if you opt in. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you start contact with. Questions: <a href="mailto:hellohackbridge@gmail.com">hellohackbridge@gmail.com</a></p>
+  <p class="priv" id="privacy"><b>Privacy.</b> We store the CV, card details and email you give us. Your CV is read by our AI provider to fill in your card, and shared with partner companies only if you opt in. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you start contact with. Questions: <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p>
 </div></footer>
 
 <script>
