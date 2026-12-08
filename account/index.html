@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your profile · Hackbridge</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.login{max-width:520px;margin:clamp(20px,6vw,72px) auto 0}
+.login h1{margin-bottom:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3vw,40px);align-items:start}
+.preview{position:sticky;top:132px;display:grid;gap:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.preview{position:static}}
+.step{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px}
+.num{width:40px;height:40px;border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-size:22px}
+.step.done .num{background:var(--accent);color:var(--on)}
+.drop{border:1px dashed var(--line2);padding:26px 20px;text-align:center;cursor:pointer;display:grid;gap:8px;justify-items:center;background:var(--bg2)}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop b{font-weight:500}
+.cvrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);background:var(--bg2)}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.tracks{grid-template-columns:1fr}}
+.tracks label{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line2);cursor:pointer;min-height:48px}
+.tracks label:has(input:checked){border-color:var(--accent);background:rgba(154,163,255,.08)}
+.tracks input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+details.edit{border:1px solid var(--line);background:var(--bg2)}
+details.edit summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style:none;display:flex;justify-content:space-between}
+details.edit summary::after{content:"+";color:var(--accent)}details.edit[open] summary::after{content:"–"}
+details.edit .stack{padding:0 16px 16px}
+.savebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0}
+.toolbar input{flex:1 1 240px;width:auto}
+.chip{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line2);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.danger{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.count{font-size:12px;color:var(--muted);text-align:right}
+.teamrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 20px 18px}
+dialog.team{background:var(--paper);color:var(--ink);border:1px solid var(--line2);padding:22px;width:min(520px,92vw)}
+dialog.team::backdrop{background:rgba(0,0,0,.6)}
+.req{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
+.req q{color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="../hackathon/">HACKBRIDGE</a>
+    <span class="where">AI Hackathon 2027</span>
+  </div>
+  <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
+    <a href="#profile">My profile</a><a href="#teammates">Find teammates</a><a href="#requests" id="reqTab">Requests</a><a href="#settings">Settings</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- ===== Starting ===== -->
+  <section id="startView">
+    <div class="login panel stack">
+      <span class="lbl">Hackbridge</span>
+      <p class="muted" id="startMsg">Loading your profile…</p>
+    </div>
+  </section>
+
+  <!-- ===== My profile ===== -->
+  <section id="profile" data-tab hidden>
+    <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
+      <div class="stack" style="gap:28px">
+        <div><span class="lbl">Three steps</span><h1 class="vh">Your Hackbridge profile</h1><h2 style="margin-top:8px">Your <em>profile.</em></h2>
+          <p class="small" style="margin-top:10px">No sign-up needed. Your profile is saved in this browser: come back on the same browser to edit it.</p></div>
+
+        <div class="step" id="step1">
+          <div class="num">1</div>
+          <div class="stack">
+            <h3>Upload your CV</h3>
+            <label class="check"><input type="checkbox" id="consentStore">
+              <span>I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.
+                <small><a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
+            <div id="cvCurrent" class="cvrow" hidden></div>
+            <label class="drop" id="drop" for="cvFile">
+              <b id="dropTitle">Choose a PDF or drop it here</b>
+              <input type="file" id="cvFile" class="vh" accept="application/pdf,.pdf">
+            </label>
+            <div id="cvMsg" class="msg" hidden></div>
+            <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
+          </div>
+        </div>
+
+        <div class="step" id="step2">
+          <div class="num">2</div>
+          <div class="stack">
+            <div id="posQ"><h3>What positions are you interested in?</h3>
+            <div class="tracks" id="tracks"></div></div>
+            <div id="trackQ" hidden><h3>Which track are you most interested in?</h3>
+            <div class="tracks" id="hackTracks"></div></div>
+          </div>
+        </div>
+
+        <div class="step" id="step3">
+          <div class="num">3</div>
+          <div class="stack">
+            <h3>Check your card</h3>
+            <div id="preview"></div>
+            <label class="f">Name<input type="text" id="f_full_name" maxlength="120"></label>
+            <div class="grid2">
+              <label class="f">University<input type="text" id="f_school" maxlength="160"></label>
+              <label class="f">Course<input type="text" id="f_course" maxlength="160"></label>
+            </div>
+            <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
+            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
+            <label class="f">Your hackathon idea (optional)<textarea id="f_idea" rows="3" maxlength="500" placeholder="What would you like to build? Ideas help others decide to team up."></textarea></label>
+            <label class="f">Your email (seen by recruiters, and by people you connect with)<input type="email" id="f_contact" maxlength="200"></label>
+            <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
+            <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and send you a team-up request. Your email stays hidden.</small></span></label>
+          </div>
+        </div>
+
+        <div class="savebar"><button class="btn solid" id="save" type="button">Save profile</button><span id="saveMsg" class="small"></span></div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Requests ===== -->
+  <section id="requests" data-tab hidden>
+    <div class="stack" style="gap:14px;max-width:720px">
+      <h2>Team-up <em>requests.</em></h2>
+      <div id="reqList" class="stack" style="gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section id="settings" data-tab hidden>
+    <div class="stack" style="gap:18px;max-width:720px">
+      <h2>Settings</h2>
+      <div class="danger" style="border-top:0;padding-top:0">
+        <button class="btn danger sm" id="delCv" type="button">Delete my CV</button>
+        <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
+        <span id="dangerMsg" class="small"></span>
+      </div>
+      <div id="confirmBox" class="msg bad" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Find teammates ===== -->
+  <section id="teammates" data-tab hidden>
+    <span class="lbl">Find teammates</span>
+    <h2 style="margin-top:8px">People looking for <em>a team.</em></h2>
+    <p class="muted" style="margin-top:10px;max-width:40em">Press Team up to send someone a short note. To appear here and send requests, tick "Show my card on Teams" in My profile.</p>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search names, skills, ideas…" aria-label="Search teammates">
+      <div id="trackF" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <dialog class="team" id="teamDlg">
+    <form method="dialog" class="stack" style="gap:12px" id="teamForm">
+      <h3 id="teamTitle">Team up</h3>
+      <label class="vh" for="teamMsg">Your note</label>
+      <textarea id="teamMsg" rows="4" maxlength="300" placeholder="I do frontend and want someone with ML experience. AI for Science together?"></textarea>
+      <div class="count"><span id="teamCount">0</span> / 300</div>
+      <div id="teamErr" class="msg bad" hidden></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn sm" type="button" id="teamCancel">Cancel</button>
+        <button class="btn solid sm" type="submit" id="teamSend">Send request</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span><p class="priv" style="font-size:11.5px;line-height:1.6;margin-top:10px;max-width:760px" id="privacy"><b>Privacy.</b> Hackbridge, a Cambridge student society, is responsible for the data on this site. We store the CV, card details and email you give us. If you upload a CV, it is encrypted in your browser and shared with our partner companies who are hiring, and its text is read by Anthropic's AI (Claude) to fill in your card. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Data is stored with Supabase, and team-up emails are sent through Resend. We keep your data until you delete it in Settings, and delete accounts with no visit for 10 years. To see, correct or delete your data, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>. You can also complain to the UK Information Commissioner's Office (<a href="https://ico.org.uk/" target="_blank" rel="noopener">ico.org.uk</a>).</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
+<script src="../assets/crypto.js"></script>
+<script>
+{
+const { sb, C, esc, safeUrl, fmtDate } = HB;
+const $ = (s) => document.querySelector(s);
+let user = null, profile = null, publicKey = null, teammates = [], track = 'All';
+
+document.querySelectorAll('.years').forEach(e => e.textContent = C.RETENTION_YEARS);
+$('#footMail').textContent = C.CONTACT_EMAIL;
+if (C.PRIVACY_URL) { $('#privacyLink').href = C.PRIVACY_URL; $('#privacyLink').hidden = false; }
+// The pdf.js worker sees the CV before encryption, so it only runs if its hash matches (workers can't take `integrity`).
+const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const PDF_WORKER_SHA384 = 'SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2';
+let workerReady = null;
+function pdfWorker() {
+  return workerReady ??= fetch(PDF_WORKER).then(r => r.arrayBuffer()).then(async code => {
+    const h = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', code))));
+    if (h !== PDF_WORKER_SHA384) throw new Error('pdf.js worker failed its integrity check');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  });
+}
+
+function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+function initials(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (w.length ? w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '') : '?').toUpperCase(); }
+// Show first name + last initial only, e.g. "Kunran C." — keeps the public card lighter on identity.
+function displayName(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'Your name';
+  if (parts.length === 1) return parts[0];
+  return parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.';
+}
+
+// ---------- card rendering (used for preview and teammate list) ----------
+function cardHTML(p, extra = '') {
+  const sub = [p.course, p.school].filter(Boolean).map(esc).join(' · ');
+  const hl = (p.highlights || []).filter(Boolean);
+  return `<article class="tcard">
+    <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(displayName(p.full_name))}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
+    <div class="body">
+      <div>${p.hack_track ? `<span class="tag">${esc(p.hack_track)}</span>` : '<span class="tag none">No track chosen</span>'}</div>
+      ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+      ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
+      ${linksHTML(p.links)}
+    </div>${extra}</article>`;
+}
+
+function linksHTML(l = {}) {
+  // LinkedIn is still saved for recruiters; the card itself shows GitHub only.
+  const a = [['GitHub', l.github]].map(([n, u]) => [n, safeUrl(u || '')]).filter(([, u]) => u && isGithub(u))
+    .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`);
+  return a.length ? `<p class="small" style="display:flex;gap:14px">${a.join('')}</p>` : '';
+}
+
+// ---------- form <-> profile ----------
+const FIELDS = ['full_name', 'school', 'course', 'year_of_study', 'contact', 'idea'];
+const isGithub = (u) => { try { return ['github.com', 'www.github.com'].includes(new URL(u).hostname); } catch { return false; } };
+const withScheme = (v) => v ? safeUrl(/^https?:\/\//i.test(v) ? v : 'https://' + v) : '';
+// Selected positions are stored joined in the existing `track` column (no schema change).
+function formToProfile() {
+  const positions = [...document.querySelectorAll('input[name=position]:checked')].map(el => el.value);
+  const consent = $('#consentStore').checked;
+  return {
+    track: positions.join(', ') || null,
+    hack_track: document.querySelector('input[name=hack_track]:checked')?.value || null,
+    consent_store: consent,
+    consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters
+    card_published: $('#published').checked,
+    ...Object.fromEntries(FIELDS.map(k => [k, $('#f_' + k).value.trim() || null])),
+    highlights: $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
+    links: { ...(profile?.links || {}), linkedin: withScheme($('#f_linkedin').value.trim()), github: withScheme($('#f_github').value.trim()) },
+  };
+}
+function fillForm(p) {
+  const sel = (p.track || '').split(',').map(s => s.trim()).filter(Boolean);
+  document.querySelectorAll('input[name=position]').forEach(c => c.checked = sel.includes(c.value));
+  document.querySelectorAll('input[name=hack_track]').forEach(c => c.checked = c.value === p.hack_track);
+  $('#consentStore').checked = !!p.consent_store;
+  $('#published').checked = !!p.card_published;
+  FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
+  $('#f_highlights').value = (p.highlights || []).join('\n');
+  $('#f_linkedin').value = p.links?.linkedin || '';
+  $('#f_github').value = p.links?.github || '';
+}
+function renderPreview() {
+  $('#step1').classList.toggle('done', !!profile?.cv_path);
+  $('#step2').classList.toggle('done', document.querySelector(`input[name=${FROM_TEAMS ? 'hack_track' : 'position'}]:checked`) != null);
+  const p = formToProfile();
+  $('#step3').classList.toggle('done', !!p.full_name);
+  $('#preview').innerHTML = cardHTML(p);
+}
+function renderCv() {
+  const has = !!profile?.cv_path;
+  $('#cvCurrent').hidden = !has;
+  if (has) $('#cvCurrent').innerHTML = `<span>CV uploaded ${esc(fmtDate(profile.cv_uploaded_at))} · encrypted</span>`;
+  $('#dropTitle').textContent = has ? 'Replace your CV' : 'Choose a PDF or drop it here';
+  $('#delCv').disabled = !has;
+}
+
+// ---------- positions (multi-select) ----------
+$('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
+  `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+// Step 2 asks for a hackathon track, except when coming from the Recruiting tab (?from=recruiting),
+// which asks for positions instead.
+const FROM_TEAMS = new URLSearchParams(location.search).get('from') !== 'recruiting';
+$('#posQ').hidden = FROM_TEAMS; $('#trackQ').hidden = !FROM_TEAMS;
+$('#hackTracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
+  `<label><input type="radio" name="hack_track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+$('#trackF').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t =>
+  `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All' : t)}</button>`).join('');
+
+// ---------- load ----------
+async function loadProfile() {
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) { msg($('#cvMsg'), 'Could not load your profile: ' + error.message, 'bad'); return; }
+  profile = data || { id: user.id };
+  fillForm(profile); renderCv(); renderPreview();
+  const s = await sb.from('settings').select('value').eq('key', 'cv_public_key').maybeSingle();
+  publicKey = s.data?.value || null;
+  if (!publicKey) msg($('#cvMsg'), 'CV upload opens soon: the committee is still setting up encryption. You can fill in the rest now.', 'info');
+  sb.rpc('touch_last_seen').then(() => {});
+}
+
+// ---------- save ----------
+async function save(extra = {}, quiet = false) {
+  const p = { ...formToProfile(), ...extra };
+  const problem = p.card_published && !p.consent_store ? ['#consentStore', 'Tick the storage consent in step 1 before showing your card.']
+    : !p.consent_store && profile?.cv_path ? ['#consentStore', 'To withdraw storage consent, delete your CV first.']
+    : p.card_published && !p.full_name ? ['#f_full_name', 'Add your name before showing your card.']
+    : p.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
+    : p.links.github && !isGithub(p.links.github) ? ['#f_github', 'The GitHub link must be a github.com address.']
+    : null;
+  if (problem) { $('#saveMsg').textContent = problem[1]; $(problem[0]).scrollIntoView({ block: 'center' }); $(problem[0]).focus(); return false; }
+  $('#save').disabled = true; if (!quiet) $('#saveMsg').textContent = 'Saving…';
+  const { data, error } = await sb.from('profiles').update(p).eq('id', user.id).select().maybeSingle();
+  $('#save').disabled = false;
+  if (error || !data) { $('#saveMsg').textContent = 'Could not save: ' + (error?.message || 'please log in again'); return false; }
+  profile = data; renderCv(); renderPreview();
+  $('#saveMsg').textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return true;
+}
+// After saving, show it worked, then go back to the hackathon tab the student came from.
+$('#save').addEventListener('click', async () => {
+  if (!(await save())) return;
+  $('#saveMsg').textContent = 'Saved ✓ Taking you back…';
+  setTimeout(() => location.href = '../hackathon/#' + (FROM_TEAMS ? 'teams' : 'recruiting'), 1200);
+});
+
+// ---------- CV upload ----------
+async function pdfText(buf) {
+  if (!window.pdfjsLib) return '';
+  await pdfWorker();
+  const doc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+  let out = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    out += tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
+  }
+  return out;
+}
+async function prefill(text) {
+  const { data, error } = await sb.functions.invoke('prefill', { body: { text } });
+  if (error) {
+    let m = 'We could not fill in your card automatically. Please fill it in below.';
+    try { const b = await error.context.json(); if (b?.error) m = b.error; } catch {}
+    throw new Error(m);
+  }
+  return data.card;
+}
+// Fill in the card from the CV, but never overwrite what the student already typed.
+function applyCard(card) {
+  const fill = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+  FIELDS.forEach(k => fill('#f_' + k, card[k]));
+  fill('#f_contact', card.email);
+  fill('#f_highlights', card.highlights?.slice(0, 3).join('\n'));
+  fill('#f_linkedin', card.links?.linkedin);
+  fill('#f_github', card.links?.github);
+  renderPreview();
+}
+async function handleFile(file) {
+  const m = $('#cvMsg');
+  if (!file) return;
+  if (!$('#consentStore').checked) { msg(m, 'Please tick the consent box above, then choose your CV again.', 'bad'); return; }
+  if (!publicKey) { msg(m, 'CV upload is not open yet. Please try again soon.', 'info'); return; }
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { msg(m, 'Please choose a PDF file.', 'bad'); return; }
+  if (file.size > C.MAX_CV_MB * 1024 * 1024) { msg(m, `That file is over ${C.MAX_CV_MB} MB.`, 'bad'); return; }
+  if (new TextDecoder().decode(await file.slice(0, 5).arrayBuffer()) !== '%PDF-') { msg(m, 'That file is not a real PDF. Please export your CV as a PDF and try again.', 'bad'); return; }
+  $('#cvFile').disabled = true;
+  try {
+    const buf = await file.arrayBuffer();
+    msg(m, 'Reading your CV…', 'info');
+    let text = '', note = '';
+    try { text = await pdfText(buf); } catch {}
+    if (text.trim().length > 80) {
+      msg(m, 'Filling in your card…', 'info');
+      try { applyCard(await prefill(text)); } catch (e) { note = e.message; }
+    } else note = 'This PDF has little readable text (it may be scanned), so please fill in your card by hand.';
+    msg(m, 'Encrypting and uploading…', 'info');
+    const enc = await HBCrypto.encryptFile(buf, publicKey);
+    const path = `${user.id}/cv.enc`;
+    const up = await sb.storage.from('cvs').upload(path, new Blob([enc], { type: 'application/octet-stream' }), { upsert: true, contentType: 'application/octet-stream' });
+    if (up.error) throw new Error('Upload failed: ' + up.error.message);
+    const ok = await save({ consent_store: true, consent_sponsors: true, cv_path: path, cv_key_id: await HBCrypto.keyId(publicKey), cv_uploaded_at: new Date().toISOString() }, true);
+    if (!ok) throw new Error('Your CV was uploaded but the profile did not save. Please press Save profile.');
+    msg(m, note ? 'CV uploaded and encrypted. ' + note : `CV uploaded and encrypted. Your card is filled in below: check it, pick your ${FROM_TEAMS ? 'track' : 'positions'}, then press Save.`, note ? 'info' : 'ok');
+  } catch (e) {
+    msg(m, e.message || 'Something went wrong. Please try again.', 'bad');
+  } finally { $('#cvFile').disabled = false; }
+}
+$('#cvFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f); });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+
+// ---------- live preview ----------
+document.querySelector('#profile').addEventListener('input', renderPreview);
+document.querySelector('#profile').addEventListener('change', renderPreview);
+
+// ---------- delete (with in-page confirmation) ----------
+function confirmThen(text, label, fn) {
+  const box = $('#confirmBox');
+  box.hidden = false;
+  box.innerHTML = `<p style="margin-bottom:10px">${esc(text)}</p><button class="btn danger sm" id="yes" type="button">${esc(label)}</button> <button class="btn sm" id="no" type="button">Cancel</button>`;
+  $('#no').onclick = () => box.hidden = true;
+  $('#yes').onclick = async () => { box.hidden = true; await fn(); };
+  box.scrollIntoView({ block: 'nearest' });
+}
+$('#delCv').addEventListener('click', () => confirmThen('Delete your CV? Your card stays, but sponsors and the committee will no longer have your CV.', 'Delete CV', async () => {
+  const r = await sb.storage.from('cvs').remove([profile.cv_path]);
+  if (r.error) { $('#dangerMsg').textContent = 'Could not delete: ' + r.error.message; return; }
+  const { data, error } = await sb.from('profiles').update({ cv_path: null, cv_key_id: null, cv_uploaded_at: null }).eq('id', user.id).select().maybeSingle();
+  if (error) { $('#dangerMsg').textContent = 'File deleted, but profile not updated: ' + error.message; return; }
+  profile = data; renderCv(); renderPreview(); $('#dangerMsg').textContent = 'CV deleted.';
+}));
+$('#delAcc').addEventListener('click', () => confirmThen('Delete your account? This removes your card, your profile and your CV for good.', 'Delete everything', async () => {
+  if (profile?.cv_path) { const r = await sb.storage.from('cvs').remove([profile.cv_path]); if (r.error) { $('#dangerMsg').textContent = 'Could not delete CV: ' + r.error.message; return; } }
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) { $('#dangerMsg').textContent = 'Could not delete account: ' + error.message; return; }
+  await sb.auth.signOut(); location.hash = ''; location.reload();
+}));
+
+// ---------- teammates ----------
+async function loadTeammates() {
+  $('#cards').innerHTML = '<p class="small">Loading…</p>';
+  const { data, error } = await sb.rpc('list_teammates');
+  if (error) { $('#cards').innerHTML = `<div class="empty">Could not load teammates: ${esc(error.message)}</div>`; return; }
+  teammates = data || []; renderTeammates();
+}
+function teamAction(p) {
+  const r = p.request_status;
+  const inner = r === 'accepted' ? '<span class="small">Connected · see Requests</span>'
+    : r ? '<span class="small">Request sent</span>'
+    : `<button class="btn sm" type="button" data-team="${esc(p.id)}">Team up</button>`;
+  return `<div class="teamrow">${inner}</div>`;
+}
+function renderTeammates() {
+  const q = $('#q').value.trim().toLowerCase();
+  const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
+    (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
+  $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
+    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : profile?.card_published ? 'Your card is live' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : profile?.card_published ? 'No one else has joined yet. Check back soon.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
+}
+
+// ---------- team-up requests (sent and answered through the `team` Edge Function) ----------
+async function teamCall(body) {
+  const { data, error } = await sb.functions.invoke('team', { body });
+  if (error) {
+    let m = 'Something went wrong. Please try again.';
+    try { const b = await error.context.json(); if (b?.error) m = b.error; } catch {}
+    throw new Error(m);
+  }
+  return data;
+}
+let teamTo = null;
+$('#cards').addEventListener('click', e => {
+  const b = e.target.closest('[data-team]'); if (!b) return;
+  teamTo = teammates.find(p => p.id === b.dataset.team);
+  $('#teamTitle').textContent = 'Team up with ' + displayName(teamTo.full_name);
+  $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
+  if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Teams" in My profile first, so they can see who you are.', 'bad');
+  $('#teamDlg').showModal();
+});
+$('#teamMsg').addEventListener('input', () => $('#teamCount').textContent = $('#teamMsg').value.length);
+$('#teamCancel').addEventListener('click', () => $('#teamDlg').close());
+$('#teamForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#teamMsg').value.trim();
+  if (!text) { msg($('#teamErr'), 'Write a short note first.', 'bad'); return; }
+  $('#teamSend').disabled = true;
+  try {
+    await teamCall({ action: 'send', to: teamTo.id, message: text });
+    teamTo.request_status = 'sent'; renderTeammates(); $('#teamDlg').close();
+  } catch (err) { msg($('#teamErr'), err.message, 'bad'); }
+  finally { $('#teamSend').disabled = false; }
+});
+
+let requests = [];
+async function loadRequests() {
+  const { data, error } = await sb.rpc('my_team_requests');
+  if (error) { $('#reqList').innerHTML = `<div class="empty">Could not load requests: ${esc(error.message)}</div>`; return; }
+  requests = data || [];
+  const waiting = requests.filter(r => r.incoming && r.status === 'pending').length;
+  $('#reqTab').textContent = waiting ? `Requests (${waiting})` : 'Requests';
+  renderRequests();
+}
+function renderRequests() {
+  $('#reqList').innerHTML = requests.length ? requests.map(r => {
+    const who = esc(displayName(r.full_name));
+    const sub = [r.course, r.school, r.hack_track].filter(Boolean).map(esc).join(' · ');
+    const mail = r.contact ? `<a href="mailto:${esc(r.contact)}">${esc(r.contact)}</a>` : '';
+    const foot = r.status === 'accepted' ? `<p>Connected · ${mail}</p>`
+      : r.incoming ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-answer="${esc(r.id)}" data-accept="1">Start contact</button><button class="btn sm" type="button" data-answer="${esc(r.id)}" data-accept="">Decline contact</button></div>`
+      : '<p class="small">Waiting for a reply</p>';
+    return `<div class="req"><div><b>${r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up'}</b><div class="small">${sub}</div></div>
+      <q>${esc(r.message)}</q>${foot}</div>`;
+  }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Team up.</p></div>';
+}
+$('#reqList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-answer]'); if (!b) return;
+  b.disabled = true;
+  try { await teamCall({ action: 'respond', id: b.dataset.answer, accept: !!b.dataset.accept }); await loadRequests(); }
+  catch (err) { b.disabled = false; alert(err.message); }
+});
+
+$('#q').addEventListener('input', renderTeammates);
+$('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
+
+// ---------- routing ----------
+function route() {
+  if (!user) return;
+  const id = ['teammates', 'requests', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
+  document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (id === 'teammates') loadTeammates();
+  if (id === 'requests') { $('#reqList').innerHTML = '<p class="small">Loading…</p>'; loadRequests(); }
+}
+window.addEventListener('hashchange', route);
+
+// ---------- start: no sign-up, an anonymous account is created for this browser ----------
+let starting = false;
+HB.onSession(async (session) => {
+  if (!session) {
+    if (starting) return;
+    starting = true;
+    const { error } = await sb.auth.signInAnonymously();
+    if (error) { $('#startMsg').textContent = 'CV upload is not open yet. Please try again later.'; console.error(error); }
+    return; // the new session arrives through onSession
+  }
+  user = session.user;
+  $('#startView').hidden = true; $('#tabs').hidden = false;
+  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#profile');
+  route();
+  await loadProfile();
+  loadRequests();
+});
+}
+</script>
+</body>
+</html>

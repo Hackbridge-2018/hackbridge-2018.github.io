@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackbridge AI Hackathon 2027</title>
+<meta name="description" content="Hackbridge × neXus AI Hackathon, 23–24 January 2027, Cambridge. World Model, AI for Science and AI for Business. Free entry, all disciplines welcome.">
+<meta name="theme-color" content="#0d0e11">
+<meta property="og:title" content="Hackbridge × neXus AI Hackathon 2027">
+<meta property="og:description" content="23–24 January 2027 · Cambridge, in person. Free entry, all disciplines welcome.">
+<meta property="og:image" content="https://hackbridge.tech/hackathon/img/hackathon-2027-cover-dark.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE   Hackbridge's own: quiet, confident, Cambridge. Same graphite + lavender as hackbridge.tech.
+   IDEA    The event poster's bridge built from code tokens; every page is a span of that bridge.
+   PICTURE The 2027 cover (a bridge drawn in code) leads; project cards reuse the code-texture.
+   COLOUR  Graphite #0d0e11 field, near-white ink, lavender #9aa3ff accent, navy #1b2a4a logo block.
+   TYPE    Cormorant Garamond display, Manrope body, small tracked labels as on the main site. */
+:root{--bg:#0d0e11;--bg2:#121419;--paper:#16181d;--ink:#eef0f3;--muted:#9aa0aa;--dim:#4a4f58;--accent:#9aa3ff;--accent-hi:#b6bcff;--on:#0d0e11;--navy:#1b2a4a;--line:rgba(255,255,255,.09);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}::selection{background:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,18px)}
+.lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.eye{display:flex;align-items:center;gap:14px;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:500;color:var(--accent)}
+.eye::before{content:"";width:40px;height:1px;background:currentColor;flex:none}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,7vw,96px);letter-spacing:-.01em;margin-top:22px}
+h2{font-size:clamp(34px,4.4vw,52px);margin-top:14px}
+h3{font-size:28px}
+h1 em,h2 em{font-style:italic;color:var(--accent)}
+p{margin:0}.muted{color:var(--muted);font-weight:300}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;font:500 12.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.22);color:var(--ink);background:none;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.btn:hover{border-color:var(--ink);background:rgba(255,255,255,.04)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.btn.solid:hover{background:var(--accent-hi)}
+.btn.line{border-color:var(--accent);color:var(--accent)}
+
+/* header + tabs */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:18px;height:72px}
+.logo{display:inline-flex;align-items:center;background:var(--navy);color:#fff;font-weight:700;font-size:14px;letter-spacing:.14em;padding:10px 14px 9px 16px;text-decoration:none;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);flex:none}
+.evname{font-family:var(--serif);font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{flex:none;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:6px 10px 5px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.chip.live{background:var(--accent);color:var(--on)}.chip.done{border-color:var(--dim);color:var(--muted)}
+.top .acct{margin-left:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin-bottom:-1px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:14px 14px 13px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+@media(max-width:900px){.evname{display:none}}
+@media(max-width:700px){.top{height:64px}}
+@media(max-width:520px){.top{gap:10px}.logo{font-size:12px;padding:9px 10px 8px 12px}.chip{font-size:10px;letter-spacing:.1em;padding:5px 7px 4px}.top .btn{padding-inline:14px;letter-spacing:.1em}.tabs a{padding:12px 9px 11px;letter-spacing:.08em}}
+@media(max-width:470px){.chip{display:none}}
+@media(max-width:360px){.top{gap:8px}.top .btn{padding-inline:10px;font-size:11px}}
+
+main>section{display:none}main>section.on{display:block;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.band{padding-block:clamp(48px,7vw,96px);border-bottom:1px solid var(--line)}
+.band.alt{background:var(--bg2)}
+.head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:end;margin-bottom:44px}
+.head p{color:var(--muted);font-weight:300;font-size:17px;max-width:38em}
+@media(max-width:760px){.head{grid-template-columns:1fr;gap:14px}}
+
+/* home hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center;padding-block:clamp(40px,6vw,80px)}
+.lede{margin-top:24px;font-size:clamp(16px,1.4vw,18px);line-height:1.7;color:var(--muted);font-weight:300;max-width:32em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.count{display:flex;gap:28px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.count b{display:block;font:400 clamp(38px,4vw,52px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.poster{position:relative;margin:0;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.45);background:#111}
+.poster img{display:block;width:100%;height:auto}
+.poster .dino{position:absolute;right:-18px;bottom:-22px;width:86px;height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.poster{order:-1;max-width:560px}}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);background:var(--bg2)}
+.facts div{padding:26px 24px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
+.facts b{display:block;margin-top:8px;font:400 26px/1.15 var(--serif)}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.track{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);padding:28px 26px 30px;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end}
+.track p{color:var(--muted);font-weight:300;margin-top:10px}
+.track .lbl{color:var(--accent);margin-bottom:auto}
+@media(max-width:860px){.tracks{grid-template-columns:1fr}.track{min-height:0}.track .lbl{margin-bottom:28px}}
+.code{position:absolute;inset:0;font:10.5px/1.45 var(--mono);color:var(--accent);opacity:.08;overflow:hidden;word-break:break-all;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000,transparent 75%);mask:linear-gradient(180deg,#000,transparent 75%)}
+.track>*:not(.code){position:relative}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:18px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted);padding-top:0}
+td:first-child{font:400 24px/1.2 var(--serif);padding-right:20px}td:last-child{text-align:right;white-space:nowrap;color:var(--accent)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.partners{display:flex;flex-wrap:wrap;gap:14px}
+.partner{flex:1 1 200px;min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px 22px;border:1px solid var(--line);background:var(--paper)}
+.partner b{font:400 28px/1 var(--serif)}
+.partner.open{border-style:dashed;background:none;text-decoration:none}.partner.open b{color:var(--muted)}.partner.open:hover{border-color:var(--accent)}.partner.open:hover b{color:var(--accent)}
+.cta-band{text-align:center}.cta-band .ctas{justify-content:center}.cta-band p{margin:16px auto 0;max-width:36em}
+
+/* schedule */
+.days{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+@media(max-width:860px){.days{grid-template-columns:1fr}}
+.day h3{padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.slot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.slot time{font:400 26px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;color:var(--accent)}
+.slot b{font-weight:500}.slot span{display:block;color:var(--muted);font-weight:300;font-size:15px}
+
+/* people */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.person{border:1px solid var(--line);background:var(--paper);padding:22px}
+.person .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);font-weight:600;letter-spacing:.06em;margin-bottom:18px}
+.person h4{margin:0;font:400 24px/1.15 var(--serif)}.person .role{color:var(--accent);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+.person.tba{border-style:dashed;background:none}.person.tba .av{background:none;border:1px dashed var(--dim);color:var(--dim)}.person.tba h4{color:var(--muted)}.person.tba .role{color:var(--dim)}
+.sub{margin:56px 0 22px}
+
+/* projects */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}
+.search{flex:1 1 260px;min-height:46px;padding:10px 16px;font:16px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:0}
+.search::placeholder{color:var(--dim)}
+.fbtn{min-height:44px;padding:10px 14px;font:500 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line);cursor:pointer}
+.fbtn:hover{color:var(--ink)}.fbtn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper)}
+.card.win{border-color:var(--accent)}
+.card .art{position:relative;height:150px;overflow:hidden;background:var(--bg2);border-bottom:1px solid var(--line)}
+.card .art .code{opacity:.22}
+.card .art h3{position:absolute;left:20px;right:20px;bottom:16px;font-size:30px}
+.prize{position:absolute;left:16px;top:14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:var(--accent);color:var(--on);padding:5px 9px 4px}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .body p{color:var(--muted);font-weight:300;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.meta .t{color:var(--accent)}
+.links{display:flex;gap:16px;margin-top:auto;padding-top:6px}.links a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-decoration:none}.links a:hover{color:var(--accent-hi)}
+.empty{border:1px dashed var(--dim);padding:clamp(32px,6vw,64px);text-align:center}
+.empty p{color:var(--muted);font-weight:300;max-width:30em;margin:12px auto 22px}
+.banner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-bottom:18px;border:1px solid var(--accent);color:var(--accent);font-size:14px}
+
+/* lists, faq, pictures */
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.cols,.cols.two{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);background:var(--paper);padding:26px}
+.box ul{margin:16px 0 0;padding:0;list-style:none}.box li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-weight:300}
+.box li a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font:400 24px/1.25 var(--serif)}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--accent);font-family:var(--sans);font-weight:300}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 22px;color:var(--muted);font-weight:300;max-width:46em}
+.mail{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.mail code{font:400 clamp(22px,3vw,30px)/1.2 var(--serif);overflow-wrap:anywhere}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,18vw,230px);grid-auto-flow:dense;gap:12px}
+.gallery button{padding:0;border:0;cursor:zoom-in;position:relative;overflow:hidden;background:var(--paper)}
+.gallery button:first-child{grid-column:span 2;grid-row:span 2}
+.gallery img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85);transition:transform .8s ease,filter .5s}
+.gallery button:hover img{transform:scale(1.03);filter:none}
+.gallery span{position:absolute;inset:auto 0 0;padding:30px 14px 12px;text-align:left;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#eef2f8;background:linear-gradient(transparent,rgba(8,9,11,.85))}
+@media(max-width:600px){.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:140px}}
+dialog{padding:0;border:0;background:rgba(8,9,11,.94);max-width:none;max-height:none;width:100vw;height:100vh;color:var(--ink)}
+dialog[open]{display:grid;grid-template-rows:1fr auto;place-items:center}
+dialog img{max-width:92vw;max-height:80vh;object-fit:contain}
+.lbar{display:flex;gap:10px;align-items:center;padding:16px}.lbar p{min-width:12em;text-align:center;color:var(--muted)}
+.tag{display:inline-block;font:400 clamp(30px,5vw,56px)/1 var(--serif);color:var(--accent);margin-top:8px;overflow-wrap:anywhere}
+
+footer{background:#08090b;padding-block:40px 48px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+footer .priv{flex-basis:100%;font-size:11.5px;line-height:1.6;color:var(--muted);max-width:760px}footer .priv a{color:inherit}
+footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-block;padding:4px 0;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none}footer nav a:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="https://hackbridge.tech/" aria-label="Hackbridge home">HACKBRIDGE</a>
+    <span class="evname">AI Hackathon 2027</span>
+    <span class="chip" id="status">Applications open</span>
+    <a class="btn line acct" href="../account/">My profile</a>
+    <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply</a>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Hackathon sections">
+    <a href="#home">Home</a><a href="#teams">Teams</a><a href="#recruiting">Recruiting</a><a href="#resources">Resources</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section id="home" data-tab class="on">
+  <div class="wrap hero">
+    <div>
+      <div class="eye">Hackbridge × neXus · Cambridge</div>
+      <h1>AI Hackathon <em>2027.</em></h1>
+      <p class="lede">Two days in Cambridge building with AI. Solve challenges in World Model, AI for Science and AI for Business, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
+      <div class="ctas">
+        <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+    <figure class="poster">
+      <img src="img/hackathon-2027-cover-dark.jpg" alt="Hackbridge AI Hackathon poster: a bridge drawn in code, 23–24 January 2027, Cambridge" width="1200" height="1104">
+      <img class="dino" src="img/nexus-dino.png" alt="" width="212" height="200">
+    </figure>
+  </div>
+  <div class="facts">
+    <div><span class="lbl">Date</span><b>23–24 Jan 2027</b></div>
+    <div><span class="lbl">Where</span><b>Cambridge, in person</b></div>
+    <div><span class="lbl">Entry</span><b>Free</b></div>
+    <div><span class="lbl">Teams</span><b>Solo or 2–4</b></div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <div class="head"><div><div class="eye">Tracks</div><h2>Three challenges, <em>one weekend.</em></h2></div>
+        <p>Pick the track that fits your idea. Each track has its own prize and its own judges, and partners will add challenge briefs, data and tools closer to the day.</p></div>
+      <div class="tracks">
+        <div class="track"><div class="code"></div><span class="lbl">Track 1</span><h3>World Model</h3></div>
+        <div class="track"><div class="code"></div><span class="lbl">Track 2</span><h3>AI for Science</h3></div>
+        <div class="track"><div class="code"></div><span class="lbl">Track 3</span><h3>AI for Business</h3></div>
+      </div>
+      <p class="muted" style="margin-top:18px;font-size:14px">Track details will be announced later.</p>
+    </div>
+  </div>
+
+  <div class="band cta-band">
+    <div class="wrap">
+      <h2>Ready to <em>build?</em></h2>
+      <p class="muted">Applications are reviewed on a rolling basis on Luma. You don't need a team yet: upload your CV to get a teammate card and find people to build with.</p>
+      <div class="ctas"><a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a><a class="btn" href="../account/#teammates">Find a team</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEAMS ============ -->
+<section id="teams" data-tab>
+  <div class="band"><div class="wrap">
+    <div class="head"><div><div class="eye">Teams</div><h2>Upload your CV, <em>find your team.</em></h2></div>
+      <p>Teams are 2–4 people, and plenty of people apply on their own. Upload your CV and we turn it into a teammate card, so others can find you and you can find them.</p></div>
+    <div class="cols">
+      <div class="box"><h3>Upload your CV</h3></div>
+      <div class="box"><h3>Pick a track</h3></div>
+      <div class="box"><h3>Share your idea</h3></div>
+    </div>
+    <div class="ctas"><a class="btn solid" href="../account/#teammates">Find teammates</a><a class="btn" href="../account/?from=teams#profile">Create your teammate card</a></div>
+  </div></div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section id="resources" data-tab>
+  <div class="band"><div class="wrap">
+    <div class="head"><div><div class="eye">Resources</div><h2>Everything <em>you need.</em></h2></div></div>
+    <div class="cols two">
+      <div class="box"><h3>Links</h3><ul><li><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a></li><li><a href="https://hackbridge.tech/" target="_blank" rel="noopener">Hackbridge website</a></li><li>Partner datasets, APIs and credits: coming soon</li></ul></div>
+      <div class="box"><h3>Sponsors</h3><ul><li>To be announced</li></ul></div>
+    </div>
+    <h3 class="sub">Questions</h3>
+    <div id="faq"></div>
+    <div class="mail"><a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit"><code id="email">hackbridge@cambridgesu.co.uk</code></a><button class="btn" id="copy" type="button">Copy email</button></div>
+  </div></div>
+</section>
+
+<!-- ============ RECRUITING ============ -->
+<section id="recruiting" data-tab>
+  <div class="band"><div class="wrap">
+    <div class="head" style="grid-template-columns:1fr"><div><div class="eye">Recruiting</div><h2>Get noticed by <em>big tech, top startups and other companies hiring.</em></h2>
+      <p class="muted" style="margin-top:14px">Hackbridge is partnered with many teams to give you priority in hiring.</p></div></div>
+    <div class="cols two">
+      <div class="box"><h3>Upload your CV</h3><ul><li>Upload a PDF of your CV. No sign-up needed.</li></ul></div>
+      <div class="box"><h3>Choose to share</h3><ul><li>Your CV is shared with partner companies only if you upload it and tick the consent box. You can delete it any time in Settings.</li></ul></div>
+    </div>
+    <div class="ctas"><a class="btn solid" href="../account/?from=recruiting#profile">Upload your CV</a></div>
+  </div></div>
+</section>
+</main>
+
+
+<footer><div class="wrap">
+  <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
+  <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
+  <span class="lbl">A Cambridge student society</span>
+  <p class="priv" id="privacy"><b>Privacy.</b> Hackbridge, a Cambridge student society, is responsible for the data on this site. We store the CV, card details and email you give us. If you upload a CV, it is encrypted in your browser and shared with our partner companies who are hiring, and its text is read by Anthropic's AI (Claude) to fill in your card. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Data is stored with Supabase, and team-up emails are sent through Resend. We keep your data until you delete it in Settings, and delete accounts with no visit for 10 years. To see, correct or delete your data, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>. You can also complain to the UK Information Commissioner's Office (<a href="https://ico.org.uk/" target="_blank" rel="noopener">ico.org.uk</a>).</p>
+</div></footer>
+
+<script>
+{
+/* ===== EDIT HERE: event data ===== */
+const START = new Date('2027-01-23T10:00:00Z'), END = new Date('2027-01-24T18:00:00Z');
+const FAQ = [
+  ['Who can apply?','Students and graduates from any university and any discipline. You don\'t need to be a computer scientist: science, business and design backgrounds make teams stronger.'],
+  ['How much does it cost?','Nothing. Entry is free.'],
+  ['Do I need a team?','No. Apply solo or with a team of 2–4. Upload your CV on your Hackbridge profile to get a teammate card and find people before the day.'],
+  ['Where exactly is it?','In person in Cambridge. The venue is shared with accepted participants on Luma.'],
+  ['Can I start building before the event?','Bring ideas, sketches and research, but write your project code during the hackathon so every team starts level.'],
+  ['How are projects judged?','Each track has its own judges. Expect criteria along the lines of technical depth, usefulness, originality and the quality of the demo.'],
+  ['How do I delete my data?','Open your Hackbridge profile, go to Settings, and press Delete my account. Your CV, card and requests are removed straight away. To just hide your card, untick "Show my card on Teams" in My profile.']
+];
+/* ===== end of event data ===== */
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOK = 'map sgd GPU ATG fit lmb RNA def 0x1 CST >=1 TCA x_t p(x) GAN ODE log AUC ∇θ Σ λ eval AGI z_t loss'.split(' ');
+function codeText(seed, n){let s=seed*9301+49297, out=[];for(let i=0;i<n;i++){s=(s*9301+49297)%233280;out.push(TOK[s%TOK.length])}return out.join(' ')}
+document.querySelectorAll('.track .code').forEach((el,i) => el.textContent = codeText(i+3, 420));
+
+// status chip + countdown
+const now = new Date(), chip = $('#status');
+if (now > END) { chip.textContent = 'Hackathon finished'; chip.className = 'chip done'; }
+else if (now >= START) { chip.textContent = 'Happening now'; chip.className = 'chip live'; }
+function tick(){
+  const ms = START - new Date(), c = $('#count');
+  if (ms <= 0) { c.innerHTML = '<div><b>' + (new Date() > END ? 'Thanks' : 'Live') + '</b><span class="lbl">' + (new Date() > END ? 'for building with us' : 'hacking in progress') + '</span></div>'; return; }
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60;
+  c.innerHTML = [[d,'days'],[h,'hours'],[m,'minutes']].map(([v,l]) => '<div><b>' + v + '</b><span class="lbl">' + l + '</span></div>').join('') + '<div style="align-self:end"><span class="lbl">until we start</span></div>';
+}
+tick(); const timer = setInterval(tick, 30000);
+
+// faq
+$('#faq').innerHTML = FAQ.map(([q,a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('');
+
+// copy email
+$('#copy').addEventListener('click', e => {
+  const b = e.currentTarget, done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy email', 1800); };
+  try { navigator.clipboard.writeText($('#email').textContent).then(() => done('Copied'), () => sel()); } catch (err) { sel(); }
+  function sel(){ const r = document.createRange(); r.selectNodeContents($('#email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Email selected: copy it now'); }
+});
+
+// tab routing on #hash
+const TABS = [...document.querySelectorAll('[data-tab]')].map(s => s.id);
+function route(){
+  const id = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  document.querySelectorAll('[data-tab]').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('#tabs a').forEach(a => { const on = a.getAttribute('href') === '#' + id; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (on) a.scrollIntoView({block:'nearest', inline:'nearest'}); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>
