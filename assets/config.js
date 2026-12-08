@@ -9,6 +9,6 @@ window.HB_CONFIG = {
   POSITIONS: ["Robotics", "Auto research", "Agent applications", "Fintech", "Machine learning research", "Software engineering", "Data science", "Quant / trading", "Hardware & chips", "Product & design"],
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
-  PRIVACY_URL: "",          // link to your privacy notice once it is online, e.g. "../privacy/"
+  PRIVACY_URL: "../privacy/",          // link to your privacy notice once it is online, e.g. "../privacy/"
   CONTACT_EMAIL: "hackbridge@cambridgesu.co.uk"
 };
