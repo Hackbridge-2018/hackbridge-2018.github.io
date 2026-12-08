@@ -324,7 +324,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TOK = 'map sgd GPU ATG fit lmb RNA def 0x1 CST >=1 TCA x_t p(x) GAN ODE log AUC ∇θ Σ λ eval AGI z_t loss'.split(' ');
 function codeText(seed, n){let s=seed*9301+49297, out=[];for(let i=0;i<n;i++){s=(s*9301+49297)%233280;out.push(TOK[s%TOK.length])}return out.join(' ')}
-document.querySelectorAll('.track .code').forEach((el,i) => el.textContent = codeText(i+3, 420));
+document.querySelectorAll('.track .code').forEach((el,i) => { el.textContent = codeText(i+3, 420); el.setAttribute('aria-hidden', 'true'); });
 
 // status chip + countdown
 const now = new Date(), chip = $('#status');

@@ -572,7 +572,7 @@ function renderRequests() {
     const mail = r.contact ? `<a href="mailto:${esc(r.contact)}">${esc(r.contact)}</a>` : '';
     const foot = r.status === 'accepted' ? `<p>${mail}</p>`
       : r.incoming ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-answer="${esc(r.id)}" data-accept="1">Start contact</button><button class="btn sm" type="button" data-answer="${esc(r.id)}" data-accept="">Decline contact</button></div>`
-      : '<p class="small">Waiting for a reply</p>';
+      : `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><p class="small">Waiting for a reply</p><button class="btn sm" type="button" data-withdraw="${esc(r.id)}" style="margin-left:auto">Withdraw</button></div>`;
     const title = r.status === 'accepted' ? 'Connected with ' + who : r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up';
     const decide = r.incoming && r.status === 'pending'; // show their whole card before they answer
     return `<div class="req"${decide ? ' style="border-color:var(--accent)"' : ''}><div><b>${title}</b>${decide ? '' : `<div class="small">${sub}</div>`}</div>
@@ -580,6 +580,14 @@ function renderRequests() {
   }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Connect.</p></div>';
 }
 $('#reqList').addEventListener('click', async e => {
+  const w = e.target.closest('[data-withdraw]');
+  if (w) {
+    if (!confirm('Withdraw this request? It disappears for both of you.')) return;
+    w.disabled = true;
+    const { error } = await sb.rpc('withdraw_team_request', { p_id: w.dataset.withdraw });
+    if (error) { w.disabled = false; return alert(error.message); }
+    return loadRequests();
+  }
   const b = e.target.closest('[data-answer]'); if (!b) return;
   b.disabled = true;
   try { await teamCall({ action: 'respond', id: b.dataset.answer, accept: !!b.dataset.accept }); await loadRequests(); }
