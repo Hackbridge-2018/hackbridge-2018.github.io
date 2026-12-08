@@ -35,7 +35,7 @@ details.edit .stack{padding:0 16px 16px}
 .choice{display:grid;gap:6px;text-align:left;padding:20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;cursor:pointer}
 .choice:hover,.choice:focus-visible{border-color:var(--accent)}
 .choice b{font-family:var(--serif);font-size:24px;font-weight:400}
-.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:16px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .bad-field{outline:2px solid var(--bad);outline-offset:6px;background:rgba(255,143,143,.06)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0}
 .toolbar input{flex:1 1 240px;width:auto}
@@ -81,7 +81,8 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
       <div class="stack" style="gap:28px">
         <div><span class="lbl" id="stepsLbl">Three steps</span><h1 class="vh">Your Hackbridge profile</h1><h2 style="margin-top:8px">Your <em>profile.</em></h2>
-          <p class="small" style="margin-top:10px">Your profile: for team matching and recruiting. <button class="linkbtn" id="modeSwitch" type="button" hidden></button></p></div>
+          <p class="small" style="margin-top:10px">Your profile: for team matching and recruiting.</p>
+          <p style="margin-top:10px"><button class="linkbtn" id="modeSwitch" type="button" hidden></button></p></div>
 
         <div id="chooser" class="stack" hidden>
           <h3>How do you want to make your teammate card?</h3>
@@ -264,7 +265,7 @@ function formToProfile() {
     track: positions.join(', ') || null,
     hack_track: document.querySelector('input[name=hack_track]:checked')?.value || null,
     consent_store: consent,
-    consent_sponsors: consent && mode !== 'manual', // CV mode: storing also means sharing with recruiters; by-hand cards aren't shared
+    consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters (CV or by-hand card)
     card_published: $('#published').checked,
     ...Object.fromEntries(FIELDS.map(k => [k, $('#f_' + k).value.trim() || null])),
     highlights: $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
@@ -315,7 +316,7 @@ function setMode(m) {
   $('#stepsLbl').textContent = manual ? 'Two steps' : 'Three steps';
   $('#step2 .num').textContent = manual ? '1' : '2';
   $('#step3 .num').textContent = manual ? '2' : '3';
-  $('#consentText').textContent = manual ? 'I agree that Hackbridge stores my card details.'
+  $('#consentText').textContent = manual ? 'I agree that Hackbridge stores my card details and shares them with recruiter companies, who may reach out to me if interested.'
     : 'I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.';
   $('#modeSwitch').textContent = manual ? 'Upload a CV instead' : 'Fill in by hand instead';
 }
