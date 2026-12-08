@@ -108,7 +108,10 @@ details.edit .stack{padding:0 16px 16px}
             <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
             <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
             <label class="f">Email recruiters can reach you at<input type="email" id="f_contact" maxlength="200"></label>
-            <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="https://linkedin.com/in/…"></label>
+            <div class="grid2">
+              <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
+              <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
+            </div>
           </div>
         </div>
 
@@ -175,7 +178,14 @@ function cardHTML(p) {
       <div>${p.track ? `<span class="tag">${esc(p.track)}</span>` : '<span class="tag none">No positions chosen</span>'}</div>
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
+      ${linksHTML(p.links)}
     </div></article>`;
+}
+
+function linksHTML(l = {}) {
+  const a = [['LinkedIn', l.linkedin], ['GitHub', l.github]].map(([n, u]) => [n, safeUrl(u || '')]).filter(([, u]) => u)
+    .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`);
+  return a.length ? `<p class="small" style="display:flex;gap:14px">${a.join('')}</p>` : '';
 }
 
 // ---------- form <-> profile ----------
@@ -192,7 +202,7 @@ function formToProfile() {
     card_published: false,
     ...Object.fromEntries(FIELDS.map(k => [k, $('#f_' + k).value.trim() || null])),
     highlights: $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
-    links: { ...(profile?.links || {}), linkedin: withScheme($('#f_linkedin').value.trim()) },
+    links: { ...(profile?.links || {}), linkedin: withScheme($('#f_linkedin').value.trim()), github: withScheme($('#f_github').value.trim()) },
   };
 }
 function fillForm(p) {
@@ -202,6 +212,7 @@ function fillForm(p) {
   FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
   $('#f_highlights').value = (p.highlights || []).join('\n');
   $('#f_linkedin').value = p.links?.linkedin || '';
+  $('#f_github').value = p.links?.github || '';
 }
 function renderPreview() {
   $('#step1').classList.toggle('done', !!profile?.cv_path);
@@ -277,6 +288,7 @@ function applyCard(card) {
   if (card.email) $('#f_contact').value = card.email;
   if (card.highlights?.length) $('#f_highlights').value = card.highlights.slice(0, 3).join('\n');
   if (card.links?.linkedin) $('#f_linkedin').value = card.links.linkedin;
+  if (card.links?.github) $('#f_github').value = card.links.github;
   renderPreview();
 }
 async function handleFile(file) {
