@@ -169,8 +169,9 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
   <dialog class="team" id="teamDlg">
     <form method="dialog" class="stack" style="gap:12px" id="teamForm">
       <h3 id="teamTitle">Connect</h3>
+      <p class="small" id="teamSub" style="margin:0"></p>
       <label class="vh" for="teamMsg">Your note</label>
-      <textarea id="teamMsg" rows="4" maxlength="300" placeholder="I do frontend and want someone with ML experience. AI for Science together?"></textarea>
+      <textarea id="teamMsg" rows="4" maxlength="300" placeholder="Write a short note…"></textarea>
       <div class="count"><span id="teamCount">0</span> / 300</div>
       <div id="teamErr" class="msg bad" hidden></div>
       <div style="display:flex;justify-content:flex-end;gap:10px">
@@ -475,6 +476,7 @@ $('#cards').addEventListener('click', e => {
   const b = e.target.closest('[data-team]'); if (!b) return;
   teamTo = teammates.find(p => p.id === b.dataset.team);
   $('#teamTitle').textContent = 'Connect with ' + displayName(teamTo.full_name);
+  $('#teamSub').textContent = displayName(teamTo.full_name) + ' will receive an email for connection.';
   $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
   if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Teams" in My profile first, so they can see who you are.', 'bad');
   $('#teamDlg').showModal();
