@@ -65,7 +65,7 @@ details.edit .stack{padding:0 16px 16px}
   <section id="profile" data-tab hidden>
     <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
       <div class="stack" style="gap:28px">
-        <div><span class="lbl">Two steps</span><h2 style="margin-top:8px">Your <em>profile.</em></h2>
+        <div><span class="lbl">Three steps</span><h2 style="margin-top:8px">Your <em>profile.</em></h2>
           <p class="small" style="margin-top:10px">No sign-up needed. Your profile is saved in this browser: come back on the same browser to edit it.</p></div>
 
         <div class="step" id="step1">
@@ -91,6 +91,24 @@ details.edit .stack{padding:0 16px 16px}
             <h3>What positions are you interested in?</h3>
             <p class="small">Pick any that apply. This helps recruiter companies find the right people.</p>
             <div class="tracks" id="tracks"></div>
+          </div>
+        </div>
+
+        <div class="step" id="step3">
+          <div class="num">3</div>
+          <div class="stack">
+            <h3>Check your card</h3>
+            <p class="small">We fill this in from your CV when you upload it. Fix anything that's wrong.</p>
+            <div id="preview"></div>
+            <label class="f">Name<input type="text" id="f_full_name" maxlength="120"></label>
+            <div class="grid2">
+              <label class="f">University<input type="text" id="f_school" maxlength="160"></label>
+              <label class="f">Course<input type="text" id="f_course" maxlength="160"></label>
+            </div>
+            <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
+            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
+            <label class="f">Email recruiters can reach you at<input type="email" id="f_contact" maxlength="200"></label>
+            <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="https://linkedin.com/in/…"></label>
           </div>
         </div>
 
@@ -154,13 +172,15 @@ function cardHTML(p) {
   return `<article class="tcard">
     <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(displayName(p.full_name))}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
     <div class="body">
-      <div>${p.track ? `<span class="tag">${esc(p.track)}</span>` : '<span class="tag none">Track not chosen</span>'}</div>
+      <div>${p.track ? `<span class="tag">${esc(p.track)}</span>` : '<span class="tag none">No positions chosen</span>'}</div>
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
     </div></article>`;
 }
 
 // ---------- form <-> profile ----------
+const FIELDS = ['full_name', 'school', 'course', 'year_of_study', 'contact'];
+const withScheme = (v) => v ? safeUrl(/^https?:\/\//i.test(v) ? v : 'https://' + v) : '';
 // Selected positions are stored joined in the existing `track` column (no schema change).
 function formToProfile() {
   const positions = [...document.querySelectorAll('input[name=position]:checked')].map(el => el.value);
@@ -170,16 +190,25 @@ function formToProfile() {
     consent_store: consent,
     consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters
     card_published: false,
+    ...Object.fromEntries(FIELDS.map(k => [k, $('#f_' + k).value.trim() || null])),
+    highlights: $('#f_highlights').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 5),
+    links: { ...(profile?.links || {}), linkedin: withScheme($('#f_linkedin').value.trim()) },
   };
 }
 function fillForm(p) {
   const sel = (p.track || '').split(',').map(s => s.trim()).filter(Boolean);
   document.querySelectorAll('input[name=position]').forEach(c => c.checked = sel.includes(c.value));
   $('#consentStore').checked = !!p.consent_store;
+  FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
+  $('#f_highlights').value = (p.highlights || []).join('\n');
+  $('#f_linkedin').value = p.links?.linkedin || '';
 }
 function renderPreview() {
   $('#step1').classList.toggle('done', !!profile?.cv_path);
   $('#step2').classList.toggle('done', document.querySelector('input[name=position]:checked') != null);
+  const p = formToProfile();
+  $('#step3').classList.toggle('done', !!p.full_name);
+  $('#preview').innerHTML = cardHTML(p);
 }
 function renderCv() {
   const has = !!profile?.cv_path;
@@ -223,6 +252,33 @@ async function save(extra = {}, quiet = false) {
 $('#save').addEventListener('click', () => save());
 
 // ---------- CV upload ----------
+async function pdfText(buf) {
+  if (!window.pdfjsLib) return '';
+  const doc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+  let out = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 6); i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    out += tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('') + '\n';
+  }
+  return out;
+}
+async function prefill(text) {
+  const { data, error } = await sb.functions.invoke('prefill', { body: { text } });
+  if (error) {
+    let m = 'We could not fill in your card automatically. Please fill it in below.';
+    try { const b = await error.context.json(); if (b?.error) m = b.error; } catch {}
+    throw new Error(m);
+  }
+  return data.card;
+}
+// A new CV replaces the card: the fields are refilled from it.
+function applyCard(card) {
+  FIELDS.forEach(k => { if (card[k]) $('#f_' + k).value = card[k]; });
+  if (card.email) $('#f_contact').value = card.email;
+  if (card.highlights?.length) $('#f_highlights').value = card.highlights.slice(0, 3).join('\n');
+  if (card.links?.linkedin) $('#f_linkedin').value = card.links.linkedin;
+  renderPreview();
+}
 async function handleFile(file) {
   const m = $('#cvMsg');
   if (!file) return;
@@ -233,6 +289,13 @@ async function handleFile(file) {
   $('#cvFile').disabled = true;
   try {
     const buf = await file.arrayBuffer();
+    msg(m, 'Reading your CV…', 'info');
+    let text = '', note = '';
+    try { text = await pdfText(buf); } catch {}
+    if (text.trim().length > 80) {
+      msg(m, 'Filling in your card…', 'info');
+      try { applyCard(await prefill(text)); } catch (e) { note = e.message; }
+    } else note = 'This PDF has little readable text (it may be scanned), so please fill in your card by hand.';
     msg(m, 'Encrypting and uploading…', 'info');
     const enc = await HBCrypto.encryptFile(buf, publicKey);
     const path = `${user.id}/cv.enc`;
@@ -240,7 +303,7 @@ async function handleFile(file) {
     if (up.error) throw new Error('Upload failed: ' + up.error.message);
     const ok = await save({ consent_store: true, consent_sponsors: true, cv_path: path, cv_key_id: await HBCrypto.keyId(publicKey), cv_uploaded_at: new Date().toISOString() }, true);
     if (!ok) throw new Error('Your CV was uploaded but the profile did not save. Please press Save profile.');
-    msg(m, 'CV uploaded and encrypted. Pick the positions you’re interested in, then press Save.', 'ok');
+    msg(m, note ? 'CV uploaded and encrypted. ' + note : 'CV uploaded and encrypted. Your card is filled in below: check it, pick your positions, then press Save.', note ? 'info' : 'ok');
   } catch (e) {
     msg(m, e.message || 'Something went wrong. Please try again.', 'bad');
   } finally { $('#cvFile').disabled = false; }
