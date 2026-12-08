@@ -144,7 +144,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
       <h2>Settings</h2>
       <p class="small" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">Logged in as <b id="meEmail"></b><button class="btn sm" id="logout" type="button">Log out</button></p>
       <div class="danger" style="border-top:0;padding-top:0">
-        <button class="btn danger sm" id="delCv" type="button">Delete my CV</button>
+        <button class="btn sm" id="reCv" type="button">Reupload my CV</button>
         <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
         <span id="dangerMsg" class="small"></span>
       </div>
@@ -156,7 +156,8 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
   <section id="teammates" data-tab hidden>
     <span class="lbl">Find teammates</span>
     <h2 style="margin-top:8px">People looking for <em>a team.</em></h2>
-    <p class="muted" style="margin-top:10px;max-width:40em">Press Team up to send someone a short note. To appear here and send requests, tick "Show my card on Teams" in My profile.</p>
+    <p class="muted" style="margin-top:10px;max-width:40em">Press Connect to send someone a short connection note.</p>
+    <p style="margin-top:14px"><a class="btn solid sm" href="#profile" id="mkCard">Create my teammate card</a></p>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search names, skills, ideas…" aria-label="Search teammates">
       <div id="trackF" style="display:flex;flex-wrap:wrap;gap:8px"></div>
@@ -166,7 +167,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
   <dialog class="team" id="teamDlg">
     <form method="dialog" class="stack" style="gap:12px" id="teamForm">
-      <h3 id="teamTitle">Team up</h3>
+      <h3 id="teamTitle">Connect</h3>
       <label class="vh" for="teamMsg">Your note</label>
       <textarea id="teamMsg" rows="4" maxlength="300" placeholder="I do frontend and want someone with ML experience. AI for Science together?"></textarea>
       <div class="count"><span id="teamCount">0</span> / 300</div>
@@ -279,7 +280,6 @@ function renderCv() {
   $('#cvCurrent').hidden = !has;
   if (has) $('#cvCurrent').innerHTML = `<span>CV uploaded ${esc(fmtDate(profile.cv_uploaded_at))} · encrypted</span>`;
   $('#dropTitle').textContent = has ? 'Replace your CV' : 'Choose a PDF or drop it here';
-  $('#delCv').disabled = !has;
 }
 
 // ---------- positions (multi-select) ----------
@@ -312,7 +312,7 @@ async function loadProfile() {
 async function save(extra = {}, quiet = false) {
   const p = { ...formToProfile(), ...extra };
   const problem = p.card_published && !p.consent_store ? ['#consentStore', 'Tick the storage consent in step 1 before showing your card.']
-    : !p.consent_store && profile?.cv_path ? ['#consentStore', 'To withdraw storage consent, delete your CV first.']
+    : !p.consent_store && profile?.cv_path ? ['#consentStore', 'To withdraw storage consent, delete your account in Settings.']
     : p.card_published && !p.full_name ? ['#f_full_name', 'Add your name before showing your card.']
     : p.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
     : p.links.github && !isGithub(p.links.github) ? ['#f_github', 'The GitHub link must be a github.com address.']
@@ -413,13 +413,8 @@ function confirmThen(text, label, fn) {
   $('#yes').onclick = async () => { box.hidden = true; await fn(); };
   box.scrollIntoView({ block: 'nearest' });
 }
-$('#delCv').addEventListener('click', () => confirmThen('Delete your CV? Your card stays, but sponsors and the committee will no longer have your CV.', 'Delete CV', async () => {
-  const r = await sb.storage.from('cvs').remove([profile.cv_path]);
-  if (r.error) { $('#dangerMsg').textContent = 'Could not delete: ' + r.error.message; return; }
-  const { data, error } = await sb.from('profiles').update({ cv_path: null, cv_key_id: null, cv_uploaded_at: null }).eq('id', user.id).select().maybeSingle();
-  if (error) { $('#dangerMsg').textContent = 'File deleted, but profile not updated: ' + error.message; return; }
-  profile = data; renderCv(); renderPreview(); $('#dangerMsg').textContent = 'CV deleted.';
-}));
+// Reupload: go to My profile and open the file picker; the new upload replaces the old file.
+$('#reCv').addEventListener('click', () => { location.hash = '#profile'; $('#cvFile').click(); });
 $('#delAcc').addEventListener('click', () => confirmThen('Delete your account? This removes your card, your profile and your CV for good.', 'Delete everything', async () => {
   if (profile?.cv_path) { const r = await sb.storage.from('cvs').remove([profile.cv_path]); if (r.error) { $('#dangerMsg').textContent = 'Could not delete CV: ' + r.error.message; return; } }
   const { error } = await sb.rpc('delete_my_account');
@@ -438,10 +433,11 @@ function teamAction(p) {
   const r = p.request_status;
   const inner = r === 'accepted' ? '<span class="small">Connected · see Requests</span>'
     : r ? '<span class="small">Request sent</span>'
-    : `<button class="btn sm" type="button" data-team="${esc(p.id)}">Team up</button>`;
+    : `<button class="btn sm" type="button" data-team="${esc(p.id)}">Connect</button>`;
   return `<div class="teamrow">${inner}</div>`;
 }
 function renderTeammates() {
+  $('#mkCard').textContent = profile?.card_published ? 'Edit my teammate card' : 'Create my teammate card';
   const q = $('#q').value.trim().toLowerCase();
   const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
@@ -463,7 +459,7 @@ let teamTo = null;
 $('#cards').addEventListener('click', e => {
   const b = e.target.closest('[data-team]'); if (!b) return;
   teamTo = teammates.find(p => p.id === b.dataset.team);
-  $('#teamTitle').textContent = 'Team up with ' + displayName(teamTo.full_name);
+  $('#teamTitle').textContent = 'Connect with ' + displayName(teamTo.full_name);
   $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
   if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Teams" in My profile first, so they can see who you are.', 'bad');
   $('#teamDlg').showModal();
@@ -501,7 +497,7 @@ function renderRequests() {
       : '<p class="small">Waiting for a reply</p>';
     return `<div class="req"><div><b>${r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up'}</b><div class="small">${sub}</div></div>
       <q>${esc(r.message)}</q>${foot}</div>`;
-  }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Team up.</p></div>';
+  }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Connect.</p></div>';
 }
 $('#reqList').addEventListener('click', async e => {
   const b = e.target.closest('[data-answer]'); if (!b) return;
