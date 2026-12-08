@@ -39,6 +39,10 @@ details.edit .stack{padding:0 16px 16px}
 .drow{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .drow:last-child{border-bottom:0}.drow>span:first-child{color:var(--muted)}.drow>span:last-child{text-align:right;overflow-wrap:anywhere}
 .drow .yes{color:var(--ok)}.drow a{color:var(--accent)}
+.pubtoggle{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:18px 20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;font-size:17px;cursor:pointer;text-align:left}
+.pubtoggle:hover{border-color:var(--accent)}.pubtoggle small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.pubtoggle .sw{flex:none;font-size:13px;letter-spacing:.14em;font-weight:600;padding:8px 16px;border:1px solid var(--dim);color:var(--muted)}
+.pubtoggle.on{border-color:var(--accent);background:rgba(154,163,255,.08)}.pubtoggle.on .sw{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .choice{display:grid;gap:6px;text-align:left;padding:20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;cursor:pointer}
 .choice:hover,.choice:focus-visible{border-color:var(--accent)}
 .choice b{font-family:var(--serif);font-size:24px;font-weight:400}
@@ -311,7 +315,7 @@ $('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
 // which asks for positions instead.
 // Where the student came in: 'teams' (asks for a track), 'recruiting' or a new profile from My profile
 // (asks for positions), or 'edit' from the overview (asks for both).
-const ENTRY = new URLSearchParams(location.search).get('from');
+const ENTRY = new URLSearchParams(location.search).get('from'), START_HASH = location.hash.slice(1);
 let entry = ENTRY, FROM_TEAMS = ENTRY === 'teams';
 function applyEntry(e) {
   entry = e; FROM_TEAMS = e === 'teams';
@@ -395,7 +399,8 @@ async function save(extra = {}, quiet = false) {
 $('#save').addEventListener('click', async () => {
   if (!(await save())) return;
   $('#saveMsg').textContent = 'Saved ✓ Taking you back…';
-  setTimeout(() => (ENTRY === 'teams' || ENTRY === 'recruiting') && entry === ENTRY ? location.href = '../hackathon/#' + ENTRY : go('me'), 1200);
+  setTimeout(() => START_HASH === 'teammates' && entry === 'teams' ? go('teammates')
+    : (ENTRY === 'teams' || ENTRY === 'recruiting') && entry === ENTRY ? location.href = '../hackathon/#' + ENTRY : go('me'), 1200);
 });
 
 // ---------- CV upload ----------
@@ -596,6 +601,10 @@ function renderMe() {
   const hl = (p.highlights || []).filter(Boolean);
   const row = (k, v) => `<div class="drow"><span>${k}</span><span>${v}</span></div>`;
   $('#meCard').innerHTML = `
+    <button class="pubtoggle${p.card_published ? ' on' : ''}" type="button" data-pub aria-pressed="${!!p.card_published}">
+      <span>Show my card on Teams<small>${p.card_published ? 'Other students can see your card and connect with you.' : 'Your card is hidden. Turn it on to be found by teammates.'}</small></span>
+      <span class="sw">${p.card_published ? 'YES' : 'NO'}</span></button>
+    <p class="small" id="pubMsg" hidden></p>
     <div class="mehead"><div class="av">${esc(initials(p.full_name))}</div><div><h2>${esc(p.full_name || 'Your name')}</h2>
       <div class="small">${esc([p.school, p.course, p.year_of_study].filter(Boolean).join(' · '))}</div></div></div>
     ${tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
@@ -605,13 +614,20 @@ function renderMe() {
       ${row('Email', esc(p.contact || '—'))}
       ${row('Links', links || '—')}
       ${row('CV', p.cv_path ? `<span class="yes">Uploaded ${esc(fmtDate(p.cv_uploaded_at))} · encrypted</span>` : 'Not uploaded')}
-      ${row('Card on Teams', p.card_published ? '<span class="yes">Shown</span>' : 'Hidden')}
-      ${row('Recruiters', p.consent_sponsors ? '<span class="yes">Sharing</span>' : 'Not sharing')}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn solid sm" href="#profile" data-edit="edit">Edit profile</a>
       <button class="btn sm" type="button" data-cv="1">${p.cv_path ? 'Replace CV' : 'Upload CV'}</button></div>`;
 }
-$('#meCard').addEventListener('click', e => {
+$('#meCard').addEventListener('click', async e => {
+  const pub = e.target.closest('[data-pub]');
+  if (pub) {
+    const on = !profile.card_published;
+    if (on && (!profile.full_name || !profile.consent_store)) { startEdit('teams'); go('profile'); return; } // needs a name and consent first
+    pub.disabled = true;
+    const { data, error } = await sb.from('profiles').update({ card_published: on }).eq('id', user.id).select().maybeSingle();
+    if (error || !data) { pub.disabled = false; $('#pubMsg').hidden = false; $('#pubMsg').textContent = 'Could not change it: ' + (error?.message || 'please log in again'); return; }
+    profile = data; fillForm(profile); renderMe(); return;
+  }
   const ed = e.target.closest('[data-edit]');
   if (ed) { startEdit(ed.dataset.edit); return; } // the link's #profile then shows the form
   if (e.target.closest('[data-cv]')) { startEdit('edit'); setMode('cv'); go('profile'); $('#cvFile').click(); }
@@ -647,8 +663,9 @@ HB.onSession(async (session) => {
   // goes the Recruiting way: CV + positions). Existing profiles see the overview, unless they came
   // from Teams with no card shown yet, or from Recruiting with no CV yet.
   const has = !!(profile.full_name || profile.cv_path);
-  if (!has) { startEdit(ENTRY === 'teams' ? 'teams' : 'recruiting'); go('profile'); }
-  else if (ENTRY === 'teams' && !profile.card_published) { startEdit('teams'); go('profile'); }
+  const wants = location.hash.slice(1);
+  if (!has) { startEdit(ENTRY === 'teams' || wants === 'teammates' ? 'teams' : 'recruiting'); go('profile'); }
+  else if (ENTRY === 'teams' && !profile.card_published && wants !== 'teammates') { startEdit('teams'); go('profile'); }
   else if (ENTRY === 'recruiting' && !profile.cv_path) { startEdit('recruiting'); go('profile'); }
   else { startEdit('edit'); go(['teammates', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
 });
