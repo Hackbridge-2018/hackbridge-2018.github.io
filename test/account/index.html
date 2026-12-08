@@ -112,7 +112,8 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
             </div>
             <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
             <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
-            <label class="f">Your email (seen by recruiters, and by people you start contact with)<input type="email" id="f_contact" maxlength="200"></label>
+            <label class="f">Your hackathon idea (optional)<textarea id="f_idea" rows="3" maxlength="500" placeholder="What would you like to build? Ideas help others decide to team up."></textarea></label>
+            <label class="f">Your email (seen by recruiters, and by people you connect with)<input type="email" id="f_contact" maxlength="200"></label>
             <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
             <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and send you a team-up request. Your email stays hidden.</small></span></label>
           </div>
@@ -149,7 +150,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
   <section id="teammates" data-tab hidden>
     <span class="lbl">Find teammates</span>
     <h2 style="margin-top:8px">People looking for <em>a team.</em></h2>
-    <p class="muted" style="margin-top:10px;max-width:40em">Press Team up to send someone a short note. Want to appear here? Tick "Show my card on Teams" in My profile.</p>
+    <p class="muted" style="margin-top:10px;max-width:40em">Press Team up to send someone a short note. To appear here and send requests, tick "Show my card on Teams" in My profile.</p>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search names, skills, ideas…" aria-label="Search teammates">
       <div id="trackF" style="display:flex;flex-wrap:wrap;gap:8px"></div>
@@ -170,7 +171,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     </form>
   </dialog>
 </main>
-<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span><p class="priv" style="font-size:11.5px;line-height:1.6;margin-top:10px;max-width:760px" id="privacy"><b>Privacy.</b> We store the CV, card details and email you give us. Your CV is read by our AI provider to fill in your card, and shared with partner companies only if you opt in. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you start contact with. Questions: <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p></div></footer>
+<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span><p class="priv" style="font-size:11.5px;line-height:1.6;margin-top:10px;max-width:760px" id="privacy"><b>Privacy.</b> We store the CV, card details and email you give us. Your CV is read by our AI provider to fill in your card, and shared with partner companies only if you opt in. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Questions: <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -189,7 +190,7 @@ if (C.PRIVACY_URL) { $('#privacyLink').href = C.PRIVACY_URL; $('#privacyLink').h
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
 function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
-function initials(n) { return (n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?'; }
+function initials(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (w.length ? w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '') : '?').toUpperCase(); }
 // Show first name + last initial only, e.g. "Kunran C." — keeps the public card lighter on identity.
 function displayName(full) {
   const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
@@ -220,7 +221,7 @@ function linksHTML(l = {}) {
 }
 
 // ---------- form <-> profile ----------
-const FIELDS = ['full_name', 'school', 'course', 'year_of_study', 'contact'];
+const FIELDS = ['full_name', 'school', 'course', 'year_of_study', 'contact', 'idea'];
 const withScheme = (v) => v ? safeUrl(/^https?:\/\//i.test(v) ? v : 'https://' + v) : '';
 // Selected positions are stored joined in the existing `track` column (no schema change).
 function formToProfile() {
@@ -266,8 +267,9 @@ function renderCv() {
 // ---------- positions (multi-select) ----------
 $('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
   `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
-// Coming from the hackathon Teams tab (?from=teams): ask for a hackathon track instead.
-const FROM_TEAMS = new URLSearchParams(location.search).get('from') === 'teams';
+// Step 2 asks for a hackathon track, except when coming from the Recruiting tab (?from=recruiting),
+// which asks for positions instead.
+const FROM_TEAMS = new URLSearchParams(location.search).get('from') !== 'recruiting';
 $('#posQ').hidden = FROM_TEAMS; $('#trackQ').hidden = !FROM_TEAMS;
 $('#hackTracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
   `<label><input type="radio" name="hack_track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
@@ -299,11 +301,11 @@ async function save(extra = {}, quiet = false) {
   $('#saveMsg').textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return true;
 }
-// After saving, go back to where the student came from (e.g. the Recruiting tab).
+// After saving, show it worked, then go back to the hackathon tab the student came from.
 $('#save').addEventListener('click', async () => {
   if (!(await save())) return;
-  const r = document.referrer;
-  setTimeout(() => r.startsWith(location.origin) && !r.includes('/account/') ? history.back() : location.href = '../hackathon/#recruiting', 600);
+  $('#saveMsg').textContent = 'Saved ✓ Taking you back…';
+  setTimeout(() => location.href = '../hackathon/#' + (FROM_TEAMS ? 'teams' : 'recruiting'), 1200);
 });
 
 // ---------- CV upload ----------
@@ -416,7 +418,7 @@ function renderTeammates() {
   const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
   $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
-    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
+    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : profile?.card_published ? 'Your card is live' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : profile?.card_published ? 'No one else has joined yet. Check back soon.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
 }
 
 // ---------- team-up requests (sent and answered through the `team` Edge Function) ----------
@@ -435,7 +437,7 @@ $('#cards').addEventListener('click', e => {
   teamTo = teammates.find(p => p.id === b.dataset.team);
   $('#teamTitle').textContent = 'Team up with ' + displayName(teamTo.full_name);
   $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
-  if (!profile?.full_name || !profile?.contact) msg($('#teamErr'), 'Add your name and email to your card in My profile first, so they know who you are.', 'bad');
+  if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Teams" in My profile first, so they can see who you are.', 'bad');
   $('#teamDlg').showModal();
 });
 $('#teamMsg').addEventListener('input', () => $('#teamCount').textContent = $('#teamMsg').value.length);
@@ -464,7 +466,7 @@ async function loadRequests() {
 function renderRequests() {
   $('#reqList').innerHTML = requests.length ? requests.map(r => {
     const who = esc(displayName(r.full_name));
-    const sub = [r.course, r.school, r.track].filter(Boolean).map(esc).join(' · ');
+    const sub = [r.course, r.school, r.hack_track].filter(Boolean).map(esc).join(' · ');
     const mail = r.contact ? `<a href="mailto:${esc(r.contact)}">${esc(r.contact)}</a>` : '';
     const foot = r.status === 'accepted' ? `<p>Connected · ${mail}</p>`
       : r.incoming ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-answer="${esc(r.id)}" data-accept="1">Start contact</button><button class="btn sm" type="button" data-answer="${esc(r.id)}" data-accept="">Decline contact</button></div>`
@@ -490,7 +492,7 @@ function route() {
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
-  if (id === 'requests') loadRequests();
+  if (id === 'requests') { $('#reqList').innerHTML = '<p class="small">Loading…</p>'; loadRequests(); }
 }
 window.addEventListener('hashchange', route);
 
