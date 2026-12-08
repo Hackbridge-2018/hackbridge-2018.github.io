@@ -82,9 +82,6 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
           <div class="num">1</div>
           <div class="stack">
             <h3>Upload your CV</h3>
-            <label class="check"><input type="checkbox" id="consentStore">
-              <span>I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.
-                <small><a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
             <div id="cvCurrent" class="cvrow" hidden></div>
             <label class="drop" id="drop" for="cvFile">
               <b id="dropTitle">Choose a PDF or drop it here</b>
@@ -120,7 +117,10 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
             <label class="f">Your hackathon idea (optional)<textarea id="f_idea" rows="3" maxlength="500" placeholder="What would you like to build? Ideas help others decide to team up."></textarea></label>
             <label class="f">Your email (seen by recruiters, and by people you connect with)<input type="email" id="f_contact" maxlength="200"></label>
             <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
-            <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and send you a team-up request. Your email stays hidden.</small></span></label>
+            <label class="check"><input type="checkbox" id="consentStore" required>
+              <span>I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.
+                <small><a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
+            <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and connect with you. Your email stays hidden.</small></span></label>
           </div>
         </div>
 
@@ -313,8 +313,7 @@ async function loadProfile() {
 // ---------- save ----------
 async function save(extra = {}, quiet = false) {
   const p = { ...formToProfile(), ...extra };
-  const problem = p.card_published && !p.consent_store ? ['#consentStore', 'Tick the storage consent in step 1 before showing your card.']
-    : !p.consent_store && profile?.cv_path ? ['#consentStore', 'To withdraw storage consent, delete your account in Settings.']
+  const problem = !p.consent_store ? ['#consentStore', 'Please tick the consent box to save your profile.']
     : p.card_published && !p.full_name ? ['#f_full_name', 'Add your name before showing your card.']
     : p.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
     : p.links.github && !isGithub(p.links.github) ? ['#f_github', 'The GitHub link must be a github.com address.']
@@ -366,10 +365,14 @@ function applyCard(card) {
   fill('#f_github', card.links?.github);
   renderPreview();
 }
+let pendingCv = null;
+$('#consentStore').addEventListener('change', e => { if (e.target.checked && pendingCv) handleFile(pendingCv); });
 async function handleFile(file) {
   const m = $('#cvMsg');
   if (!file) return;
-  if (!$('#consentStore').checked) { msg(m, 'Please tick the consent box above, then choose your CV again.', 'bad'); return; }
+  // Consent sits at the bottom of the form: keep the file, ask for the tick, upload once it's given.
+  if (!$('#consentStore').checked) { pendingCv = file; msg(m, 'Tick the consent box at the bottom first; your CV will upload as soon as you do.', 'info'); $('#consentStore').scrollIntoView({ block: 'center' }); $('#consentStore').focus(); return; }
+  pendingCv = null;
   if (!publicKey) { msg(m, 'CV upload is not open yet. Please try again soon.', 'info'); return; }
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { msg(m, 'Please choose a PDF file.', 'bad'); return; }
   if (file.size > C.MAX_CV_MB * 1024 * 1024) { msg(m, `That file is over ${C.MAX_CV_MB} MB.`, 'bad'); return; }
