@@ -78,7 +78,6 @@ details.edit .stack{padding:0 16px 16px}
             <div id="cvCurrent" class="cvrow" hidden></div>
             <label class="drop" id="drop" for="cvFile">
               <b id="dropTitle">Choose a PDF or drop it here</b>
-              <span class="small">PDF, up to <span id="maxMb">10</span> MB. Encrypted in your browser before upload.</span>
               <input type="file" id="cvFile" accept="application/pdf,.pdf" hidden>
             </label>
             <div id="cvMsg" class="msg" hidden></div>
@@ -155,7 +154,6 @@ const { sb, C, esc, safeUrl, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
 let user = null, profile = null, publicKey = null, teammates = [], track = 'All';
 
-$('#maxMb').textContent = C.MAX_CV_MB;
 document.querySelectorAll('.years').forEach(e => e.textContent = C.RETENTION_YEARS);
 $('#footMail').textContent = C.CONTACT_EMAIL;
 if (C.PRIVACY_URL) { $('#privacyLink').href = C.PRIVACY_URL; $('#privacyLink').hidden = false; }
