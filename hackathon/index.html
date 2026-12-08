@@ -49,6 +49,8 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .chip{flex:none;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:6px 10px 5px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
 .chip.live{background:var(--accent);color:var(--on)}.chip.done{border-color:var(--dim);color:var(--muted)}
 .top .acct{margin-left:auto}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:8px;background:var(--accent);color:var(--on);font-size:11px;letter-spacing:0}
+@media(max-width:600px){#reqBtn:not(.has){display:none}}
 .tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin-bottom:-1px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:14px 14px 13px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
@@ -180,6 +182,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <span class="evname">AI Hackathon 2027</span>
     <span class="chip" id="status">Applications open</span>
     <a class="btn line acct" href="../account/">My profile</a>
+    <a class="btn line" id="reqBtn" href="../account/#me">Requests</a>
     <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply</a>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Hackathon sections">
@@ -284,6 +287,20 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <p class="priv" id="privacy"><b>Privacy.</b> Hackbridge, a Cambridge student society, is responsible for the data on this site. We store the CV, card details and email you give us. If you upload a CV, it is encrypted in your browser and shared with our partner companies who are hiring, and its text is read by Anthropic's AI (Claude) to fill in your card. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Data is stored with Supabase, and team-up emails are sent through Resend. We keep your data until you delete it in Settings, and delete accounts with no visit for 10 years. To see, correct or delete your data, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>. You can also complain to the UK Information Commissioner's Office (<a href="https://ico.org.uk/" target="_blank" rel="noopener">ico.org.uk</a>).</p>
 </div></footer>
 
+<script src="../assets/config.js"></script>
+<script>
+// Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
+try {
+  const C = window.HB_CONFIG, ref = new URL(C.SUPABASE_URL).hostname.split('.')[0];
+  const t = JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`) || 'null')?.access_token;
+  if (t) fetch(C.SUPABASE_URL + '/rest/v1/rpc/my_team_requests', { method: 'POST', body: '{}',
+      headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } })
+    .then(r => r.ok ? r.json() : []).then(rows => {
+      const n = rows.filter(r => r.incoming && r.status === 'pending').length, b = document.getElementById('reqBtn');
+      if (n) { b.classList.add('has'); b.innerHTML = `Requests<span class="badge">${n}</span>`; }
+    }).catch(() => {});
+} catch {}
+</script>
 <script>
 {
 /* ===== EDIT HERE: event data ===== */

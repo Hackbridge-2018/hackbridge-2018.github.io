@@ -32,6 +32,13 @@ details.edit summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style
 details.edit summary::after{content:"+";color:var(--accent)}details.edit[open] summary::after{content:"–"}
 details.edit .stack{padding:0 16px 16px}
 .savebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.overview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.overview{grid-template-columns:1fr}}
+.mehead{display:flex;gap:16px;align-items:center}.mehead .av{width:68px;height:68px;font-size:22px;flex:none}
+.mehead h2{margin:0;font-size:clamp(28px,4vw,38px)}
+.drow{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.drow:last-child{border-bottom:0}.drow>span:first-child{color:var(--muted)}.drow>span:last-child{text-align:right;overflow-wrap:anywhere}
+.drow .yes{color:var(--ok)}.drow a{color:var(--accent)}
 .choice{display:grid;gap:6px;text-align:left;padding:20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;cursor:pointer}
 .choice:hover,.choice:focus-visible{border-color:var(--accent)}
 .choice b{font-family:var(--serif);font-size:24px;font-weight:400}
@@ -58,7 +65,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <span class="where">AI Hackathon 2027</span>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#profile">My profile</a><a href="#teammates">Find teammates</a><a href="#requests" id="reqTab">Requests</a><a href="#settings">Settings</a>
+    <a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -144,11 +151,11 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     </div>
   </section>
 
-  <!-- ===== Requests ===== -->
-  <section id="requests" data-tab hidden>
-    <div class="stack" style="gap:14px;max-width:720px">
-      <h2>Team-up <em>requests.</em></h2>
-      <div id="reqList" class="stack" style="gap:12px"></div>
+  <!-- ===== My profile: overview (card + details on the left, requests on the right) ===== -->
+  <section id="me" data-tab hidden>
+    <div class="overview">
+      <div class="panel stack" id="meCard" style="gap:16px"></div>
+      <div class="panel stack" style="gap:14px"><span class="lbl">Requests</span><div id="reqList" class="stack" style="gap:12px"></div></div>
     </div>
   </section>
 
@@ -285,7 +292,7 @@ function fillForm(p) {
 }
 function renderPreview() {
   $('#step1').classList.toggle('done', !!profile?.cv_path);
-  $('#step2').classList.toggle('done', document.querySelector(`input[name=${FROM_TEAMS ? 'hack_track' : 'position'}]:checked`) != null);
+  $('#step2').classList.toggle('done', document.querySelector('input[name=hack_track]:checked, input[name=position]:checked') != null);
   const p = formToProfile();
   $('#step3').classList.toggle('done', !!p.full_name);
   $('#preview').innerHTML = cardHTML(p);
@@ -302,14 +309,29 @@ $('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
   `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
 // Step 2 asks for a hackathon track, except when coming from the Recruiting tab (?from=recruiting),
 // which asks for positions instead.
-const FROM_TEAMS = new URLSearchParams(location.search).get('from') !== 'recruiting';
+// Where the student came in: 'teams' (asks for a track), 'recruiting' or a new profile from My profile
+// (asks for positions), or 'edit' from the overview (asks for both).
+const ENTRY = new URLSearchParams(location.search).get('from');
+let entry = ENTRY, FROM_TEAMS = ENTRY === 'teams';
+function applyEntry(e) {
+  entry = e; FROM_TEAMS = e === 'teams';
+  $('#posQ').hidden = e === 'teams'; $('#trackQ').hidden = e === 'recruiting';
+}
+// Open the edit form in the right mode for this entry.
+function startEdit(e) {
+  applyEntry(e);
+  if (e === 'teams') $('#published').checked = true; // making a teammate card: show it on Teams (can be unticked)
+  // Has a CV, or Recruiting: CV mode. A by-hand card: by hand. A new teammate card: let them choose.
+  setMode(profile?.cv_path || e === 'recruiting' ? 'cv' : profile?.full_name ? 'manual' : e === 'teams' ? null : 'cv');
+  renderPreview();
+}
 // Card mode: 'cv' (upload a CV, card filled in for you), 'manual' (no CV), or null (still choosing).
 let mode = 'cv';
 function setMode(m) {
   mode = m;
   $('#chooser').hidden = !!m;
   ['#step1', '#step2', '#step3', '.savebar'].forEach(sel => $(sel).hidden = !m);
-  $('#modeSwitch').hidden = !m || !FROM_TEAMS || !!profile?.cv_path;
+  $('#modeSwitch').hidden = !m || entry === 'recruiting' || !!profile?.cv_path;
   if (!m) return;
   const manual = m === 'manual';
   $('#step1').hidden = manual;
@@ -325,7 +347,6 @@ document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', ()
   (b.dataset.mode === 'cv' ? $('#drop') : $('#f_full_name')).scrollIntoView({ block: 'center' });
 }));
 $('#modeSwitch').addEventListener('click', () => setMode(mode === 'manual' ? 'cv' : 'manual'));
-$('#posQ').hidden = FROM_TEAMS; $('#trackQ').hidden = !FROM_TEAMS;
 $('#hackTracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
   `<label><input type="radio" name="hack_track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
 $('#trackF').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t =>
@@ -337,12 +358,8 @@ async function loadProfile() {
   if (error) { msg($('#cvMsg'), 'Could not load your profile: ' + error.message, 'bad'); return; }
   profile = data || { id: user.id };
   fillForm(profile);
-  // Coming to make a teammate card: show it on Teams without asking for the tick (it can still be unticked).
-  if (new URLSearchParams(location.search).get('from') === 'teams') $('#published').checked = true;
   if (!$('#f_contact').value.trim()) $('#f_contact').value = user.email || '';
-  // Teams entry without a CV: let them choose CV or by hand (an existing by-hand card goes straight to by hand).
-  setMode(!FROM_TEAMS || profile.cv_path ? 'cv' : profile.full_name ? 'manual' : null);
-  renderCv(); renderPreview();
+  renderCv(); renderPreview(); renderMe();
   const s = await sb.from('settings').select('value').eq('key', 'cv_public_key').maybeSingle();
   publicKey = s.data?.value || null;
   if (!publicKey) msg($('#cvMsg'), 'CV upload opens soon: the committee is still setting up encryption. You can fill in the rest now.', 'info');
@@ -370,7 +387,7 @@ async function save(extra = {}, quiet = false) {
   const { data, error } = await sb.from('profiles').update(p).eq('id', user.id).select().maybeSingle();
   $('#save').disabled = false;
   if (error || !data) { $('#saveMsg').textContent = 'Could not save: ' + (error?.message || 'please log in again'); return false; }
-  profile = data; renderCv(); renderPreview();
+  profile = data; renderCv(); renderPreview(); renderMe();
   $('#saveMsg').textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return true;
 }
@@ -378,7 +395,7 @@ async function save(extra = {}, quiet = false) {
 $('#save').addEventListener('click', async () => {
   if (!(await save())) return;
   $('#saveMsg').textContent = 'Saved ✓ Taking you back…';
-  setTimeout(() => location.href = '../hackathon/#' + (FROM_TEAMS ? 'teams' : 'recruiting'), 1200);
+  setTimeout(() => (ENTRY === 'teams' || ENTRY === 'recruiting') && entry === ENTRY ? location.href = '../hackathon/#' + ENTRY : go('me'), 1200);
 });
 
 // ---------- CV upload ----------
@@ -465,9 +482,9 @@ function confirmThen(text, label, fn) {
   $('#yes').onclick = async () => { box.hidden = true; await fn(); };
   box.scrollIntoView({ block: 'nearest' });
 }
-$('#mkCard').addEventListener('click', () => { $('#published').checked = true; renderPreview(); });
+$('#mkCard').addEventListener('click', () => startEdit('teams'));
 // Reupload: go to My profile and open the file picker; the new upload replaces the old file.
-$('#reCv').addEventListener('click', () => { location.hash = '#profile'; $('#cvFile').click(); });
+$('#reCv').addEventListener('click', () => { startEdit('edit'); setMode('cv'); go('profile'); $('#cvFile').click(); });
 $('#delAcc').addEventListener('click', () => confirmThen('Delete your account? This removes your card, your profile and your CV for good.', 'Delete everything', async () => {
   if (profile?.cv_path) { const r = await sb.storage.from('cvs').remove([profile.cv_path]); if (r.error) { $('#dangerMsg').textContent = 'Could not delete CV: ' + r.error.message; return; } }
   const { error } = await sb.rpc('delete_my_account');
@@ -538,7 +555,6 @@ async function loadRequests() {
   if (error) { $('#reqList').innerHTML = `<div class="empty">Could not load requests: ${esc(error.message)}</div>`; return; }
   requests = data || [];
   const waiting = requests.filter(r => r.incoming && r.status === 'pending').length;
-  $('#reqTab').textContent = waiting ? `Requests (${waiting})` : 'Requests';
   renderRequests();
 }
 function renderRequests() {
@@ -546,11 +562,13 @@ function renderRequests() {
     const who = esc(displayName(r.full_name));
     const sub = [r.course, r.school, r.hack_track].filter(Boolean).map(esc).join(' · ');
     const mail = r.contact ? `<a href="mailto:${esc(r.contact)}">${esc(r.contact)}</a>` : '';
-    const foot = r.status === 'accepted' ? `<p>Connected · ${mail}</p>`
+    const foot = r.status === 'accepted' ? `<p>${mail}</p>`
       : r.incoming ? `<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-answer="${esc(r.id)}" data-accept="1">Start contact</button><button class="btn sm" type="button" data-answer="${esc(r.id)}" data-accept="">Decline contact</button></div>`
       : '<p class="small">Waiting for a reply</p>';
-    return `<div class="req"><div><b>${r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up'}</b><div class="small">${sub}</div></div>
-      <q>${esc(r.message)}</q>${foot}</div>`;
+    const title = r.status === 'accepted' ? 'Connected with ' + who : r.incoming ? who + ' wants to team up' : 'You asked ' + who + ' to team up';
+    const decide = r.incoming && r.status === 'pending'; // show their whole card before they answer
+    return `<div class="req"${decide ? ' style="border-color:var(--accent)"' : ''}><div><b>${title}</b>${decide ? '' : `<div class="small">${sub}</div>`}</div>
+      <q>${esc(r.message)}</q>${decide ? cardHTML(r) : ''}${foot}</div>`;
   }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Connect.</p></div>';
 }
 $('#reqList').addEventListener('click', async e => {
@@ -563,15 +581,54 @@ $('#reqList').addEventListener('click', async e => {
 $('#q').addEventListener('input', renderTeammates);
 $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
 
+// ---------- My profile overview ----------
+function renderMe() {
+  const p = profile || {};
+  if (!p.full_name && !p.cv_path) {
+    $('#meCard').innerHTML = `<div class="empty" style="padding:32px"><h3>Make your profile</h3><p>Upload your CV and we fill in your card for you.</p>
+      <p style="margin-top:14px"><a class="btn solid sm" href="#profile" data-edit="recruiting">Make my profile</a></p></div>`;
+    return;
+  }
+  const l = p.links || {};
+  const links = [['LinkedIn', l.linkedin], ['GitHub', l.github]].map(([n, u]) => [n, safeUrl(u || '')]).filter(([, u]) => u)
+    .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`).join(' · ');
+  const tags = [p.hack_track, ...(p.track || '').split(',')].map(t => (t || '').trim()).filter(Boolean);
+  const hl = (p.highlights || []).filter(Boolean);
+  const row = (k, v) => `<div class="drow"><span>${k}</span><span>${v}</span></div>`;
+  $('#meCard').innerHTML = `
+    <div class="mehead"><div class="av">${esc(initials(p.full_name))}</div><div><h2>${esc(p.full_name || 'Your name')}</h2>
+      <div class="small">${esc([p.school, p.course, p.year_of_study].filter(Boolean).join(' · '))}</div></div></div>
+    ${tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+    ${hl.length ? `<ul style="margin:0;padding-left:18px;color:var(--muted)">${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+    ${p.idea ? `<p style="margin:0;border-left:2px solid var(--accent);padding-left:12px">${esc(p.idea)}</p>` : ''}
+    <div>
+      ${row('Email', esc(p.contact || '—'))}
+      ${row('Links', links || '—')}
+      ${row('CV', p.cv_path ? `<span class="yes">Uploaded ${esc(fmtDate(p.cv_uploaded_at))} · encrypted</span>` : 'Not uploaded')}
+      ${row('Card on Teams', p.card_published ? '<span class="yes">Shown</span>' : 'Hidden')}
+      ${row('Recruiters', p.consent_sponsors ? '<span class="yes">Sharing</span>' : 'Not sharing')}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn solid sm" href="#profile" data-edit="edit">Edit profile</a>
+      <button class="btn sm" type="button" data-cv="1">${p.cv_path ? 'Replace CV' : 'Upload CV'}</button></div>`;
+}
+$('#meCard').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { startEdit(ed.dataset.edit); return; } // the link's #profile then shows the form
+  if (e.target.closest('[data-cv]')) { startEdit('edit'); setMode('cv'); go('profile'); $('#cvFile').click(); }
+});
+
 // ---------- routing ----------
+const TABS = ['me', 'profile', 'teammates', 'settings'];
 function route() {
   if (!user) return;
-  const id = ['teammates', 'requests', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
+  let id = location.hash.slice(1);
+  if (!TABS.includes(id)) id = 'me'; // includes the old #requests
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
-  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + (id === 'profile' ? 'me' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
-  if (id === 'requests') { $('#reqList').innerHTML = '<p class="small">Loading…</p>'; loadRequests(); }
+  if (id === 'me') loadRequests();
 }
+function go(id) { history.replaceState(null, '', location.pathname + location.search + '#' + id); route(); }
 window.addEventListener('hashchange', route);
 
 // ---------- start: log in with an email code (see HB.mountLogin) ----------
@@ -585,10 +642,15 @@ HB.onSession(async (session) => {
   }
   user = session.user; $('#meEmail').textContent = user.email || '';
   $('#startView').hidden = true; $('#tabs').hidden = false;
-  if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#profile');
-  route();
   await loadProfile();
-  loadRequests();
+  // First screen: new profiles go straight to the form (Teams entry asks for a track, everything else
+  // goes the Recruiting way: CV + positions). Existing profiles see the overview, unless they came
+  // from Teams with no card shown yet, or from Recruiting with no CV yet.
+  const has = !!(profile.full_name || profile.cv_path);
+  if (!has) { startEdit(ENTRY === 'teams' ? 'teams' : 'recruiting'); go('profile'); }
+  else if (ENTRY === 'teams' && !profile.card_published) { startEdit('teams'); go('profile'); }
+  else if (ENTRY === 'recruiting' && !profile.cv_path) { startEdit('recruiting'); go('profile'); }
+  else { startEdit('edit'); go(['teammates', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
 });
 }
 </script>
