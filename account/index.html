@@ -76,7 +76,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
       <div class="stack" style="gap:28px">
         <div><span class="lbl">Three steps</span><h1 class="vh">Your Hackbridge profile</h1><h2 style="margin-top:8px">Your <em>profile.</em></h2>
-          <p class="small" style="margin-top:10px">Your profile is saved to your email: log in with it on any device to edit it.</p></div>
+          <p class="small" style="margin-top:10px">Your profile: for team matching and recruiting.</p></div>
 
         <div class="step" id="step1">
           <div class="num">1</div>
@@ -300,6 +300,8 @@ async function loadProfile() {
   if (error) { msg($('#cvMsg'), 'Could not load your profile: ' + error.message, 'bad'); return; }
   profile = data || { id: user.id };
   fillForm(profile);
+  // Coming to make a teammate card: show it on Teams without asking for the tick (it can still be unticked).
+  if (new URLSearchParams(location.search).get('from') === 'teams') $('#published').checked = true;
   if (!$('#f_contact').value.trim()) $('#f_contact').value = user.email || '';
   renderCv(); renderPreview();
   const s = await sb.from('settings').select('value').eq('key', 'cv_public_key').maybeSingle();
@@ -413,6 +415,7 @@ function confirmThen(text, label, fn) {
   $('#yes').onclick = async () => { box.hidden = true; await fn(); };
   box.scrollIntoView({ block: 'nearest' });
 }
+$('#mkCard').addEventListener('click', () => { $('#published').checked = true; renderPreview(); });
 // Reupload: go to My profile and open the file picker; the new upload replaces the old file.
 $('#reCv').addEventListener('click', () => { location.hash = '#profile'; $('#cvFile').click(); });
 $('#delAcc').addEventListener('click', () => confirmThen('Delete your account? This removes your card, your profile and your CV for good.', 'Delete everything', async () => {
