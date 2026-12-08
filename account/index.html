@@ -32,6 +32,7 @@ details.edit summary{cursor:pointer;padding:14px 16px;font-weight:500;list-style
 details.edit summary::after{content:"+";color:var(--accent)}details.edit[open] summary::after{content:"–"}
 details.edit .stack{padding:0 16px 16px}
 .savebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bad-field{outline:2px solid var(--bad);outline-offset:6px;background:rgba(255,143,143,.06)}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0}
 .toolbar input{flex:1 1 240px;width:auto}
 .chip{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line2);cursor:pointer}
@@ -311,6 +312,13 @@ async function loadProfile() {
 }
 
 // ---------- save ----------
+// A save problem: red message by the Save button, red outline on the field, cleared as soon as it's fixed.
+function flagProblem(sel, text) {
+  const el = $(sel), box = el.closest('label') || el, m = $('#saveMsg');
+  m.textContent = text; m.className = 'msg bad'; box.classList.add('bad-field');
+  el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { box.classList.remove('bad-field'); m.className = 'small'; m.textContent = ''; }, { once: true });
+  el.scrollIntoView({ block: 'center' }); el.focus();
+}
 async function save(extra = {}, quiet = false) {
   const p = { ...formToProfile(), ...extra };
   const problem = !p.consent_store ? ['#consentStore', 'Please tick the consent box to save your profile.']
@@ -318,7 +326,8 @@ async function save(extra = {}, quiet = false) {
     : p.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
     : p.links.github && !isGithub(p.links.github) ? ['#f_github', 'The GitHub link must be a github.com address.']
     : null;
-  if (problem) { $('#saveMsg').textContent = problem[1]; $(problem[0]).scrollIntoView({ block: 'center' }); $(problem[0]).focus(); return false; }
+  $('#saveMsg').className = 'small';
+  if (problem) { flagProblem(...problem); return false; }
   $('#save').disabled = true; if (!quiet) $('#saveMsg').textContent = 'Saving…';
   const { data, error } = await sb.from('profiles').update(p).eq('id', user.id).select().maybeSingle();
   $('#save').disabled = false;
