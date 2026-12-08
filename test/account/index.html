@@ -184,7 +184,8 @@ function cardHTML(p) {
 }
 
 function linksHTML(l = {}) {
-  const a = [['LinkedIn', l.linkedin], ['GitHub', l.github]].map(([n, u]) => [n, safeUrl(u || '')]).filter(([, u]) => u)
+  // LinkedIn is still saved for recruiters; the card itself shows GitHub only.
+  const a = [['GitHub', l.github]].map(([n, u]) => [n, safeUrl(u || '')]).filter(([, u]) => u)
     .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a>`);
   return a.length ? `<p class="small" style="display:flex;gap:14px">${a.join('')}</p>` : '';
 }
