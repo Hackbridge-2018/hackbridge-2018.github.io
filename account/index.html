@@ -41,8 +41,10 @@ details.edit .stack{padding:0 16px 16px}
 .drow .yes{color:var(--ok)}.drow a{color:var(--accent)}
 .pubtoggle{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:18px 20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;font-size:17px;cursor:pointer;text-align:left}
 .pubtoggle:hover{border-color:var(--accent)}.pubtoggle small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
-.pubtoggle .sw{flex:none;font-size:13px;letter-spacing:.14em;font-weight:600;padding:8px 16px;border:1px solid var(--dim);color:var(--muted)}
-.pubtoggle.on{border-color:var(--accent);background:rgba(154,163,255,.08)}.pubtoggle.on .sw{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.pubtoggle .sw{flex:none;display:flex;border:1px solid var(--line2)}
+.pubtoggle .sw span{font-size:13px;letter-spacing:.14em;font-weight:600;padding:8px 16px;color:var(--muted)}
+.pubtoggle .sw .act{background:var(--dim);color:var(--ink)}
+.pubtoggle.on{border-color:var(--accent);background:rgba(154,163,255,.08)}.pubtoggle.on .sw{border-color:var(--accent)}.pubtoggle.on .sw .act{background:var(--accent);color:var(--on)}
 .choice{display:grid;gap:6px;text-align:left;padding:20px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:inherit;cursor:pointer}
 .choice:hover,.choice:focus-visible{border-color:var(--accent)}
 .choice b{font-family:var(--serif);font-size:24px;font-weight:400}
@@ -603,7 +605,7 @@ function renderMe() {
   $('#meCard').innerHTML = `
     <button class="pubtoggle${p.card_published ? ' on' : ''}" type="button" data-pub aria-pressed="${!!p.card_published}">
       <span>Show my card on Teams<small>${p.card_published ? 'Other students can see your card and connect with you.' : 'Your card is hidden. Turn it on to be found by teammates.'}</small></span>
-      <span class="sw">${p.card_published ? 'YES' : 'NO'}</span></button>
+      <span class="sw" aria-hidden="true"><span${p.card_published ? '' : ' class="act"'}>NO</span><span${p.card_published ? ' class="act"' : ''}>YES</span></span></button>
     <p class="small" id="pubMsg" hidden></p>
     <div class="mehead"><div class="av">${esc(initials(p.full_name))}</div><div><h2>${esc(p.full_name || 'Your name')}</h2>
       <div class="small">${esc([p.school, p.course, p.year_of_study].filter(Boolean).join(' · '))}</div></div></div>
