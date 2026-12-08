@@ -6,6 +6,7 @@
 <title>Hackbridge AI Hackathon 2027</title>
 <meta name="description" content="Hackbridge × neXus AI Hackathon, 23–24 January 2027, Cambridge. World Model, AI for Science and AI for Business. Free entry, all disciplines welcome.">
 <meta name="theme-color" content="#0d0e11">
+<meta name="robots" content="noindex">
 <meta property="og:title" content="Hackbridge × neXus AI Hackathon 2027">
 <meta property="og:description" content="23–24 January 2027 · Cambridge, in person. Free entry, all disciplines welcome.">
 <meta property="og:image" content="https://hackbridge.tech/hackathon/img/hackathon-2027-cover-dark.jpg">
@@ -25,7 +26,7 @@
 html{scroll-padding-top:140px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}::selection{background:var(--accent);color:var(--on)}
-:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,18px)}
 .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--muted)}
 .eye{display:flex;align-items:center;gap:14px;font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:500;color:var(--accent)}
@@ -49,14 +50,15 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 8
 .chip{flex:none;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:6px 10px 5px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
 .chip.live{background:var(--accent);color:var(--on)}.chip.done{border-color:var(--dim);color:var(--muted)}
 .top .acct{margin-left:auto}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin-bottom:-1px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:14px 14px 13px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
 .tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
-@media(max-width:700px){.evname{display:none}.top{height:64px}}
-@media(max-width:520px){.top{gap:10px}.logo{font-size:12px;padding:9px 10px 8px 12px}.chip{font-size:10px;letter-spacing:.1em;padding:5px 7px 4px}.top .btn{padding-inline:14px;letter-spacing:.1em}}
+@media(max-width:900px){.evname{display:none}}
+@media(max-width:700px){.top{height:64px}}
+@media(max-width:520px){.top{gap:10px}.logo{font-size:12px;padding:9px 10px 8px 12px}.chip{font-size:10px;letter-spacing:.1em;padding:5px 7px 4px}.top .btn{padding-inline:14px;letter-spacing:.1em}.tabs a{padding:12px 9px 11px;letter-spacing:.08em}}
 @media(max-width:470px){.chip{display:none}}
-@media(max-width:360px){.top .acct{display:none}.top .btn.solid{margin-left:auto}}
+@media(max-width:360px){.top{gap:8px}.top .btn{padding-inline:10px;font-size:11px}}
 
 main>section{display:none}main>section.on{display:block;animation:rise .45s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
@@ -168,7 +170,7 @@ dialog img{max-width:92vw;max-height:80vh;object-fit:contain}
 footer{background:#08090b;padding-block:40px 48px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
 footer .priv{flex-basis:100%;font-size:11.5px;line-height:1.6;color:var(--muted);max-width:760px}footer .priv a{color:inherit}
-footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none}footer nav a:hover{color:var(--ink)}
+footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-block;padding:4px 0;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none}footer nav a:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -188,7 +190,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
 
 <main>
 <!-- ============ HOME ============ -->
-<section id="home" data-tab>
+<section id="home" data-tab class="on">
   <div class="wrap hero">
     <div>
       <div class="eye">Hackbridge × neXus · Cambridge</div>
@@ -197,7 +199,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
       <div class="ctas">
         <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
       </div>
-      <div class="count" id="count" aria-live="polite"></div>
+      <div class="count" id="count"></div>
     </div>
     <figure class="poster">
       <img src="img/hackathon-2027-cover-dark.jpg" alt="Hackbridge AI Hackathon poster: a bridge drawn in code, 23–24 January 2027, Cambridge" width="1200" height="1104">
@@ -257,7 +259,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
     </div>
     <h3 class="sub">Questions</h3>
     <div id="faq"></div>
-    <div class="mail"><code id="email">hackbridge@cambridgesu.co.uk</code><button class="btn" id="copy" type="button">Copy email</button></div>
+    <div class="mail"><a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit"><code id="email">hackbridge@cambridgesu.co.uk</code></a><button class="btn" id="copy" type="button">Copy email</button></div>
   </div></div>
 </section>
 
@@ -268,7 +270,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
       <p class="muted" style="margin-top:14px">Hackbridge is partnered with many teams to give you priority in hiring.</p></div></div>
     <div class="cols two">
       <div class="box"><h3>Upload your CV</h3><ul><li>Upload a PDF of your CV. No sign-up needed.</li></ul></div>
-      <div class="box"><h3>Choose to share</h3><ul><li>Hackbridge respects your privacy: your CV is shared with partner companies only if you opt in.</li></ul></div>
+      <div class="box"><h3>Choose to share</h3><ul><li>Your CV is shared with partner companies only if you upload it and tick the consent box. You can delete it any time in Settings.</li></ul></div>
     </div>
     <div class="ctas"><a class="btn solid" href="../account/?from=recruiting#profile">Upload your CV</a></div>
   </div></div>
@@ -278,9 +280,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
 
 <footer><div class="wrap">
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
-  <nav><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
+  <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
-  <p class="priv" id="privacy"><b>Privacy.</b> We store the CV, card details and email you give us. Your CV is read by our AI provider to fill in your card, and shared with partner companies only if you opt in. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Questions: <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p>
+  <p class="priv" id="privacy"><b>Privacy.</b> Hackbridge, a Cambridge student society, is responsible for the data on this site. We store the CV, card details and email you give us. If you upload a CV, it is encrypted in your browser and shared with our partner companies who are hiring, and its text is read by Anthropic's AI (Claude) to fill in your card. Your card appears on Teams only if you choose, without your email. Your email is shared only with people you connect with (you start contact, or accept their request). Data is stored with Supabase, and team-up emails are sent through Resend. We keep your data until you delete it in Settings, and delete accounts with no visit for 10 years. To see, correct or delete your data, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>. You can also complain to the UK Information Commissioner's Office (<a href="https://ico.org.uk/" target="_blank" rel="noopener">ico.org.uk</a>).</p>
 </div></footer>
 
 <script>
@@ -288,13 +290,13 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{font-size:11.5px;le
 /* ===== EDIT HERE: event data ===== */
 const START = new Date('2027-01-23T09:00:00Z'), END = new Date('2027-01-24T18:00:00Z');
 const FAQ = [
-  ['Who can apply?','Students from any university and any discipline. You don\'t need to be a computer scientist: science, business and design backgrounds make teams stronger.'],
+  ['Who can apply?','Students and graduates from any university and any discipline. You don\'t need to be a computer scientist: science, business and design backgrounds make teams stronger.'],
   ['How much does it cost?','Nothing. Entry is free.'],
   ['Do I need a team?','No. Apply solo or with a team of 2–4. Upload your CV on your Hackbridge profile to get a teammate card and find people before the day.'],
   ['Where exactly is it?','In person in Cambridge. The venue is shared with accepted participants on Luma.'],
   ['Can I start building before the event?','Bring ideas, sketches and research, but write your project code during the hackathon so every team starts level.'],
-  ['How do I delete my data?','Open your Hackbridge profile, go to Settings, and press Delete my account. Your CV, card and requests are removed straight away. To just hide your card, untick "Show my card on Teams" in My profile.'],
-  ['How are projects judged?','Each track has its own judges. Expect criteria along the lines of technical depth, usefulness, originality and the quality of the demo.']
+  ['How are projects judged?','Each track has its own judges. Expect criteria along the lines of technical depth, usefulness, originality and the quality of the demo.'],
+  ['How do I delete my data?','Open your Hackbridge profile, go to Settings, and press Delete my account. Your CV, card and requests are removed straight away. To just hide your card, untick "Show my card on Teams" in My profile.']
 ];
 /* ===== end of event data ===== */
 
@@ -323,7 +325,7 @@ $('#faq').innerHTML = FAQ.map(([q,a]) => '<details><summary>' + esc(q) + '</summ
 $('#copy').addEventListener('click', e => {
   const b = e.currentTarget, done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy email', 1800); };
   try { navigator.clipboard.writeText($('#email').textContent).then(() => done('Copied'), () => sel()); } catch (err) { sel(); }
-  function sel(){ const r = document.createRange(); r.selectNodeContents($('#email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected, press Ctrl+C'); }
+  function sel(){ const r = document.createRange(); r.selectNodeContents($('#email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Email selected: copy it now'); }
 });
 
 // tab routing on #hash
