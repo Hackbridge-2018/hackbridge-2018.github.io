@@ -147,10 +147,10 @@ function render() {
   const list = filtered();
   $('#rows').innerHTML = list.map(r => `<tr>
     <td>${esc(r.full_name || '—')}</td><td>${esc(r.email)}</td>
-    <td>${esc([r.school, r.course].filter(Boolean).join(' · '))}</td><td>${esc(r.track || '')}</td>
+    <td>${esc([r.school, r.course].filter(Boolean).join(' · '))}</td><td>${esc([r.hack_track, r.track].filter(Boolean).join(' · '))}</td>
     <td>${r.cv_path ? `<span class="yes">${esc(fmtDate(r.cv_uploaded_at))}</span>` : '<span class="no">—</span>'}</td>
     <td>${r.consent_sponsors ? '<span class="yes">Yes</span>' : '<span class="no">No</span>'}</td>
-    <td>${r.card_published ? '<span class="yes">Shown</span>' : '<span class="no">Hidden</span>'}</td>
+    <td>${r.card_published ? `<span class="yes">Shown</span> <button class="btn sm" data-hide="${esc(r.id)}" type="button">Hide</button>` : '<span class="no">Hidden</span>'}</td>
     <td>${esc(fmtDate(r.last_seen_at))}</td>
     <td>${r.cv_path ? `<button class="btn sm" data-cv="${esc(r.id)}" type="button">Open CV</button>` : ''}</td></tr>`).join('')
     || '<tr><td colspan="9" class="small">No profiles match.</td></tr>';
@@ -184,6 +184,13 @@ function saveBlob(blob, name) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 $('#rows').addEventListener('click', async e => {
+  const h = e.target.closest('[data-hide]');
+  if (h) {
+    if (!confirm('Hide this card from the Teams page? The student can show it again from their profile.')) return;
+    const { error } = await sb.rpc('admin_hide_card', { target: h.dataset.hide });
+    if (error) return alert(error.message);
+    rows.find(x => x.id === h.dataset.hide).card_published = false; return render();
+  }
   const b = e.target.closest('[data-cv]'); if (!b) return;
   if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
   const r = rows.find(x => x.id === b.dataset.cv);

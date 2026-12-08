@@ -93,8 +93,10 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
         <div class="step" id="step2">
           <div class="num">2</div>
           <div class="stack">
-            <h3>What positions are you interested in?</h3>
-            <div class="tracks" id="tracks"></div>
+            <div id="posQ"><h3>What positions are you interested in?</h3>
+            <div class="tracks" id="tracks"></div></div>
+            <div id="trackQ" hidden><h3>Which track are you most interested in?</h3>
+            <div class="tracks" id="hackTracks"></div></div>
           </div>
         </div>
 
@@ -203,7 +205,7 @@ function cardHTML(p, extra = '') {
   return `<article class="tcard">
     <div class="top"><div class="av">${esc(initials(p.full_name))}</div><div><h3>${esc(displayName(p.full_name))}</h3><div class="sub">${sub || '&nbsp;'}</div></div></div>
     <div class="body">
-      <div>${p.track ? `<span class="tag">${esc(p.track)}</span>` : '<span class="tag none">No positions chosen</span>'}</div>
+      <div>${[p.hack_track, p.track].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join(' ') || '<span class="tag none">No track or positions chosen</span>'}</div>
       ${hl.length ? `<ul>${hl.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
       ${p.idea ? `<p class="idea">${esc(p.idea)}</p>` : ''}
       ${linksHTML(p.links)}
@@ -226,6 +228,7 @@ function formToProfile() {
   const consent = $('#consentStore').checked;
   return {
     track: positions.join(', ') || null,
+    hack_track: document.querySelector('input[name=hack_track]:checked')?.value || null,
     consent_store: consent,
     consent_sponsors: consent, // one merged consent: storing also means sharing with recruiters
     card_published: $('#published').checked,
@@ -237,6 +240,7 @@ function formToProfile() {
 function fillForm(p) {
   const sel = (p.track || '').split(',').map(s => s.trim()).filter(Boolean);
   document.querySelectorAll('input[name=position]').forEach(c => c.checked = sel.includes(c.value));
+  document.querySelectorAll('input[name=hack_track]').forEach(c => c.checked = c.value === p.hack_track);
   $('#consentStore').checked = !!p.consent_store;
   $('#published').checked = !!p.card_published;
   FIELDS.forEach(k => $('#f_' + k).value = p[k] || '');
@@ -246,7 +250,7 @@ function fillForm(p) {
 }
 function renderPreview() {
   $('#step1').classList.toggle('done', !!profile?.cv_path);
-  $('#step2').classList.toggle('done', document.querySelector('input[name=position]:checked') != null);
+  $('#step2').classList.toggle('done', document.querySelector(`input[name=${FROM_TEAMS ? 'hack_track' : 'position'}]:checked`) != null);
   const p = formToProfile();
   $('#step3').classList.toggle('done', !!p.full_name);
   $('#preview').innerHTML = cardHTML(p);
@@ -262,7 +266,12 @@ function renderCv() {
 // ---------- positions (multi-select) ----------
 $('#tracks').innerHTML = (C.POSITIONS || []).map(t =>
   `<label><input type="checkbox" name="position" value="${esc(t)}"> ${esc(t)}</label>`).join('');
-$('#trackF').innerHTML = ['All', ...(C.POSITIONS || [])].map(t =>
+// Coming from the hackathon Teams tab (?from=teams): ask for a hackathon track instead.
+const FROM_TEAMS = new URLSearchParams(location.search).get('from') === 'teams';
+$('#posQ').hidden = FROM_TEAMS; $('#trackQ').hidden = !FROM_TEAMS;
+$('#hackTracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
+  `<label><input type="radio" name="hack_track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
+$('#trackF').innerHTML = ['All', ...C.TRACKS, ...(C.POSITIONS || [])].map(t =>
   `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All' : t)}</button>`).join('');
 
 // ---------- load ----------
@@ -350,7 +359,7 @@ async function handleFile(file) {
     if (up.error) throw new Error('Upload failed: ' + up.error.message);
     const ok = await save({ consent_store: true, consent_sponsors: true, cv_path: path, cv_key_id: await HBCrypto.keyId(publicKey), cv_uploaded_at: new Date().toISOString() }, true);
     if (!ok) throw new Error('Your CV was uploaded but the profile did not save. Please press Save profile.');
-    msg(m, note ? 'CV uploaded and encrypted. ' + note : 'CV uploaded and encrypted. Your card is filled in below: check it, pick your positions, then press Save.', note ? 'info' : 'ok');
+    msg(m, note ? 'CV uploaded and encrypted. ' + note : `CV uploaded and encrypted. Your card is filled in below: check it, pick your ${FROM_TEAMS ? 'track' : 'positions'}, then press Save.`, note ? 'info' : 'ok');
   } catch (e) {
     msg(m, e.message || 'Something went wrong. Please try again.', 'bad');
   } finally { $('#cvFile').disabled = false; }
@@ -404,7 +413,7 @@ function teamAction(p) {
 }
 function renderTeammates() {
   const q = $('#q').value.trim().toLowerCase();
-  const list = teammates.filter(p => (track === 'All' || (p.track || '').split(', ').includes(track)) &&
+  const list = teammates.filter(p => (track === 'All' || p.hack_track === track || (p.track || '').split(', ').includes(track)) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
   $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
     : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or position.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
