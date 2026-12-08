@@ -48,7 +48,7 @@ details.edit .stack{padding:0 16px 16px}
     <span class="where">AI Hackathon 2027</span>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#profile">My profile</a><a href="#teammates" hidden>Find teammates</a>
+    <a href="#profile">My profile</a><a href="#teammates" hidden>Find teammates</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -74,7 +74,7 @@ details.edit .stack{padding:0 16px 16px}
             <h3>Upload your CV</h3>
             <label class="check"><input type="checkbox" id="consentStore">
               <span>I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.
-                <small>Your CV is encrypted in your browser before upload: only the Hackbridge committee can open it. <a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
+                <small><a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
             <div id="cvCurrent" class="cvrow" hidden></div>
             <label class="drop" id="drop" for="cvFile">
               <b id="dropTitle">Choose a PDF or drop it here</b>
@@ -82,6 +82,7 @@ details.edit .stack{padding:0 16px 16px}
               <input type="file" id="cvFile" accept="application/pdf,.pdf" hidden>
             </label>
             <div id="cvMsg" class="msg" hidden></div>
+            <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
           </div>
         </div>
 
@@ -89,7 +90,6 @@ details.edit .stack{padding:0 16px 16px}
           <div class="num">2</div>
           <div class="stack">
             <h3>What positions are you interested in?</h3>
-            <p class="small">Pick any that apply. This helps recruiter companies find the right people.</p>
             <div class="tracks" id="tracks"></div>
           </div>
         </div>
@@ -98,7 +98,6 @@ details.edit .stack{padding:0 16px 16px}
           <div class="num">3</div>
           <div class="stack">
             <h3>Check your card</h3>
-            <p class="small">We fill this in from your CV when you upload it. Fix anything that's wrong.</p>
             <div id="preview"></div>
             <label class="f">Name<input type="text" id="f_full_name" maxlength="120"></label>
             <div class="grid2">
@@ -108,22 +107,26 @@ details.edit .stack{padding:0 16px 16px}
             <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
             <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
             <label class="f">Email recruiters can reach you at<input type="email" id="f_contact" maxlength="200"></label>
-            <div class="grid2">
-              <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
-              <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
-            </div>
+            <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
           </div>
         </div>
 
         <div class="savebar"><button class="btn solid" id="save" type="button">Save profile</button><span id="saveMsg" class="small"></span></div>
 
-        <div class="danger">
-          <button class="btn danger sm" id="delCv" type="button">Delete my CV</button>
-          <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
-          <span id="dangerMsg" class="small"></span>
-        </div>
-        <div id="confirmBox" class="msg bad" hidden></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section id="settings" data-tab hidden>
+    <div class="stack" style="gap:18px;max-width:720px">
+      <h2>Settings</h2>
+      <div class="danger" style="border-top:0;padding-top:0">
+        <button class="btn danger sm" id="delCv" type="button">Delete my CV</button>
+        <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
+        <span id="dangerMsg" class="small"></span>
+      </div>
+      <div id="confirmBox" class="msg bad" hidden></div>
     </div>
   </section>
 
@@ -224,7 +227,7 @@ function renderPreview() {
 function renderCv() {
   const has = !!profile?.cv_path;
   $('#cvCurrent').hidden = !has;
-  if (has) $('#cvCurrent').innerHTML = `<span>CV uploaded ${esc(fmtDate(profile.cv_uploaded_at))} · encrypted</span><span class="small">Upload a new PDF below to replace it</span>`;
+  if (has) $('#cvCurrent').innerHTML = `<span>CV uploaded ${esc(fmtDate(profile.cv_uploaded_at))} · encrypted</span>`;
   $('#dropTitle').textContent = has ? 'Replace your CV' : 'Choose a PDF or drop it here';
   $('#delCv').disabled = !has;
 }
@@ -260,7 +263,12 @@ async function save(extra = {}, quiet = false) {
   $('#saveMsg').textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   return true;
 }
-$('#save').addEventListener('click', () => save());
+// After saving, go back to where the student came from (e.g. the Recruiting tab).
+$('#save').addEventListener('click', async () => {
+  if (!(await save())) return;
+  const r = document.referrer;
+  setTimeout(() => r.startsWith(location.origin) && !r.includes('/account/') ? history.back() : location.href = '../hackathon/#recruiting', 600);
+});
 
 // ---------- CV upload ----------
 async function pdfText(buf) {
@@ -373,7 +381,8 @@ $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-
 // ---------- routing ----------
 function route() {
   if (!user) return;
-  const id = 'profile'; // Find teammates hidden for now — restore `location.hash === '#teammates' ? 'teammates' : 'profile'` to re-enable
+  // Find teammates hidden for now — add 'teammates' back to this list to re-enable
+  const id = ['settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'profile';
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
