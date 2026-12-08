@@ -646,6 +646,7 @@ function route() {
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + (id === 'profile' ? 'me' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
   if (id === 'me') loadRequests();
+  window.scrollTo(0, 0);
 }
 function go(id) { history.replaceState(null, '', location.pathname + location.search + '#' + id); route(); }
 window.addEventListener('hashchange', route);

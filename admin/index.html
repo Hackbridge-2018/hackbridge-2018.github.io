@@ -81,7 +81,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/auth.js"></script>
 <script src="../assets/crypto.js"></script>
@@ -116,7 +117,7 @@ async function loadSettings() {
 }
 async function loadRows() {
   const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
-  if (error) { $('#rows').innerHTML = `<tr><td colspan="9">${esc(error.message)}</td></tr>`; return; }
+  if (error) { $('#rows').innerHTML = `<tr><td colspan="10">${esc(error.message)}</td></tr>`; return; }
   rows = data || []; render();
 }
 $('#fTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<option>${esc(t)}</option>`).join('');
@@ -124,8 +125,8 @@ $('#fTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), t = $('#fTrack').value;
   return rows.filter(r => (!$('#fSponsor').checked || r.consent_sponsors) && (!$('#fCv').checked || r.cv_path) &&
-    (t === 'All tracks' || r.track === t) &&
-    (!q || [r.full_name, r.email, r.school, r.course, r.track, r.headline].join(' ').toLowerCase().includes(q)));
+    (t === 'All tracks' || r.hack_track === t) &&
+    (!q || [r.full_name, r.email, r.school, r.course, r.hack_track, r.track].join(' ').toLowerCase().includes(q)));
 }
 function render() {
   const n = (f) => rows.filter(f).length;
@@ -161,7 +162,14 @@ $('#pemFile').addEventListener('change', async e => { const f = e.target.files[0
 $('#forget').addEventListener('click', () => { privKey = null; $('#forget').hidden = true; $('#keyState').className = 'msg'; $('#keyState').textContent = 'No key loaded'; });
 
 // ---------- CVs ----------
-const fname = (r) => ((r.full_name || r.email || r.id).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'cv') + '.pdf';
+// Chinese names become pinyin (陈坤然 → Chen_Kunran), accents are dropped (José → Jose).
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+const romanize = (n) => n.replace(/\p{Script=Han}+/gu, (h) => {
+  const py = window.pinyinPro ? pinyinPro.pinyin(h, { toneType: 'none', type: 'array' }) : [];
+  return py.length ? ' ' + cap(py[0]) + (py.length > 1 ? ' ' + cap(py.slice(1).join('')) : '') + ' ' : ' ';
+}).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const clean = (n) => romanize(n || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
+const fname = (r) => (clean(r.full_name) || clean((r.email || '').split('@')[0]) || 'cv') + '.pdf';
 async function decryptRow(r) {
   const { data, error } = await sb.storage.from('cvs').download(r.cv_path);
   if (error) throw new Error(error.message);
@@ -211,9 +219,11 @@ $('#zipCvs').addEventListener('click', async () => {
   $('#actMsg').textContent = `Downloaded ${done - failed} CVs` + (failed ? `, ${failed} could not be opened (different key?)` : '') + '. Only share with sponsors CVs that have sponsor consent.';
 });
 $('#exportCsv').addEventListener('click', () => {
-  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'track', 'idea', 'headline', 'contact', 'consent_sponsors', 'card_published', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
-  const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const csv = [cols.join(','), ...filtered().map(r => cols.map(c => cell(r[c])).join(','))].join('\n');
+  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
+  const head = { hack_track: 'track', track: 'positions' };
+  const val = (r, c) => c === 'linkedin' || c === 'github' ? r.links?.[c] : r[c];
+  const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = [cols.map(c => head[c] || c).join(','), ...filtered().map(r => cols.map(c => cell(val(r, c))).join(','))].join('\n');
   saveBlob(new Blob(['﻿' + csv], { type: 'text/csv' }), `hackbridge-profiles-${new Date().toISOString().slice(0, 10)}.csv`);
 });
 

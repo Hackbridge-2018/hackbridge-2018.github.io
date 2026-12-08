@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://hackbridge-2018.github.io/sitemap.xml
+Disallow: /admin/
+Sitemap: https://hackbridge.tech/sitemap.xml
