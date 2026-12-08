@@ -9,9 +9,38 @@
   const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.toString() : ""; } catch { return ""; } };
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
-  async function sendLoginLink(email) {
-    const redirect = location.origin + location.pathname;
-    return sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } });
+  // Email + one-time code login (no link to click, so it works when the email is opened on another device).
+  // Renders into `box`; on success the new session arrives through onSession.
+  function mountLogin(box) {
+    box.innerHTML = '<form class="stack" novalidate>'
+      + '<label class="f">Email<input type="email" name="email" autocomplete="email" required></label>'
+      + '<label class="f" hidden>Code from the email<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>'
+      + '<button class="btn solid" type="submit">Email me a code</button>'
+      + '<button class="btn sm" type="button" data-back hidden>Use a different email</button>'
+      + '<p class="msg" role="status" hidden></p></form>';
+    const f = box.querySelector("form"), em = f.email, code = f.code, btn = f.querySelector("[type=submit]"),
+      back = f.querySelector("[data-back]"), m = f.querySelector(".msg");
+    const say = (t, k) => { m.hidden = !t; m.textContent = t || ""; m.className = "msg" + (k ? " " + k : ""); };
+    let sent = false;
+    const step = (s) => { sent = s; code.closest("label").hidden = !s; back.hidden = !s; em.readOnly = s;
+      btn.textContent = s ? "Log in" : "Email me a code"; (s ? code : em).focus(); };
+    back.addEventListener("click", () => { code.value = ""; say(""); step(false); });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = em.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please enter a valid email.", "bad"); em.focus(); return; }
+      btn.disabled = true;
+      if (!sent) {
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+        if (error) say("Could not send the code: " + error.message, "bad");
+        else { step(true); say(`We sent a code to ${email}. It can take a minute; check spam too.`, "ok"); }
+      } else {
+        const token = code.value.replace(/\D/g, "");
+        const { error } = token.length >= 6 ? await sb.auth.verifyOtp({ email, token, type: "email" }) : { error: 1 };
+        if (error) { say("That code didn't work. Check it, or go back and ask for a new one.", "bad"); code.focus(); }
+      }
+      btn.disabled = false;
+    });
   }
 
   // Calls back with the session (or null) once on load and on every change.
@@ -24,5 +53,5 @@
 
   async function logout() { await sb.auth.signOut(); location.hash = ""; location.reload(); }
 
-  window.HB = { sb, C, esc, safeUrl, fmtDate, sendLoginLink, onSession, logout };
+  window.HB = { sb, C, esc, safeUrl, fmtDate, mountLogin, onSession, logout };
 })();

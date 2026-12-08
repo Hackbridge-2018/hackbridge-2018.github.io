@@ -63,6 +63,11 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="login panel stack">
       <span class="lbl">Hackbridge</span>
       <p class="muted" id="startMsg">Loading your profile…</p>
+      <div id="loginBox" hidden>
+        <h1>Log in <em>with your email.</em></h1>
+        <p class="muted">We'll email you a code. Use the same email on any device to get back to your card.</p>
+        <div id="loginForm"></div>
+      </div>
     </div>
   </section>
 
@@ -71,7 +76,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:720px">
       <div class="stack" style="gap:28px">
         <div><span class="lbl">Three steps</span><h1 class="vh">Your Hackbridge profile</h1><h2 style="margin-top:8px">Your <em>profile.</em></h2>
-          <p class="small" style="margin-top:10px">No sign-up needed. Your profile is saved in this browser: come back on the same browser to edit it.</p></div>
+          <p class="small" style="margin-top:10px">Your profile is saved to your email: log in with it on any device to edit it.</p></div>
 
         <div class="step" id="step1">
           <div class="num">1</div>
@@ -137,6 +142,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
   <section id="settings" data-tab hidden>
     <div class="stack" style="gap:18px;max-width:720px">
       <h2>Settings</h2>
+      <p class="small" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">Logged in as <b id="meEmail"></b><button class="btn sm" id="logout" type="button">Log out</button></p>
       <div class="danger" style="border-top:0;padding-top:0">
         <button class="btn danger sm" id="delCv" type="button">Delete my CV</button>
         <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
@@ -293,7 +299,9 @@ async function loadProfile() {
   const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) { msg($('#cvMsg'), 'Could not load your profile: ' + error.message, 'bad'); return; }
   profile = data || { id: user.id };
-  fillForm(profile); renderCv(); renderPreview();
+  fillForm(profile);
+  if (!$('#f_contact').value.trim()) $('#f_contact').value = user.email || '';
+  renderCv(); renderPreview();
   const s = await sb.from('settings').select('value').eq('key', 'cv_public_key').maybeSingle();
   publicKey = s.data?.value || null;
   if (!publicKey) msg($('#cvMsg'), 'CV upload opens soon: the committee is still setting up encryption. You can fill in the rest now.', 'info');
@@ -516,17 +524,16 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 
-// ---------- start: no sign-up, an anonymous account is created for this browser ----------
-let starting = false;
+// ---------- start: log in with an email code (see HB.mountLogin) ----------
+HB.mountLogin($('#loginForm'));
+$('#logout').addEventListener('click', HB.logout);
 HB.onSession(async (session) => {
-  if (!session) {
-    if (starting) return;
-    starting = true;
-    const { error } = await sb.auth.signInAnonymously();
-    if (error) { $('#startMsg').textContent = 'CV upload is not open yet. Please try again later.'; console.error(error); }
-    return; // the new session arrives through onSession
+  if (!session || session.user.is_anonymous) {
+    $('#startMsg').hidden = true; $('#loginBox').hidden = false; $('#startView').hidden = false;
+    $('#tabs').hidden = true; document.querySelectorAll('[data-tab]').forEach(x => x.hidden = true);
+    return;
   }
-  user = session.user;
+  user = session.user; $('#meEmail').textContent = user.email || '';
   $('#startView').hidden = true; $('#tabs').hidden = false;
   if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#profile');
   route();
