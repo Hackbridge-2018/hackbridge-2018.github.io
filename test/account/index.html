@@ -271,7 +271,7 @@ const FROM_TEAMS = new URLSearchParams(location.search).get('from') === 'teams';
 $('#posQ').hidden = FROM_TEAMS; $('#trackQ').hidden = !FROM_TEAMS;
 $('#hackTracks').innerHTML = [...C.TRACKS, 'Not sure yet'].map(t =>
   `<label><input type="radio" name="hack_track" value="${esc(t)}"> ${esc(t)}</label>`).join('');
-$('#trackF').innerHTML = ['All', ...C.TRACKS, ...(C.POSITIONS || [])].map(t =>
+$('#trackF').innerHTML = ['All', ...C.TRACKS].map(t =>
   `<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t === 'All' ? 'All' : t)}</button>`).join('');
 
 // ---------- load ----------
@@ -413,10 +413,10 @@ function teamAction(p) {
 }
 function renderTeammates() {
   const q = $('#q').value.trim().toLowerCase();
-  const list = teammates.filter(p => (track === 'All' || p.hack_track === track || (p.track || '').split(', ').includes(track)) &&
+  const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
   $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
-    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or position.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
+    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
 }
 
 // ---------- team-up requests (sent and answered through the `team` Edge Function) ----------
