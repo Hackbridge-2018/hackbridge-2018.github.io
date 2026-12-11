@@ -577,7 +577,7 @@ function renderRequests() {
     const decide = r.incoming && r.status === 'pending'; // show their whole card before they answer
     return `<div class="req"${decide ? ' style="border-color:var(--accent)"' : ''}><div><b>${title}</b>${decide ? '' : `<div class="small">${sub}</div>`}</div>
       <q>${esc(r.message)}</q>${decide ? cardHTML(r) : ''}${foot}</div>`;
-  }).join('') : '<div class="empty"><h3>No requests yet</h3><p>Find someone in Find teammates and press Connect.</p></div>';
+  }).join('') : `<div class="empty"><h3>No requests yet</h3><p>${TEAMS_OPEN ? 'Find someone in Find teammates and press Connect.' : 'Teammate matching opens soon. Make your card now so you are ready.'}</p></div>`;
 }
 $('#reqList').addEventListener('click', async e => {
   const w = e.target.closest('[data-withdraw]');
@@ -645,7 +645,9 @@ $('#meCard').addEventListener('click', async e => {
 });
 
 // ---------- routing ----------
-const TABS = ['me', 'profile', 'teammates', 'settings'];
+const TEAMS_OPEN = C.TEAMS_OPEN !== false; // false: Find teammates shows "opening soon" and #teammates falls back to My profile
+const TABS = ['me', 'profile', ...(TEAMS_OPEN ? ['teammates'] : []), 'settings'];
+if (!TEAMS_OPEN) $('#tabs a[href="#teammates"]').outerHTML = '<span class="soon" aria-disabled="true">Find teammates · opening soon</span>';
 function route() {
   if (!user) return;
   let id = location.hash.slice(1);

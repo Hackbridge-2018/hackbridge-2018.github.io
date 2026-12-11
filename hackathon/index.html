@@ -44,6 +44,7 @@ p{margin:0}.muted{color:var(--muted);font-weight:300}
 .btn:hover{border-color:var(--ink);background:rgba(255,255,255,.04)}
 .btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.btn.solid:hover{background:var(--accent-hi)}
 .btn.line{border-color:var(--accent);color:var(--accent)}
+.btn.off,.btn.off:hover{border-style:dashed;border-color:var(--dim);color:var(--muted);background:none;cursor:default}
 
 /* header + tabs */
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -293,6 +294,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 
 <script src="../assets/config.js"></script>
 <script>
+// Teammate matching not open yet: grey out every "find" button and hide Requests (TEAMS_OPEN in config.js).
+if (!window.HB_CONFIG.TEAMS_OPEN) {
+  document.querySelectorAll('a[href$="#teammates"]').forEach(a => { const s = document.createElement('span'); s.className = 'btn off'; s.setAttribute('aria-disabled', 'true'); s.textContent = a.textContent + ' · opening soon'; a.replaceWith(s); });
+  document.getElementById('reqBtn').style.display = 'none';
+}
 // Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
 try {
   const C = window.HB_CONFIG, ref = new URL(C.SUPABASE_URL).hostname.split('.')[0];

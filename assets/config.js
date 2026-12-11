@@ -7,6 +7,8 @@ window.HB_CONFIG = {
   TRACKS: ["World Model", "AI for Science", "AI for Business"],
   // Positions a student can be hiring-matched for (multi-select on the CV upload page).
   POSITIONS: ["Robotics", "Auto research", "Agent applications", "Fintech", "Machine learning research", "Software engineering", "Data science", "Quant / trading", "Hardware & chips", "Product & design"],
+  // Teammate matching (Find teammates, Connect, Requests). false = buttons show "opening soon". Set to true on launch day.
+  TEAMS_OPEN: false,
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
   PRIVACY_URL: "../privacy/",          // link to your privacy notice once it is online, e.g. "../privacy/"
