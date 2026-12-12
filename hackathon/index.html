@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hackbridge AI Hackathon 2027</title>
-<meta name="description" content="Hackbridge × neXus AI Hackathon, 23–24 January 2027, Cambridge. World Model, AI for Science and AI for Business. Free entry, all disciplines welcome.">
+<meta name="description" content="Hackbridge × neXus AI Hackathon, 23–24 January 2027, Cambridge. World Model, AI for Science, AI for Business and Personal Agent. Free entry, all disciplines welcome.">
 <meta name="theme-color" content="#0d0e11">
 <meta property="og:title" content="Hackbridge × neXus AI Hackathon 2027">
 <meta property="og:description" content="23–24 January 2027 · Cambridge, in person. Free entry, all disciplines welcome.">
@@ -89,7 +89,8 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .facts b{display:block;margin-top:8px;font:400 26px/1.15 var(--serif)}
 @media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
-.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .track{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);padding:18px 22px 20px;min-height:130px;display:flex;flex-direction:column;justify-content:flex-end}
 .track p{color:var(--muted);font-weight:300;margin-top:10px}
 .track .lbl{color:var(--accent);margin-bottom:auto}
@@ -154,7 +155,6 @@ td:first-child{font:400 24px/1.2 var(--serif);padding-right:20px}td:last-child{t
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .steps li{display:flex;align-items:center;gap:16px;font:400 clamp(22px,2.6vw,28px)/1.2 var(--serif)}
 .steps span{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:500 14px/1 var(--sans)}
-#board{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 .tfil{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
 .tf{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.16);cursor:pointer}
@@ -205,7 +205,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply</a>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Hackathon sections">
-    <a href="#home">Home</a><a href="#teams">Teams</a><a href="#recruiting">Recruiting</a><a href="#resources">Resources</a>
+    <a href="#home">Home</a><a href="#teams">Team Match</a><a href="#board">Team Board</a><a href="#recruiting">Recruiting</a><a href="#resources">Resources</a>
   </nav>
 </header>
 
@@ -216,7 +216,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div>
       <div class="eye">Hackbridge × neXus · Cambridge</div>
       <h1>AI Hackathon <em>2027.</em></h1>
-      <p class="lede">Two days in Cambridge building with AI. Solve challenges in World Model, AI for Science and AI for Business, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
+      <p class="lede">Two days in Cambridge building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
       <div class="ctas">
         <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
       </div>
@@ -236,12 +236,13 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 
   <div class="band">
     <div class="wrap">
-      <div class="head"><div><div class="eye">Tracks</div><h2>Three challenges, <em>one weekend.</em></h2></div>
+      <div class="head"><div><div class="eye">Tracks</div><h2>Four challenges, <em>one weekend.</em></h2></div>
         <p>Pick the track that fits your idea. Each track has its own prize and its own judges, and partners will add challenge briefs, data and tools closer to the day.</p></div>
       <div class="tracks">
         <div class="track"><div class="code"></div><span class="lbl">Track 1</span><h3>World Model</h3></div>
         <div class="track"><div class="code"></div><span class="lbl">Track 2</span><h3>AI for Science</h3></div>
         <div class="track"><div class="code"></div><span class="lbl">Track 3</span><h3>AI for Business</h3></div>
+        <div class="track"><div class="code"></div><span class="lbl">Track 4</span><h3>Personal Agent</h3></div>
       </div>
       <p class="muted" style="margin-top:18px;font-size:14px">Track details will be announced later.</p>
     </div>
@@ -259,7 +260,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <!-- ============ TEAMS ============ -->
 <section id="teams" data-tab>
   <div class="band"><div class="wrap">
-    <div class="head"><div><div class="eye">Teams</div><h2>Find your people, <em>build something great.</em></h2></div>
+    <div class="head"><div><div class="eye">Team Match</div><h2>Find your people, <em>build something great.</em></h2></div>
       <p>Teams are 2–4 people, and plenty of people apply on their own. Find teammates here, then register your team so others can see it.</p></div>
     <ol class="steps">
       <li><span>1</span>Make your card</li>
@@ -267,11 +268,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
       <li><span>3</span>Accept, then talk by email</li>
     </ol>
     <div class="ctas"><a class="btn solid" href="../account/?from=teams#teammates">Find teammates</a><a class="btn" href="../account/?from=teams#profile">Create your teammate card</a></div>
-    <div id="board" hidden>
-      <div class="bhead"><h3>Teams <span class="muted" id="bCount" style="font-size:.7em"></span></h3><a class="btn solid" href="../account/?from=teams#team">Register your team</a></div>
-      <div class="tfil" id="bFil" role="group" aria-label="Filter teams by track"></div>
-      <div class="tgrid" id="bGrid" aria-live="polite"></div>
-    </div>
+  </div></div>
+</section>
+<section id="board" data-tab>
+  <div class="band"><div class="wrap">
+    <div class="head"><div><div class="eye">Team Board</div><h2>Who's building <em>what.</em></h2></div>
+      <p>Every registered team, with its track and size. Formed a team? One of you registers it, then the others press Join.</p></div>
+    <div class="bhead"><span class="muted" id="bCount"></span><a class="btn solid" href="../account/?from=teams#team">Register your team</a></div>
+    <div class="tfil" id="bFil" role="group" aria-label="Filter teams by track"></div>
+    <div class="tgrid" id="bGrid" aria-live="polite"><p class="muted">Loading…</p></div>
   </div></div>
 </section>
 
@@ -317,6 +322,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 if (!window.HB_CONFIG.TEAMS_OPEN) {
   document.querySelectorAll('a[href$="#teammates"]').forEach(a => { const s = document.createElement('span'); s.className = 'btn off'; s.setAttribute('aria-disabled', 'true'); s.textContent = a.textContent + ' · opening soon'; a.replaceWith(s); });
   document.getElementById('reqBtn').style.display = 'none';
+  document.getElementById('board').remove(); document.querySelector('#tabs a[href="#board"]').remove(); // Team Board appears on launch day
 }
 // Teams board: everyone sees team names, tracks and sizes; logged-in visitors also see first names.
 if (window.HB_CONFIG.TEAMS_OPEN) {
@@ -332,13 +338,13 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Join ${e(t.name)}">Join</a>`}</div>`;
   const render = () => {
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
-    $('bCount').textContent = `· ${teams.length} registered`;
+    $('bCount').textContent = `${teams.length} ${teams.length === 1 ? 'team' : 'teams'} registered`;
     $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted" style="grid-column:1/-1">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
   $('bFil').addEventListener('click', ev => { const b = ev.target.closest('.tf'); if (!b) return; tr = b.textContent; $('bFil').querySelectorAll('.tf').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
   (tok ? call(tok).then(r => r.ok ? r : call()) : call()).then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { teams = d; $('board').hidden = false; render(); }).catch(() => {}); // an expired login falls back to the public view
+    .then(d => { teams = d; render(); }).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
 }
 // Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
 try {

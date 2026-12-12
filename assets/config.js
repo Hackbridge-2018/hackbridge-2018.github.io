@@ -8,7 +8,7 @@
 window.HB_CONFIG = {
   SUPABASE_URL: "https://dbxkcmfdztvanpipnarh.supabase.co",
   SUPABASE_KEY: "sb_publishable_JUHqYeA1wnXSXudTtobWGA_7SC5LZ7T",
-  TRACKS: ["World Model", "AI for Science", "AI for Business"],
+  TRACKS: ["World Model", "AI for Science", "AI for Business", "Personal Agent"],
   // Positions a student can be hiring-matched for (multi-select on the CV upload page).
   POSITIONS: ["Robotics", "Auto research", "Agent applications", "Fintech", "Machine learning research", "Software engineering", "Data science", "Quant / trading", "Hardware & chips", "Product & design"],
   // Teammate matching and teams (Find teammates, Connect, Requests, Team registration, the Teams board).
