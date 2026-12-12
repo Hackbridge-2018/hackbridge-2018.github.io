@@ -616,7 +616,8 @@ async function loadTeam() {
   if (error) { box.innerHTML = `<div class="empty">Could not load teams: ${esc(error.message)}</div>`; return; }
   const mine = data.find(t => t.mine), want = !mine && data.find(t => t.id === joinId);
   if (joinId && !want) dropJoin();
-  const members = (t) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${esc(n)}</span><span>${i ? 'Joined' : 'Started the team'}</span></div>`).join('')}</div>`;
+  const members = (t) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${esc(n)}</span><span>${!i ? 'Started the team'
+    : t.member_ids ? `<button class="linkbtn" type="button" style="font-size:14px" data-remove="${esc(t.member_ids[i])}" aria-label="Remove ${esc(n)}">Remove</button>` : 'Joined'}</span></div>`).join('')}</div>`;
   box.innerHTML = (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine)}
       <p class="small">${mine.size} / 4 people · shown on the Teams page. Remember to apply on Luma as a team too.</p>
       ${mine.created_by_me ? `<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
@@ -637,8 +638,9 @@ $('#teamBox').addEventListener('submit', e => {
   teamRpc('save_team', { p_name: $('#tName').value, p_track: $('input[name=tTrack]:checked')?.value || null }, e.target.querySelector('[type=submit]'));
 });
 $('#teamBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-leave],[data-join],[data-nojoin]'); if (!b) return;
+  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove]'); if (!b) return;
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
+  else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b); }
   else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b);
   else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Teams page.' : 'Leave this team?')) teamRpc('leave_team', {}, b);
 });

@@ -333,7 +333,7 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   const render = () => {
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
     $('bCount').textContent = `· ${teams.length} registered`;
-    $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
+    $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted" style="grid-column:1/-1">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
   $('bFil').addEventListener('click', ev => { const b = ev.target.closest('.tf'); if (!b) return; tr = b.textContent; $('bFil').querySelectorAll('.tf').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
