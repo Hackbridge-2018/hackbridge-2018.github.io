@@ -72,7 +72,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <a class="btn sm" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#settings">Settings</a>
+    <a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#team">Team registration</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -164,6 +164,11 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
       <div class="panel stack" id="meCard" style="gap:16px"></div>
       <div class="panel stack" style="gap:14px"><span class="lbl">Requests</span><div id="reqList" class="stack" style="gap:12px"></div></div>
     </div>
+  </section>
+
+  <!-- ===== Team registration ===== -->
+  <section id="team" data-tab hidden>
+    <div class="stack" style="gap:14px;max-width:720px"><span class="lbl">Team registration</span><div id="teamBox" class="stack"></div></div>
   </section>
 
   <!-- ===== Settings ===== -->
@@ -402,7 +407,7 @@ async function save(extra = {}, quiet = false) {
 $('#save').addEventListener('click', async () => {
   if (!(await save())) return;
   $('#saveMsg').textContent = 'Saved ✓ Taking you back…';
-  setTimeout(() => START_HASH === 'teammates' && entry === 'teams' ? go('teammates')
+  setTimeout(() => ['teammates', 'team'].includes(START_HASH) && entry === 'teams' ? go(START_HASH)
     : (ENTRY === 'teams' || ENTRY === 'recruiting') && entry === ENTRY ? location.href = '../hackathon/#' + ENTRY : go('me'), 1200);
 });
 
@@ -597,6 +602,47 @@ $('#reqList').addEventListener('click', async e => {
 $('#q').addEventListener('input', renderTeammates);
 $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
 
+// ---------- team registration: start a team (name + track), join one, leave; see supabase/teams.sql ----------
+let joinId = new URLSearchParams(location.search).get('join'); // set by a Join button on the Teams page
+function dropJoin() { joinId = null; const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(null, '', u); }
+const teamForm = (t) => `<form class="stack" id="teamSave" style="gap:16px">
+  <div><label class="lbl" for="tName">Team name</label><input type="text" id="tName" maxlength="40" required value="${esc(t?.name || '')}" style="margin-top:8px"></div>
+  <fieldset style="border:0;padding:0;margin:0"><legend class="lbl" style="margin-bottom:8px">Track</legend><div class="tracks">${[...C.TRACKS, 'Not sure yet'].map(x =>
+    `<label><input type="radio" name="tTrack" value="${esc(x)}"${(t?.hack_track || profile?.hack_track || 'Not sure yet') === x ? ' checked' : ''}>${esc(x)}</label>`).join('')}</div></fieldset>
+  <div class="savebar"><button class="btn solid" type="submit">${t ? 'Save changes' : 'Create team'}</button>${t ? '<button class="btn danger" type="button" data-leave>Delete team</button>' : ''}</div></form>`;
+async function loadTeam() {
+  const box = $('#teamBox'); box.innerHTML = '<p class="small">Loading…</p>';
+  const { data, error } = await sb.rpc('list_teams');
+  if (error) { box.innerHTML = `<div class="empty">Could not load teams: ${esc(error.message)}</div>`; return; }
+  const mine = data.find(t => t.mine), want = !mine && data.find(t => t.id === joinId);
+  if (joinId && !want) dropJoin();
+  const members = (t) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${esc(n)}</span><span>${i ? 'Joined' : 'Started the team'}</span></div>`).join('')}</div>`;
+  box.innerHTML = (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine)}
+      <p class="small">${mine.size} / 4 people · shown on the Teams page. Remember to apply on Luma as a team too.</p>
+      ${mine.created_by_me ? `<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
+        : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
+    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size} / 4 people</p>${members(want)}
+      <div class="savebar">${want.size < 4 ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Teams page. Others can join until it has 4 people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#teams" style="color:var(--accent)">Teams page</a>.</p>${teamForm()}`)
+    + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
+}
+async function teamRpc(fn, args, btn) {
+  btn.disabled = true;
+  const { error } = await sb.rpc(fn, args);
+  if (error) { btn.disabled = false; $('#tErr').hidden = false; $('#tErr').textContent = error.message; return; }
+  dropJoin(); loadTeam();
+}
+$('#teamBox').addEventListener('submit', e => {
+  e.preventDefault();
+  teamRpc('save_team', { p_name: $('#tName').value, p_track: $('input[name=tTrack]:checked')?.value || null }, e.target.querySelector('[type=submit]'));
+});
+$('#teamBox').addEventListener('click', e => {
+  const b = e.target.closest('[data-leave],[data-join],[data-nojoin]'); if (!b) return;
+  if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
+  else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b);
+  else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Teams page.' : 'Leave this team?')) teamRpc('leave_team', {}, b);
+});
+
 // ---------- My profile overview ----------
 function renderMe() {
   const p = profile || {};
@@ -646,8 +692,8 @@ $('#meCard').addEventListener('click', async e => {
 
 // ---------- routing ----------
 const TEAMS_OPEN = C.TEAMS_OPEN !== false; // false: Find teammates shows "opening soon" and #teammates falls back to My profile
-const TABS = ['me', 'profile', ...(TEAMS_OPEN ? ['teammates'] : []), 'settings'];
-if (!TEAMS_OPEN) $('#tabs a[href="#teammates"]').outerHTML = '<span class="soon" aria-disabled="true">Find teammates · opening soon</span>';
+const TABS = ['me', 'profile', ...(TEAMS_OPEN ? ['teammates', 'team'] : []), 'settings'];
+if (!TEAMS_OPEN) { $('#tabs a[href="#teammates"]').outerHTML = '<span class="soon" aria-disabled="true">Find teammates · opening soon</span>'; $('#tabs a[href="#team"]').remove(); }
 function route() {
   if (!user) return;
   let id = location.hash.slice(1);
@@ -655,6 +701,7 @@ function route() {
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + (id === 'profile' ? 'me' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (id === 'teammates') loadTeammates();
+  if (id === 'team') loadTeam();
   if (id === 'me') loadRequests();
   window.scrollTo(0, 0);
 }
@@ -678,10 +725,10 @@ HB.onSession(async (session) => {
   // from Teams with no card shown yet, or from Recruiting with no CV yet.
   const has = !!(profile.full_name || profile.cv_path);
   const wants = location.hash.slice(1);
-  if (!has) { startEdit(ENTRY === 'teams' || wants === 'teammates' ? 'teams' : 'recruiting'); go('profile'); }
-  else if (ENTRY === 'teams' && !profile.card_published && wants !== 'teammates') { startEdit('teams'); go('profile'); }
+  if (!has) { startEdit(ENTRY === 'teams' || wants === 'teammates' || wants === 'team' ? 'teams' : 'recruiting'); go('profile'); }
+  else if (ENTRY === 'teams' && !profile.card_published && !['teammates', 'team'].includes(wants)) { startEdit('teams'); go('profile'); }
   else if (ENTRY === 'recruiting' && !profile.cv_path) { startEdit('recruiting'); go('profile'); }
-  else { startEdit('edit'); go(['teammates', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
+  else { startEdit('edit'); go(['teammates', 'team', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
 });
 }
 </script>

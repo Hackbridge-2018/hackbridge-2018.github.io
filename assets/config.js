@@ -7,8 +7,11 @@ window.HB_CONFIG = {
   TRACKS: ["World Model", "AI for Science", "AI for Business"],
   // Positions a student can be hiring-matched for (multi-select on the CV upload page).
   POSITIONS: ["Robotics", "Auto research", "Agent applications", "Fintech", "Machine learning research", "Software engineering", "Data science", "Quant / trading", "Hardware & chips", "Product & design"],
-  // Teammate matching (Find teammates, Connect, Requests). false = buttons show "opening soon". Set to true on launch day.
-  TEAMS_OPEN: false,
+  // Teammate matching and teams (Find teammates, Connect, Requests, Team registration, the Teams board).
+  // false = buttons show "opening soon". Set to true on launch day.
+  // Committee preview before then: in the browser console on hackbridge.tech run  localStorage.hb_preview_teams = '1'
+  // (delete it again with  localStorage.removeItem('hb_preview_teams')).
+  TEAMS_OPEN: false || localStorage.getItem('hb_preview_teams') === '1',
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
   PRIVACY_URL: "../privacy/",          // link to your privacy notice once it is online, e.g. "../privacy/"
