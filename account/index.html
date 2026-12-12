@@ -168,7 +168,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
   <!-- ===== Team registration ===== -->
   <section id="team" data-tab hidden>
-    <div class="stack" style="gap:14px;max-width:720px"><span class="lbl">Team registration</span><div id="teamBox" class="stack"></div></div>
+    <div class="stack" style="gap:14px;max-width:720px"><p><a class="btn sm" href="../hackathon/#board">← Team Board</a></p><span class="lbl">Team registration</span><div id="teamBox" class="stack"></div></div>
   </section>
 
   <!-- ===== Settings ===== -->
@@ -619,12 +619,12 @@ async function loadTeam() {
   const members = (t) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${esc(n)}</span><span>${!i ? 'Started the team'
     : t.member_ids ? `<button class="linkbtn" type="button" style="font-size:14px" data-remove="${esc(t.member_ids[i])}" aria-label="Remove ${esc(n)}">Remove</button>` : 'Joined'}</span></div>`).join('')}</div>`;
   box.innerHTML = (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine)}
-      <p class="small">${mine.size} / 4 people · shown on the Team Board. Remember to apply on Luma as a team too.</p>
+      <p class="small">${mine.size} / 5 people</p>
       ${mine.created_by_me ? `<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
-    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size} / 4 people</p>${members(want)}
-      <div class="savebar">${want.size < 4 ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
-    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others can join until it has 4 people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#board" style="color:var(--accent)">Team Board</a>.</p>${teamForm()}`)
+    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size} / 5 people</p>${members(want)}
+      <div class="savebar">${want.size < 5 ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others can join until it has 5 people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#board" style="color:var(--accent)">Team Board</a>.</p>${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
 }
 async function teamRpc(fn, args, btn) {

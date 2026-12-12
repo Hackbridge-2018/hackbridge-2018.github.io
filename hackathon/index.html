@@ -172,8 +172,6 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--accent);font-family:var(--sans);font-weight:300}
 details[open] summary::after{content:"–"}
 details p{padding:0 0 22px;color:var(--muted);font-weight:300;max-width:46em}
-.mail{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
-.mail code{font:400 clamp(22px,3vw,30px)/1.2 var(--serif);overflow-wrap:anywhere}
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:clamp(150px,18vw,230px);grid-auto-flow:dense;gap:12px}
 .gallery button{padding:0;border:0;cursor:zoom-in;position:relative;overflow:hidden;background:var(--paper)}
 .gallery button:first-child{grid-column:span 2;grid-row:span 2}
@@ -216,7 +214,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div>
       <div class="eye">Hackbridge × neXus · Cambridge</div>
       <h1>AI Hackathon <em>2027.</em></h1>
-      <p class="lede">Two days in Cambridge building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
+      <p class="lede">Two days in Cambridge building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–5.</p>
       <div class="ctas">
         <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
       </div>
@@ -231,7 +229,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div><span class="lbl">Date</span><b>23–24 Jan 2027</b></div>
     <div><span class="lbl">Where</span><b>Cambridge, in person</b></div>
     <div><span class="lbl">Entry</span><b>Free</b></div>
-    <div><span class="lbl">Teams</span><b>Solo or 2–4</b></div>
+    <div><span class="lbl">Teams</span><b>Solo or 2–5</b></div>
   </div>
 
   <div class="band">
@@ -261,7 +259,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <section id="teams" data-tab>
   <div class="band"><div class="wrap">
     <div class="head"><div><div class="eye">Team Match</div><h2>Find your people, <em>build something great.</em></h2></div>
-      <p>Teams are 2–4 people, and plenty of people apply on their own. Find teammates here, then register your team so others can see it.</p></div>
+      <p>Teams are 2–5 people, and plenty of people apply on their own. Find teammates here, then register your team so others can see it.</p></div>
     <ol class="steps">
       <li><span>1</span>Make your card</li>
       <li><span>2</span>Press Connect</li>
@@ -273,7 +271,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <section id="board" data-tab>
   <div class="band"><div class="wrap">
     <div class="head"><div><div class="eye">Team Board</div><h2>Who's building <em>what.</em></h2></div>
-      <p>Every registered team, with its track and size. Formed a team? One of you registers it, then the others press Join.</p></div>
+      <p>Formed a team? One of you registers it, then the others press Join.</p></div>
     <div class="bhead"><span class="muted" id="bCount"></span><a class="btn solid" href="../account/?from=teams#team">Register your team</a></div>
     <div class="tfil" id="bFil" role="group" aria-label="Filter teams by track"></div>
     <div class="tgrid" id="bGrid" aria-live="polite"><p class="muted">Loading…</p></div>
@@ -290,7 +288,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     </div>
     <h3 class="sub">Questions</h3>
     <div id="faq"></div>
-    <div class="mail"><a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit"><code id="email">hackbridge@cambridgesu.co.uk</code></a><button class="btn" id="copy" type="button">Copy email</button></div>
   </div></div>
 </section>
 
@@ -313,7 +310,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
   <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
-  <p class="priv" id="privacy"><a href="../privacy/">Privacy notice</a></p>
+  <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a></p>
 </div></footer>
 
 <script src="../assets/config.js"></script>
@@ -332,9 +329,9 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   const call = t => fetch(C.SUPABASE_URL + '/rest/v1/rpc/list_teams', { method: 'POST', body: '{}',
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
   let teams = [], tr = 'All';
-  const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size} / 4</span></div>
+  const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size} / 5</span></div>
     <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
-    ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= 4 ? '<span class="btn off">Full</span>'
+    ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= 5 ? '<span class="btn off">Full</span>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Join ${e(t.name)}">Join</a>`}</div>`;
   const render = () => {
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
@@ -365,11 +362,10 @@ const START = new Date('2027-01-23T10:00:00Z'), END = new Date('2027-01-24T18:00
 const FAQ = [
   ['Who can apply?','Students and graduates from any university and any discipline. You don\'t need to be a computer scientist: science, business and design backgrounds make teams stronger.'],
   ['How much does it cost?','Nothing. Entry is free.'],
-  ['Do I need a team?','No. Apply solo or with a team of 2–4. Upload your CV on your Hackbridge profile to get a teammate card and find people before the day.'],
-  ['Where exactly is it?','In person in Cambridge. The venue is shared with accepted participants on Luma.'],
-  ['Can I start building before the event?','Bring ideas, sketches and research, but write your project code during the hackathon so every team starts level.'],
+  ['Do I need a team?','No. Apply solo or with a team of 2–5. Make a teammate card on your Hackbridge profile to find people before the day.'],
+  ['Where is it?','In person in Cambridge. The venue will be shared later.'],
+  ['Can I start building before the event?','Yes.'],
   ['How are projects judged?','Each track has its own judges. Expect criteria along the lines of technical depth, usefulness, originality and the quality of the demo.'],
-  ['How do I delete my data?','Open your Hackbridge profile, go to Settings, and press Delete my account. Your CV, card and requests are removed straight away. To just hide your card, untick "Show my card on Teams" in My profile.']
 ];
 /* ===== end of event data ===== */
 
@@ -393,13 +389,6 @@ tick(); const timer = setInterval(tick, 30000);
 
 // faq
 $('#faq').innerHTML = FAQ.map(([q,a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('');
-
-// copy email
-$('#copy').addEventListener('click', e => {
-  const b = e.currentTarget, done = t => { b.textContent = t; setTimeout(() => b.textContent = 'Copy email', 1800); };
-  try { navigator.clipboard.writeText($('#email').textContent).then(() => done('Copied'), () => sel()); } catch (err) { sel(); }
-  function sel(){ const r = document.createRange(); r.selectNodeContents($('#email')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Email selected: copy it now'); }
-});
 
 // tab routing on #hash
 const TABS = [...document.querySelectorAll('[data-tab]')].map(s => s.id);
