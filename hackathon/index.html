@@ -153,10 +153,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <div class="wrap top">
     <a class="logo" href="https://hackbridge.tech/" aria-label="Hackbridge home">HACKBRIDGE</a>
     <span class="evname">AI Hackathon 2027</span>
-    <span class="chip" id="status">Applications open</span>
     <a class="btn line acct" href="../account/">My profile</a>
     <a class="btn line" id="reqBtn" href="../account/#requests">Requests</a>
     <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply</a>
+    <a class="btn line" href="../help/?from=hackathon">Help</a>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Hackathon sections">
     <a href="#home">Home</a><a href="#teams">Team Match</a><a href="#board">Team Board</a><a href="#recruiting">Recruiting</a><a href="#judges">Judges &amp; Mentors</a><a href="#resources">Resources</a><a href="#projects">Projects <svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-label="locked" role="img" style="vertical-align:-1px"><rect x="1" y="5.2" width="9" height="6" rx="1"/><path d="M3 5.2V3.6a2.5 2.5 0 0 1 5 0v1.6"/></svg></a>
@@ -296,7 +296,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
   <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
-  <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a></p>
+  <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a> · <a href="../help/?from=hackathon">Help</a></p>
 </div></footer>
 
 <script src="../assets/config.js?v=20261213c"></script>
@@ -384,9 +384,6 @@ function codeText(seed, n){let s=seed*9301+49297, out=[];for(let i=0;i<n;i++){s=
 document.querySelectorAll('.track .code').forEach((el,i) => { el.textContent = codeText(i+3, 420); el.setAttribute('aria-hidden', 'true'); });
 
 // status chip + countdown
-const now = new Date(), chip = $('#status');
-if (now > END) { chip.textContent = 'Hackathon finished'; chip.className = 'chip done'; }
-else if (now >= START) { chip.textContent = 'Happening now'; chip.className = 'chip live'; }
 function tick(){
   const ms = START - new Date(), c = $('#count');
   if (ms <= 0) { c.innerHTML = '<div><b>' + (new Date() > END ? 'Thanks' : 'Live') + '</b><span class="lbl">' + (new Date() > END ? 'for building with us' : 'hacking in progress') + '</span></div>'; return; }

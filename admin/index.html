@@ -62,6 +62,16 @@ td.num,th.num{text-align:right;white-space:nowrap}
       </div>
     </div>
 
+    <div class="panel stack" style="margin-top:24px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3>Issues <span class="small" id="issueCount"></span></h3>
+        <label class="check"><input type="checkbox" id="showFixed"> Show fixed</label></div>
+      <p class="small">Problems students report on the Help page. Each new one is also emailed to hackbridge@cambridgesu.co.uk.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>When</th><th>Area</th><th>What happened</th><th>From</th><th>Page</th><th>Status</th></tr></thead>
+        <tbody id="issues"></tbody>
+      </table></div>
+    </div>
+
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search name, email, school, track…" aria-label="Search profiles">
       <label class="check"><input type="checkbox" id="fSponsor"> Sponsor consent only</label>
@@ -104,9 +114,36 @@ HB.onSession(async (session) => {
   const { data: isAdmin } = await sb.rpc('is_admin');
   if (!isAdmin) return gate(`${user.email} is not on the committee list yet. Ask an owner to add you in Supabase.`, false);
   $('#gate').hidden = true; $('#app').hidden = false;
-  await Promise.all([loadRows(), loadSettings()]);
+  await Promise.all([loadRows(), loadSettings(), loadIssues()]);
 });
 $('#logout').addEventListener('click', HB.logout);
+
+// ---------- Issues (Help page reports) ----------
+let issues = [];
+async function loadIssues() {
+  const { data, error } = await sb.rpc('admin_issues');
+  if (error) { $('#issues').innerHTML = `<tr><td colspan="6">${esc(/admin_issues/.test(error.message) ? 'Run site_issues.sql in Supabase first.' : error.message)}</td></tr>`; return; }
+  issues = data || []; renderIssues();
+}
+function renderIssues() {
+  const open = issues.filter(i => !i.fixed_at).length, list = $('#showFixed').checked ? issues : issues.filter(i => !i.fixed_at);
+  $('#issueCount').textContent = `· ${open} open`;
+  $('#issues').innerHTML = list.length ? list.map(i => `<tr>
+    <td style="white-space:nowrap">${esc(new Date(i.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+    <td>${esc(i.area)}</td><td style="white-space:pre-wrap;min-width:240px">${esc(i.message)}</td>
+    <td>${i.email ? `<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>` : '<span class="small">none</span>'}</td>
+    <td class="small" title="${esc(i.browser || '')}">${esc(i.page || '')}</td>
+    <td><button class="btn sm${i.fixed_at ? '' : ' line'}" type="button" data-issue="${esc(i.id)}" data-fixed="${i.fixed_at ? 0 : 1}">${i.fixed_at ? 'Fixed · reopen' : 'Mark fixed'}</button></td></tr>`).join('')
+    : `<tr><td colspan="6" class="small">${issues.length ? 'No open issues.' : 'No reports yet.'}</td></tr>`;
+}
+$('#showFixed').addEventListener('change', renderIssues);
+$('#issues').addEventListener('click', async e => {
+  const b = e.target.closest('[data-issue]'); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc('admin_set_issue', { p_id: b.dataset.issue, p_fixed: b.dataset.fixed === '1' });
+  if (error) { b.disabled = false; return alert(error.message); }
+  loadIssues();
+});
 
 async function loadSettings() {
   const { data } = await sb.from('settings').select('key,value');

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help · Hackbridge</title>
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.areas{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0}
+.areas label{display:flex;gap:8px;align-items:center;padding:10px 14px;border:1px solid var(--line2);cursor:pointer;min-height:44px}
+.areas label:has(input:checked){border-color:var(--accent);color:var(--accent);background:rgba(154,163,255,.08)}
+.areas input{accent-color:var(--accent);margin:0}
+.help a{color:var(--accent);padding:2px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="logo" href="../hackathon/">HACKBRIDGE</a><span class="where">AI Hackathon 2027</span>
+  <a class="btn sm" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
+</div></header>
+<main class="wrap help" style="padding-block:clamp(28px,6vw,64px);max-width:720px">
+  <span class="lbl">Help</span>
+  <h1 style="margin:10px 0 12px">Report a <em>problem.</em></h1>
+  <p class="muted" style="margin:0 0 28px">Something not working on the site? Tell us here and the committee will look at it. For anything else, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>.</p>
+  <form id="form" class="stack" style="gap:22px" novalidate>
+    <fieldset class="areas" id="areas"><legend class="lbl" style="margin-bottom:10px;width:100%">What's wrong?</legend></fieldset>
+    <label><span class="lbl">What happened</span>
+      <textarea id="message" maxlength="2000" required placeholder="For example: I pressed Ask to join and nothing happened."></textarea></label>
+    <label><span class="lbl">Your email (so we can reply)</span>
+      <input type="email" id="email" maxlength="200" autocomplete="email"></label>
+    <p class="small" style="margin:0">We also save the page you came from and your browser, to help us fix it.</p>
+    <p class="msg" id="msg" role="status" hidden></p>
+    <div><button class="btn solid" type="submit" id="send">Send</button></div>
+  </form>
+</main>
+<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/" style="color:inherit">Privacy notice</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="../assets/config.js?v=20261213c"></script>
+<script src="../assets/auth.js"></script>
+<script>
+{
+const { sb } = HB, $ = (s) => document.querySelector(s);
+const AREAS = ['Login / email code', 'Profile or CV', 'Team Match', 'Team Board', 'Something else'];
+$('#areas').insertAdjacentHTML('beforeend', AREAS.map((a, i) => `<label><input type="radio" name="area" value="${a}"${i === AREAS.length - 1 ? ' checked' : ''}> ${a}</label>`).join(''));
+const from = new URL(location.href).searchParams.get('from') || document.referrer || '';
+sb.auth.getSession().then(({ data }) => { const e = data.session?.user?.email; if (e && !$('#email').value) $('#email').value = e; });
+const say = (t, kind) => { $('#msg').hidden = false; $('#msg').className = 'msg ' + kind; $('#msg').textContent = t; };
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const message = $('#message').value.trim(), email = $('#email').value.trim();
+  if (!message) { say('Tell us what happened.', 'bad'); $('#message').focus(); return; }
+  if (email && !$('#email').checkValidity()) { say('Please check your email address.', 'bad'); $('#email').focus(); return; }
+  $('#send').disabled = true; say('Sending…', '');
+  const { data, error } = await sb.functions.invoke('team', { body: { action: 'issue', area: $('input[name=area]:checked').value, message, email, page: from, browser: navigator.userAgent } });
+  if (error || !data?.ok) {
+    let m = 'Could not send it. Please email hackbridge@cambridgesu.co.uk instead.';
+    try { m = (await error?.context?.json())?.error || m; } catch {}
+    $('#send').disabled = false; say(m, 'bad'); return;
+  }
+  $('#form').reset(); $('#send').disabled = false;
+  say(email ? "Thanks, we've got it. We'll reply by email if we need more details." : "Thanks, we've got it.", 'ok');
+});
+}
+</script>
+</body>
+</html>
