@@ -399,6 +399,7 @@ async function loadProfile() {
   fillForm(profile);
   if (!$('#f_contact').value.trim()) $('#f_contact').value = user.email || '';
   renderCv(); renderPreview(); renderMe();
+  hideFromEmail(); checkTeam();
   const s = await sb.from('settings').select('value').eq('key', 'cv_public_key').maybeSingle();
   publicKey = s.data?.value || null;
   if (!publicKey) msg($('#cvMsg'), 'CV upload opens soon: the committee is still setting up encryption. You can fill in the rest now.', 'info');
@@ -740,6 +741,18 @@ $('#teamBox').addEventListener('click', e => {
 });
 
 // ---------- My profile overview ----------
+// "Hide my card from Team Match" in the team-complete email links here with ?hide=card: one click, no form.
+let inTeam = false, hidNote = false;
+async function hideFromEmail() {
+  const u = new URL(location.href); if (u.searchParams.get('hide') !== 'card') return;
+  u.searchParams.delete('hide'); history.replaceState(null, '', u);
+  if (profile.card_published) {
+    const { data } = await sb.from('profiles').update({ card_published: false }).eq('id', user.id).select().maybeSingle();
+    if (data) { profile = data; fillForm(profile); }
+  }
+  hidNote = !profile.card_published; go('me'); renderMe();
+}
+async function checkTeam() { const { data } = await sb.rpc('list_teams'); inTeam = !!(data || []).some(t => t.mine); renderMe(); }
 function renderMe() {
   const p = profile || {};
   if (!p.full_name && !p.cv_path) {
@@ -753,7 +766,9 @@ function renderMe() {
   const tags = [p.hack_track, ...(p.track || '').split(',')].map(t => (t || '').trim()).filter(Boolean);
   const hl = (p.highlights || []).filter(Boolean);
   const row = (k, v) => `<div class="drow"><span>${k}</span><span>${v}</span></div>`;
-  $('#meCard').innerHTML = `
+  const note = hidNote ? `<p class="msg">Your card is hidden from Team Match. Others can no longer find you there; your team and requests are not affected. You can show it again with the switch below.</p>`
+    : inTeam && p.card_published ? `<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1">You're in a team. Hide your card from Team Match so others stop sending you Connect requests?</span><button class="btn sm" type="button" data-pub>Hide my card</button></div>` : '';
+  $('#meCard').innerHTML = `${note}
     <button class="pubtoggle${p.card_published ? ' on' : ''}" type="button" data-pub aria-pressed="${!!p.card_published}">
       <span>Show my card on Team Match<small>${p.card_published ? 'Other students can see your card and connect with you.' : 'Your card is hidden. Turn it on to be found by teammates.'}</small></span>
       <span class="sw" aria-hidden="true"><span${p.card_published ? '' : ' class="act"'}>NO</span><span${p.card_published ? ' class="act"' : ''}>YES</span></span></button>
@@ -774,7 +789,7 @@ function renderMe() {
 $('#meCard').addEventListener('click', async e => {
   const pub = e.target.closest('[data-pub]');
   if (pub) {
-    const on = !profile.card_published;
+    const on = !profile.card_published; hidNote = false;
     if (on && (!profile.full_name || !profile.consent_store)) { startEdit('teams'); go('profile'); return; } // needs a name and consent first
     pub.disabled = true;
     const { data, error } = await sb.from('profiles').update({ card_published: on }).eq('id', user.id).select().maybeSingle();
