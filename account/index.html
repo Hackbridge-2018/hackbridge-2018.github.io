@@ -723,11 +723,12 @@ async function loadTeam() {
       ${mineOpen.length ? `<p class="msg">You've asked to join ${mineOpen.map(r => esc(r.team_name)).join(' and ')}. ${seeReq}</p>` : ''}${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
 }
-async function teamRpc(fn, args, btn, notice) {
+async function teamRpc(fn, args, btn, notice, after) {
   btn.disabled = true;
   const { error } = await sb.rpc(fn, args);
   if (error) { btn.disabled = false; $('#tErr').hidden = false; $('#tErr').textContent = error.message; return; }
-  if (notice) sb.functions.invoke('team', { body: notice }); // email the starter / the removed person; never blocks the page
+  const mail = notice && sb.functions.invoke('team', { body: notice }); // email the starter / the removed person; never blocks the page
+  if (after) { await mail; location.href = after; return; } // leaving the page: let the email go first
   dropJoin(); loadTeam();
 }
 $('#teamBox').addEventListener('submit', e => {
@@ -738,7 +739,7 @@ $('#teamBox').addEventListener('click', e => {
   const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove]'); if (!b) return;
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
-  else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'notify' });
+  else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'notify' }, '../hackathon/#board'); // back to the board, where the card now says Request sent
   else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b, b.textContent === 'Delete team' ? null : { action: 'left' });
 });
 
@@ -844,7 +845,7 @@ HB.onSession(async (session) => {
   if (!has) { startEdit(ENTRY === 'teams' || wants === 'teammates' || wants === 'team' ? 'teams' : 'recruiting'); go('profile'); }
   else if (ENTRY === 'teams' && !profile.card_published && !['teammates', 'team'].includes(wants)) { startEdit('teams'); go('profile'); }
   else if (ENTRY === 'recruiting' && !profile.cv_path) { startEdit('recruiting'); go('profile'); }
-  else { startEdit('edit'); go(['teammates', 'team', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
+  else { startEdit('edit'); go(['requests', 'teammates', 'team', 'settings'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'me'); }
 });
 }
 </script>
