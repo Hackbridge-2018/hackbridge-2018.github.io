@@ -71,10 +71,10 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
   <div class="wrap bar">
     <a class="logo" href="../hackathon/">HACKBRIDGE</a>
     <span class="where">AI Hackathon 2027</span>
-    <a class="btn sm" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
+    <a class="btn sm" id="homeBtn" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#team">Team registration</a><a href="#settings">Settings</a>
+    <a href="../hackathon/#home" data-home>← Home</a><a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#team">Team registration</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -180,13 +180,24 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <h1 class="vh">Settings</h1>
     <div class="stack" style="gap:18px;max-width:720px">
       <h2>Settings</h2>
-      <p class="small" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">Logged in as <b id="meEmail"></b><button class="btn sm" id="logout" type="button">Log out</button></p>
-      <div class="danger" style="border-top:0;padding-top:0">
-        <button class="btn sm" id="reCv" type="button">Reupload my CV</button>
-        <button class="btn danger sm" id="delAcc" type="button">Delete my account</button>
-        <span id="dangerMsg" class="small"></span>
-      </div>
-      <div id="confirmBox" class="msg bad" hidden></div>
+      <div><span class="lbl">Account</span>
+        <div class="drow"><span>Logged in as <b id="meEmail"></b></span><button class="btn sm" id="logout" type="button">Log out</button></div></div>
+      <div><span class="lbl">Your profile</span>
+        <div class="drow"><span>CV · <span id="sCv"></span></span><button class="btn sm" id="reCv" type="button">Reupload my CV</button></div>
+        <div class="drow"><span>Teammate card · <span id="sCard"></span></span><a class="btn sm" href="#me">Change</a></div>
+        <div class="drow"><span>Name, course, highlights and links</span><a class="btn sm" href="#profile" data-edit="edit">Edit profile</a></div></div>
+      <div><span class="lbl">Your team</span>
+        <div class="drow"><span id="sTeam">…</span><a class="btn sm" href="#team">Team registration</a></div></div>
+      <div><span class="lbl">Emails we send you</span>
+        <p class="small" style="margin-top:8px">Only these: your login codes; a note when someone wants to team up with you, or accepts your request;
+          and a note when someone joins your team, or you are removed from one. No newsletters.</p></div>
+      <div><span class="lbl">Help</span>
+        <p class="small" style="margin-top:8px">Questions or a problem? Email <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:var(--accent)">hackbridge@cambridgesu.co.uk</a>.
+          How we use your data: <a href="../privacy/" style="color:var(--accent)">privacy notice</a>.</p></div>
+      <details class="edit"><summary>Delete my account</summary><div class="stack">
+        <p class="small">This removes your profile, your card, your CV and your team place for good. To stop recruiters seeing your CV, this is the way.</p>
+        <p><button class="btn danger sm" id="delAcc" type="button">Delete my account</button> <span id="dangerMsg" class="small"></span></p>
+        <div id="confirmBox" class="msg bad" hidden></div></div></details>
     </div>
   </section>
 
@@ -496,6 +507,19 @@ drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
 document.querySelector('#profile').addEventListener('input', renderPreview);
 document.querySelector('#profile').addEventListener('change', renderPreview);
 
+// ---------- settings ----------
+async function renderSettings() {
+  const p = profile || {};
+  $('#sCv').textContent = p.cv_path ? `uploaded ${fmtDate(p.cv_uploaded_at)}, encrypted` : 'not uploaded';
+  $('#sCard').textContent = p.card_published ? 'shown on Team Match' : 'hidden';
+  $('#sTeam').textContent = '…';
+  const { data } = await sb.rpc('list_teams');
+  const t = (data || []).find(x => x.mine);
+  $('#sTeam').textContent = t ? `You're in ${t.name}${t.created_by_me ? ' (you started it)' : ''}` : 'Not in a team yet';
+}
+
+$('#settings').addEventListener('click', e => { const ed = e.target.closest('[data-edit]'); if (ed) startEdit(ed.dataset.edit); });
+
 // ---------- delete (with in-page confirmation) ----------
 function confirmThen(text, label, fn) {
   const box = $('#confirmBox');
@@ -720,6 +744,9 @@ function route() {
   if (!TABS.includes(id)) id = 'me'; // includes the old #requests
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + (id === 'profile' ? 'me' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  ['teammates', 'team'].forEach(t => { const a = $(`#tabs a[href="#${t}"]`); if (a) a.hidden = id !== t; }); // team pages are reached from the hackathon site
+  $('#homeBtn').hidden = true;
+  if (id === 'settings') renderSettings();
   if (id === 'teammates') loadTeammates();
   if (id === 'team') loadTeam();
   if (id === 'me') loadRequests();
