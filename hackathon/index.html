@@ -295,7 +295,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a></p>
 </div></footer>
 
-<script src="../assets/config.js?v=20261213"></script>
+<script src="../assets/config.js?v=20261213b"></script>
 <script>
 // Teammate matching not open yet: grey out every "find" button and hide Requests (TEAMS_OPEN in config.js).
 if (!window.HB_CONFIG.TEAMS_OPEN) {
@@ -311,7 +311,7 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   const call = t => fetch(C.SUPABASE_URL + '/rest/v1/rpc/list_teams', { method: 'POST', body: '{}',
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
   let teams = [], tr = 'All';
-  const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size} / ${C.TEAM_MAX}</span></div>
+  const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
     <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_MAX ? '<span class="btn off">Full</span>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Join ${e(t.name)}">Join</a>`}</div>`;

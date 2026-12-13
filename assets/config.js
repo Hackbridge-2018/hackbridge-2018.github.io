@@ -24,7 +24,8 @@ window.HB_CONFIG = {
   // false = buttons show "opening soon". Set to true on launch day.
   // Committee preview before then: see ?preview=teams at the top of this file.
   TEAMS_OPEN: true,   // opened to everyone 13 Dec 2026. Set to false to show "opening soon" again.
-  TEAM_MAX: 4,   // most people in one team. The database enforces the same number (supabase/team_size_4.sql).
+  TEAM_SAID: 4,  // team size the pages advertise ("2–4", "3 / 4")
+  TEAM_MAX: 5,   // real limit: a 5th person may still join. The database enforces this (supabase/team_size_5.sql).
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
   PRIVACY_URL: "../privacy/",          // link to your privacy notice once it is online, e.g. "../privacy/"
