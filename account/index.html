@@ -715,7 +715,7 @@ async function loadTeam() {
       ${mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
     : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
-      <div class="savebar">${want.size >= C.TEAM_MAX ? '<span class="small">This team is full.</span>'
+      <div class="savebar">${want.size >= C.TEAM_SAID ? '<span class="small">This team is full.</span>'
         : mineOpen.some(r => r.team_id === want.id) ? `<span class="small">You asked to join. Waiting for a reply · ${seeReq}</span>`
         : profile?.card_published ? '<button class="btn solid" type="button" data-join>Ask to join</button>'
         : '<span class="small">Show your teammate card on Team Match first, so the team can see who you are.</span><a class="btn solid" href="#me">Show my card</a>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`

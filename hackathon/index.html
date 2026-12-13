@@ -317,7 +317,7 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   let teams = [], tr = 'All', asked = new Set();
   const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
     <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
-    ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_MAX ? '<span class="btn off">Full</span>'
+    ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_SAID ? '<span class="btn off">Full</span>'
       : asked.has(t.id) ? '<a class="btn" href="../account/#requests">Request sent</a>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
   const render = () => {
