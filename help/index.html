@@ -23,6 +23,13 @@
   <a class="btn sm" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
 </div></header>
 <main class="wrap help" style="padding-block:clamp(28px,6vw,64px);max-width:720px">
+  <section id="thanks" hidden>
+    <span class="lbl">Help</span>
+    <h1 style="margin:10px 0 12px" tabindex="-1">Thanks, we've <em>got it.</em></h1>
+    <p class="muted" id="thanksText" style="margin:0 0 28px"></p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn solid" href="../hackathon/#home">Back to the hackathon</a><a class="btn line" href="./">Report another problem</a></div>
+  </section>
+  <section id="ask">
   <span class="lbl">Help</span>
   <h1 style="margin:10px 0 12px">Report a <em>problem.</em></h1>
   <p class="muted" style="margin:0 0 28px">Something not working on the site? Tell us here and the committee will look at it. For anything else, email <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a>.</p>
@@ -36,6 +43,7 @@
     <p class="msg" id="msg" role="status" hidden></p>
     <div><button class="btn solid" type="submit" id="send">Send</button></div>
   </form>
+  </section>
 </main>
 <footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/" style="color:inherit">Privacy notice</a></div></footer>
 
@@ -62,8 +70,8 @@ $('#form').addEventListener('submit', async (e) => {
     try { m = (await error?.context?.json())?.error || m; } catch {}
     $('#send').disabled = false; say(m, 'bad'); return;
   }
-  $('#form').reset(); $('#send').disabled = false;
-  say(email ? "Thanks, we've got it. We'll reply by email if we need more details." : "Thanks, we've got it.", 'ok');
+  $('#thanksText').textContent = email ? `The committee will look at it. If we need more details, we'll email ${email}.` : 'The committee will look at it.';
+  $('#ask').hidden = true; $('#thanks').hidden = false; window.scrollTo(0, 0); $('#thanks h1').focus();
 });
 }
 </script>
