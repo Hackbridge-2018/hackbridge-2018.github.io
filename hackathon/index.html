@@ -121,6 +121,9 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .steps li{display:flex;align-items:center;gap:16px;font:400 clamp(22px,2.6vw,28px)/1.2 var(--serif)}
 .steps span{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:500 14px/1 var(--sans)}
 .bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.bhint{display:flex;align-items:center;gap:16px;border:1px solid var(--accent);background:rgba(154,163,255,.10);padding:16px 18px;margin-bottom:28px;color:var(--accent)}
+.bhint div{flex:1;display:flex;flex-direction:column;gap:3px}.bhint b{font-weight:500;font-size:16px;color:var(--ink)}.bhint span{font-size:14px;color:var(--muted)}
+@media(max-width:600px){.bhint{flex-wrap:wrap}.bhint svg{display:none}.bhint .btn{width:100%}}
 .tfil{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
 .tf{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.16);cursor:pointer}
 .tf[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -152,7 +155,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <span class="evname">AI Hackathon 2027</span>
     <span class="chip" id="status">Applications open</span>
     <a class="btn line acct" href="../account/">My profile</a>
-    <a class="btn line" id="reqBtn" href="../account/#me">Requests</a>
+    <a class="btn line" id="reqBtn" href="../account/#requests">Requests</a>
     <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply</a>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Hackathon sections">
@@ -235,7 +238,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 </section>
 <section id="board" data-tab>
   <div class="band"><div class="wrap">
-    <div class="bhead"><div><div class="eye" id="bCount">Team Board</div><h2>Team <em>Board.</em></h2></div>
+    <div class="bhint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.4c1.8.6 3 2.2 3.5 4.6"/></svg>
+      <div><b>Looking for teammates? Start on Team Match</b><span>Meet people and send a connection note there. This board is for registering a team you've formed.</span></div>
+      <a class="btn line" href="#teams">Go to Team Match →</a></div>
+    <div class="bhead"><div><h2>Team <em>Board.</em></h2></div>
       <a class="btn solid" id="bReg" href="../account/?from=teams#team">+ Register your team</a></div>
     <div class="tfil" id="bFil" role="group" aria-label="Filter teams by track"></div>
     <div class="tgrid" id="bGrid" aria-live="polite"><p class="muted">Loading…</p></div>
@@ -308,16 +314,15 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const call = t => fetch(C.SUPABASE_URL + '/rest/v1/rpc/list_teams', { method: 'POST', body: '{}',
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
-  let teams = [], tr = 'All', asked = null;
+  let teams = [], tr = 'All', asked = new Set();
   const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
     <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_MAX ? '<span class="btn off">Full</span>'
-      : t.id === asked ? '<a class="btn" href="../account/?from=teams#team">Request sent</a>'
+      : asked.has(t.id) ? '<a class="btn" href="../account/#requests">Request sent</a>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
   const render = () => {
     $('bReg').textContent = teams.some(t => t.mine) ? 'Your team' : '+ Register your team';
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
-    $('bCount').textContent = `Team Board · ${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`;
     $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted" style="grid-column:1/-1">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
@@ -325,15 +330,15 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   (tok ? call(tok).then(r => r.ok ? r : call()) : call()).then(r => r.ok ? r.json() : Promise.reject())
     .then(d => { teams = d; render(); })
     .then(() => tok && fetch(C.SUPABASE_URL + '/rest/v1/rpc/my_join_requests', { method: 'POST', body: '{}', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok } })
-      .then(r => r.ok ? r.json() : []).then(rs => { asked = rs.find(r => !r.incoming)?.team_id; if (asked) render(); }).catch(() => {})).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
+      .then(r => r.ok ? r.json() : []).then(rs => { asked = new Set(rs.filter(r => !r.incoming && r.status === 'pending').map(r => r.team_id)); if (asked.size) render(); }).catch(() => {})).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
 }
 // Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
 try {
   const C = window.HB_CONFIG, ref = new URL(C.SUPABASE_URL).hostname.split('.')[0];
   const t = JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`) || 'null')?.access_token;
-  if (t) fetch(C.SUPABASE_URL + '/rest/v1/rpc/my_team_requests', { method: 'POST', body: '{}',
-      headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } })
-    .then(r => r.ok ? r.json() : []).then(rows => {
+  const get = fn => fetch(C.SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', body: '{}',
+      headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } }).then(r => r.ok ? r.json() : []);
+  if (t) Promise.all([get('my_team_requests'), get('my_join_requests')]).then(([a, b2]) => [...a, ...b2]).then(rows => {
       const n = rows.filter(r => r.incoming && r.status === 'pending').length, b = document.getElementById('reqBtn');
       if (n) { b.classList.add('has'); b.innerHTML = `Requests<span class="badge">${n}</span>`; }
     }).catch(() => {});

@@ -74,7 +74,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <a class="btn sm" id="homeBtn" href="../hackathon/#home" style="margin-left:auto">← Back to home</a>
   </div>
   <nav class="wrap tabs" id="tabs" hidden aria-label="Account sections">
-    <a href="../hackathon/#home" data-home>← Home</a><a href="#me">My profile</a><a href="#teammates">Find teammates</a><a href="#team">Team registration</a><a href="#settings">Settings</a>
+    <a href="../hackathon/#home" data-home>← Home</a><a href="#me">My profile</a><a href="#requests">Requests</a><a href="#teammates">Find teammates</a><a href="#team">Team registration</a><a href="#settings">Settings</a>
   </nav>
 </header>
 
@@ -160,12 +160,19 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     </div>
   </section>
 
-  <!-- ===== My profile: overview (card + details on the left, requests on the right) ===== -->
+  <!-- ===== My profile: overview ===== -->
   <section id="me" data-tab hidden>
     <h1 class="vh">My profile</h1>
-    <div class="overview">
-      <div class="panel stack" id="meCard" style="gap:16px"></div>
-      <div class="panel stack" style="gap:14px"><span class="lbl">Requests</span><div id="reqList" class="stack" style="gap:12px"></div></div>
+    <div class="panel stack" id="meCard" style="gap:16px;max-width:720px"></div>
+  </section>
+
+  <!-- ===== Requests: asking to join a team, and Connect requests ===== -->
+  <section id="requests" data-tab hidden>
+    <h1 class="vh">Requests</h1>
+    <div class="stack" style="gap:22px;max-width:720px">
+      <h2>Requests</h2>
+      <div class="stack" style="gap:12px"><span class="lbl">Teams</span><div id="joinList" class="stack" style="gap:12px"></div></div>
+      <div class="stack" style="gap:12px"><span class="lbl">Connect</span><div id="reqList" class="stack" style="gap:12px"></div></div>
     </div>
   </section>
 
@@ -607,6 +614,7 @@ $('#teamForm').addEventListener('submit', async e => {
 
 let requests = [];
 async function loadRequests() {
+  loadJoins();
   const { data, error } = await sb.rpc('my_team_requests');
   if (error) { $('#reqList').innerHTML = `<div class="empty">Could not load requests: ${esc(error.message)}</div>`; return; }
   requests = data || [];
@@ -627,6 +635,34 @@ function renderRequests() {
       <q>${esc(r.message)}</q>${decide ? cardHTML(r) : ''}${foot}</div>`;
   }).join('') : `<div class="empty"><h3>No requests yet</h3><p>${TEAMS_OPEN ? 'Find someone in Find teammates and press Connect.' : 'Teammate matching opens soon. Make your card now so you are ready.'}</p></div>`;
 }
+// Asking to join a team (supabase/team_applications.sql). The starter answers here; the asker can withdraw.
+async function loadJoins() {
+  const { data, error } = await sb.rpc('my_join_requests');
+  if (error) { $('#joinList').innerHTML = `<div class="empty">Could not load team requests: ${esc(error.message)}</div>`; return; }
+  const team = n => `<b>${esc(n)}</b>`, who = r => `<b>${esc(r.full_name || 'Someone')}</b>`;
+  $('#joinList').innerHTML = (data || []).length ? data.map(r => {
+    if (r.incoming && r.status === 'pending') return `<div class="req" style="border-color:var(--accent)"><div>${who(r)} wants to join ${team(r.team_name)}</div>${cardHTML(r)}
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-jaccept="${esc(r.user_id)}">Accept</button><button class="btn sm" type="button" data-jdecline="${esc(r.user_id)}">Decline</button></div>
+      <p class="small">People you accept join your team and see everyone's name and email.</p></div>`;
+    const line = r.incoming
+      ? { accepted: `${who(r)} joined ${team(r.team_name)}`, declined: `You declined ${who(r)}`, closed: `${who(r)} joined another team` }[r.status]
+      : { pending: `You asked to join ${team(r.team_name)}`, accepted: `You're in ${team(r.team_name)}`, declined: `${team(r.team_name)} didn't accept your request`, closed: `Your request to ${team(r.team_name)} closed: you joined another team` }[r.status];
+    const act = !r.incoming && r.status === 'pending' ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><p class="small">Waiting for a reply</p><button class="btn sm" type="button" data-jwithdraw="${esc(r.team_id)}" style="margin-left:auto">Withdraw</button></div>`
+      : !r.incoming && r.status === 'accepted' ? '<p><a class="btn sm" href="#team">See your team</a></p>' : '';
+    return `<div class="req"><div>${line}</div>${act}</div>`;
+  }).join('') : `<div class="empty"><h3>No team requests yet</h3><p>Formed a team? Register it, or ask to join yours on the <a href="../hackathon/#board" style="color:var(--accent)">Team Board</a>.</p></div>`;
+}
+$('#joinList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-jaccept],[data-jdecline],[data-jwithdraw]'); if (!b) return;
+  if (b.dataset.jwithdraw && !confirm('Withdraw this request?')) return;
+  b.disabled = true;
+  const [fn, args] = b.dataset.jaccept ? ['accept_join_request', { p_user: b.dataset.jaccept }]
+    : b.dataset.jdecline ? ['decline_join_request', { p_user: b.dataset.jdecline }] : ['withdraw_join_request', { p_team: b.dataset.jwithdraw }];
+  const { error } = await sb.rpc(fn, args);
+  if (error) { b.disabled = false; return alert(error.message); }
+  if (fn !== 'withdraw_join_request') sb.functions.invoke('team', { body: { action: 'notify' } }); // the email; never blocks the page
+  loadJoins();
+});
 $('#reqList').addEventListener('click', async e => {
   const w = e.target.closest('[data-withdraw]');
   if (w) {
@@ -657,16 +693,14 @@ async function loadTeam() {
   const box = $('#teamBox'); box.innerHTML = '<p class="small">Loading…</p>';
   const [{ data, error }, reqs] = await Promise.all([sb.rpc('list_teams'), sb.rpc('my_join_requests')]);
   if (error) { box.innerHTML = `<div class="empty">Could not load teams: ${esc(error.message)}</div>`; return; }
-  const asked = (reqs.data || []).find(r => !r.incoming), incoming = (reqs.data || []).filter(r => r.incoming);
-  const mine = data.find(t => t.mine), want = !mine && !asked && data.find(t => t.id === joinId);
+  const open = (reqs.data || []).filter(r => r.status === 'pending'), asking = open.filter(r => r.incoming).length, mineOpen = open.filter(r => !r.incoming);
+  const mine = data.find(t => t.mine), want = !mine && data.find(t => t.id === joinId);
   // A Join link that cannot be followed: say why instead of silently showing something else.
-  const why = !joinId || want || mine?.id === joinId || asked?.team_id === joinId ? ''
-    : mine ? `You are already in ${mine.name}. Leave it first to join another team.`
-    : asked ? `You already asked to join ${asked.team_name}. Withdraw that request first.` : 'This team no longer exists.';
+  const why = !joinId || want || mine?.id === joinId ? ''
+    : mine ? `You are already in ${mine.name}. Leave it first to join another team.` : 'This team no longer exists.';
   if (joinId && !want) dropJoin();
-  const reqList = incoming.length ? `<h3 style="margin-top:22px">Asking to join</h3><div>${incoming.map(r => `<div class="drow"><span>${esc(r.name)}${r.school || r.course ? ` · ${esc([r.school, r.course].filter(Boolean).join(', '))}` : ''}</span>
-      <span style="display:flex;gap:8px"><button class="btn solid sm" type="button" data-accept="${esc(r.user_id)}">Accept</button><button class="btn sm" type="button" data-decline="${esc(r.user_id)}">Decline</button></span></div>`).join('')}</div>
-      <p class="small">People you accept join your team and see everyone's name and email.</p>` : '';
+  const seeReq = '<a href="#requests" style="color:var(--accent)">See Requests</a>';
+  const reqList = asking ? `<p class="msg" style="margin-top:18px">${asking} ${asking === 1 ? 'person is' : 'people are'} asking to join your team. ${seeReq}</p>` : '';
   // Inside your own team you see full names and emails; anyone else sees short names only.
   const contacts = mine ? (await sb.rpc('my_team_contacts')).data : null;
   const who = (n, c) => c ? `${esc(c.full_name || n)}${c.email ? ` · <a href="mailto:${esc(c.email)}" style="color:var(--accent)">${esc(c.email)}</a>` : ''}` : esc(n);
@@ -677,11 +711,13 @@ async function loadTeam() {
       <p class="small">${mine.size > C.TEAM_SAID ? mine.size : mine.size + ' / ' + C.TEAM_SAID} people</p>
       ${mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
-    : asked ? `<h2>Waiting for <em>${esc(asked.team_name)}.</em></h2><p class="muted">You asked to join ${esc(asked.team_name)}. The person who started it will accept or decline, and we'll email you either way.</p>
-      <p><button class="btn sm" type="button" data-withdraw>Withdraw request</button></p>`
     : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
-      <div class="savebar">${want.size < C.TEAM_MAX ? '<button class="btn solid" type="button" data-join>Ask to join</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
-    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others ask to join and you accept or decline, up to ${C.TEAM_SAID} people. Formed a team already? One of you starts it here, then the others press Ask to join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a>.</p>${teamForm()}`)
+      <div class="savebar">${want.size >= C.TEAM_MAX ? '<span class="small">This team is full.</span>'
+        : mineOpen.some(r => r.team_id === want.id) ? `<span class="small">You asked to join. Waiting for a reply · ${seeReq}</span>`
+        : profile?.card_published ? '<button class="btn solid" type="button" data-join>Ask to join</button>'
+        : '<span class="small">Show your teammate card on Team Match first, so the team can see who you are.</span><a class="btn solid" href="#me">Show my card</a>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+    : `<h2>Register your <em>team.</em></h2><p class="muted">Formed a team? One of you registers it here, then the others press Ask to join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a> and you accept them, up to ${C.TEAM_SAID} people. Still looking for people? Find them on <a href="#teammates" style="color:var(--accent);padding:2px 0">Team Match</a> first.</p>
+      ${mineOpen.length ? `<p class="msg">You've asked to join ${mineOpen.map(r => esc(r.team_name)).join(' and ')}. ${seeReq}</p>` : ''}${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
 }
 async function teamRpc(fn, args, btn, notice) {
@@ -696,11 +732,8 @@ $('#teamBox').addEventListener('submit', e => {
   teamRpc('save_team', { p_name: $('#tName').value, p_track: $('input[name=tTrack]:checked')?.value || null }, e.target.querySelector('[type=submit]'));
 });
 $('#teamBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove],[data-accept],[data-decline],[data-withdraw]'); if (!b) return;
+  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove]'); if (!b) return;
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
-  else if (b.dataset.accept) teamRpc('accept_join_request', { p_user: b.dataset.accept }, b, { action: 'notify' });
-  else if (b.dataset.decline) teamRpc('decline_join_request', { p_user: b.dataset.decline }, b, { action: 'notify' });
-  else if ('withdraw' in b.dataset) teamRpc('withdraw_join_request', {}, b);
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
   else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'notify' });
   else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b, b.textContent === 'Delete team' ? null : { action: 'left' });
@@ -755,12 +788,12 @@ $('#meCard').addEventListener('click', async e => {
 
 // ---------- routing ----------
 const TEAMS_OPEN = C.TEAMS_OPEN !== false; // false: Find teammates shows "opening soon" and #teammates falls back to My profile
-const TABS = ['me', 'profile', ...(TEAMS_OPEN ? ['teammates', 'team'] : []), 'settings'];
+const TABS = ['me', 'profile', 'requests', ...(TEAMS_OPEN ? ['teammates', 'team'] : []), 'settings'];
 if (!TEAMS_OPEN) { $('#tabs a[href="#teammates"]').outerHTML = '<span class="soon" aria-disabled="true">Find teammates · opening soon</span>'; $('#tabs a[href="#team"]').remove(); }
 function route() {
   if (!user) return;
   let id = location.hash.slice(1);
-  if (!TABS.includes(id)) id = 'me'; // includes the old #requests
+  if (!TABS.includes(id)) id = 'me';
   document.querySelectorAll('[data-tab]').forEach(s => s.hidden = s.id !== id);
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + (id === 'profile' ? 'me' : id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   ['teammates', 'team'].forEach(t => { const a = $(`#tabs a[href="#${t}"]`); if (a) a.hidden = id !== t; }); // team pages are reached from the hackathon site
@@ -768,7 +801,7 @@ function route() {
   if (id === 'settings') renderSettings();
   if (id === 'teammates') loadTeammates();
   if (id === 'team') loadTeam();
-  if (id === 'me') loadRequests();
+  if (id === 'requests') loadRequests();
   window.scrollTo(0, 0);
 }
 function go(id) { history.replaceState(null, '', location.pathname + location.search + '#' + id); route(); }
