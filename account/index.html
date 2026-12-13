@@ -6,7 +6,8 @@
 <title>Your profile · Hackbridge</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d0e11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2a4a'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
@@ -54,7 +55,7 @@ details.edit .stack{padding:0 16px 16px}
 .toolbar input{flex:1 1 240px;width:auto}
 .chip{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid var(--line2);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}
 .danger{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .count{font-size:12px;color:var(--muted);text-align:right}
 .teamrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 20px 18px}
@@ -116,7 +117,6 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
               <input type="file" id="cvFile" class="vh" accept="application/pdf,.pdf">
             </label>
             <div id="cvMsg" class="msg" hidden></div>
-            <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
           </div>
         </div>
 
@@ -141,14 +141,15 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
               <label class="f">Course<input type="text" id="f_course" maxlength="160"></label>
             </div>
             <label class="f">Year of study<input type="text" id="f_year_of_study" maxlength="60" placeholder="e.g. 2nd year, PhD 1st year"></label>
-            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3"></textarea></label>
+            <label class="f">Highlights, one per line (about 3)<textarea id="f_highlights" rows="3" maxlength="600"></textarea></label>
             <label class="f">Your hackathon idea (optional)<textarea id="f_idea" rows="3" maxlength="500" placeholder="What would you like to build? Ideas help others decide to team up."></textarea></label>
             <label class="f">Your email (seen by recruiters, and by people you connect with)<input type="email" id="f_contact" maxlength="200"></label>
             <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
+            <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
             <label class="check"><input type="checkbox" id="consentStore" required>
               <span><span id="consentText">I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.</span>
-                <small><a id="privacyLink" href="#" hidden>Privacy notice</a></small></span></label>
-            <label class="check"><input type="checkbox" id="published"><span>Show my card on Teams <small>Other students can see your card and connect with you. Your email stays hidden.</small></span></label>
+                <small><a id="privacyLink" href="#" hidden style="padding:3px 0">Privacy notice</a></small></span></label>
+            <label class="check"><input type="checkbox" id="published"><span>Show my card on Team Match <small>Other students can see your card and connect with you. Your email stays hidden.</small></span></label>
           </div>
         </div>
 
@@ -160,6 +161,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
   <!-- ===== My profile: overview (card + details on the left, requests on the right) ===== -->
   <section id="me" data-tab hidden>
+    <h1 class="vh">My profile</h1>
     <div class="overview">
       <div class="panel stack" id="meCard" style="gap:16px"></div>
       <div class="panel stack" style="gap:14px"><span class="lbl">Requests</span><div id="reqList" class="stack" style="gap:12px"></div></div>
@@ -168,11 +170,13 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
   <!-- ===== Team registration ===== -->
   <section id="team" data-tab hidden>
+    <h1 class="vh">Team registration</h1>
     <div class="stack" style="gap:14px;max-width:720px"><p><a class="btn sm" href="../hackathon/#board">← Team Board</a></p><span class="lbl">Team registration</span><div id="teamBox" class="stack"></div></div>
   </section>
 
   <!-- ===== Settings ===== -->
   <section id="settings" data-tab hidden>
+    <h1 class="vh">Settings</h1>
     <div class="stack" style="gap:18px;max-width:720px">
       <h2>Settings</h2>
       <p class="small" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">Logged in as <b id="meEmail"></b><button class="btn sm" id="logout" type="button">Log out</button></p>
@@ -187,6 +191,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
   <!-- ===== Find teammates ===== -->
   <section id="teammates" data-tab hidden>
+    <h1 class="vh">Find teammates</h1>
     <span class="lbl">Find teammates</span>
     <h2 style="margin-top:8px">People looking for <em>a team.</em></h2>
     <p class="muted" style="margin-top:10px;max-width:40em">Press Connect to send someone a short connection note.</p>
@@ -213,7 +218,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     </form>
   </dialog>
 </main>
-<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span><p class="priv" style="font-size:12.5px;margin-top:10px" id="privacy"><a href="../privacy/" style="color:inherit">Privacy notice</a></p></div></footer>
+<footer class="foot"><div class="wrap">Hackbridge · a Cambridge student society · <span id="footMail"></span><p class="priv" style="font-size:12.5px;margin-top:10px" id="privacy"><a href="../privacy/" style="color:inherit;padding:4px 0">Privacy notice</a></p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
@@ -226,8 +231,7 @@ const { sb, C, esc, safeUrl, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
 let user = null, profile = null, publicKey = null, teammates = [], track = 'All';
 
-document.querySelectorAll('.years').forEach(e => e.textContent = C.RETENTION_YEARS);
-$('#footMail').textContent = C.CONTACT_EMAIL;
+$('#footMail').innerHTML = `<a href="mailto:${esc(C.CONTACT_EMAIL)}" style="color:inherit;padding:4px 0">${esc(C.CONTACT_EMAIL)}</a>`;
 if (C.PRIVACY_URL) { $('#privacyLink').href = C.PRIVACY_URL; $('#privacyLink').hidden = false; }
 // The pdf.js worker sees the CV before encryption, so it only runs if its hash matches (workers can't take `integrity`).
 const PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -242,13 +246,13 @@ function pdfWorker() {
 }
 
 function msg(el, text, kind) { el.hidden = !text; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
-function initials(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (w.length ? w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '') : '?').toUpperCase(); }
+function initials(n) { const w = String(n || '').trim().split(/\s+/).filter(Boolean); return (w.length ? [...w[0]][0] + (w.length > 1 ? [...w[w.length - 1]][0] : '') : '?').toUpperCase(); }
 // Show first name + last initial only, e.g. "Kunran C." — keeps the public card lighter on identity.
 function displayName(full) {
   const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return 'Your name';
   if (parts.length === 1) return parts[0];
-  return parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.';
+  return parts[0] + ' ' + [...parts[parts.length - 1]][0].toUpperCase() + '.';
 }
 
 // ---------- card rendering (used for preview and teammate list) ----------
@@ -314,6 +318,7 @@ function renderCv() {
   $('#cvCurrent').hidden = !has;
   if (has) $('#cvCurrent').innerHTML = `<span>CV uploaded ${esc(fmtDate(profile.cv_uploaded_at))} · encrypted</span>`;
   $('#dropTitle').textContent = has ? 'Replace your CV' : 'Choose a PDF or drop it here';
+  $('#reCv').textContent = has ? 'Reupload my CV' : 'Upload my CV';
 }
 
 // ---------- positions (multi-select) ----------
@@ -332,7 +337,7 @@ function applyEntry(e) {
 // Open the edit form in the right mode for this entry.
 function startEdit(e) {
   applyEntry(e);
-  if (e === 'teams') $('#published').checked = true; // making a teammate card: show it on Teams (can be unticked)
+  if (e === 'teams') $('#published').checked = true; // making a teammate card: show it on Team Match (can be unticked)
   // Has a CV, or Recruiting: CV mode. A by-hand card: by hand. A new teammate card: let them choose.
   setMode(profile?.cv_path || e === 'recruiting' ? 'cv' : profile?.full_name ? 'manual' : e === 'teams' ? null : 'cv');
   renderPreview();
@@ -344,6 +349,7 @@ function setMode(m) {
   $('#chooser').hidden = !!m;
   ['#step1', '#step2', '#step3', '.savebar'].forEach(sel => $(sel).hidden = !m);
   $('#modeSwitch').hidden = !m || entry === 'recruiting' || !!profile?.cv_path;
+  $('#stepsLbl').hidden = !m; // no step count until they pick CV or by hand
   if (!m) return;
   const manual = m === 'manual';
   $('#step1').hidden = manual;
@@ -390,8 +396,9 @@ async function save(extra = {}, quiet = false) {
   const p = { ...formToProfile(), ...extra };
   const problem = !p.consent_store ? ['#consentStore', 'Please tick the consent box to save your profile.']
     : p.card_published && !p.full_name ? ['#f_full_name', 'Add your name before showing your card.']
-    : p.contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
+    : p.contact && !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(p.contact) ? ['#f_contact', 'Please check your email address.']
     : p.links.github && !isGithub(p.links.github) ? ['#f_github', 'The GitHub link must be a github.com address.']
+    : (p.highlights || []).some(h => h.length > 300) ? ['#f_highlights', 'Keep each highlight under 300 characters.']
     : null;
   $('#saveMsg').className = 'small';
   if (problem) { flagProblem(...problem); return false; }
@@ -525,7 +532,7 @@ function renderTeammates() {
   const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
     (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
   $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
-    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : profile?.card_published ? 'Your card is live' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : profile?.card_published ? 'No one else has joined yet. Check back soon.' : 'Be the first: tick "Show my card on Teams" in My profile.'}</p></div>`;
+    : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : profile?.card_published ? 'Your card is live' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : profile?.card_published ? 'No one else has joined yet. Check back soon.' : 'Be the first: tick "Show my card on Team Match" in My profile.'}</p></div>`;
 }
 
 // ---------- team-up requests (sent and answered through the `team` Edge Function) ----------
@@ -545,7 +552,7 @@ $('#cards').addEventListener('click', e => {
   $('#teamTitle').textContent = 'Connect with ' + displayName(teamTo.full_name);
   $('#teamSub').textContent = displayName(teamTo.full_name) + ' will receive an email for connection.';
   $('#teamMsg').value = ''; $('#teamCount').textContent = '0'; msg($('#teamErr'), '');
-  if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Teams" in My profile first, so they can see who you are.', 'bad');
+  if (!profile?.full_name || !profile?.contact || !profile?.card_published) msg($('#teamErr'), 'Fill in your name and email and tick "Show my card on Team Match" in My profile first, so they can see who you are.', 'bad');
   $('#teamDlg').showModal();
 });
 $('#teamMsg').addEventListener('input', () => $('#teamCount').textContent = $('#teamMsg').value.length);
@@ -603,7 +610,7 @@ $('#q').addEventListener('input', renderTeammates);
 $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
 
 // ---------- team registration: start a team (name + track), join one, leave; see supabase/teams.sql ----------
-let joinId = new URLSearchParams(location.search).get('join'); // set by a Join button on the Teams page
+let joinId = new URLSearchParams(location.search).get('join'); // set by a Join button on the Team Board
 function dropJoin() { joinId = null; const u = new URL(location.href); u.searchParams.delete('join'); history.replaceState(null, '', u); }
 const teamForm = (t) => `<form class="stack" id="teamSave" style="gap:16px">
   <div><label class="lbl" for="tName">Team name</label><input type="text" id="tName" maxlength="40" required value="${esc(t?.name || '')}" style="margin-top:8px"></div>
@@ -615,16 +622,20 @@ async function loadTeam() {
   const { data, error } = await sb.rpc('list_teams');
   if (error) { box.innerHTML = `<div class="empty">Could not load teams: ${esc(error.message)}</div>`; return; }
   const mine = data.find(t => t.mine), want = !mine && data.find(t => t.id === joinId);
+  // A Join link that cannot be followed: say why instead of silently showing something else.
+  const why = !joinId || want || mine?.id === joinId ? ''
+    : mine ? `You are already in ${mine.name}. Leave it first to join another team.` : 'This team no longer exists.';
   if (joinId && !want) dropJoin();
   const members = (t) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${esc(n)}</span><span>${!i ? 'Started the team'
     : t.member_ids ? `<button class="linkbtn" type="button" style="font-size:14px" data-remove="${esc(t.member_ids[i])}" aria-label="Remove ${esc(n)}">Remove</button>` : 'Joined'}</span></div>`).join('')}</div>`;
-  box.innerHTML = (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine)}
-      <p class="small">${mine.size} / 5 people</p>
+  box.innerHTML = (why ? `<p class="msg bad" id="tWhy" role="alert">${esc(why)}</p>` : '')
+    + (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine)}
+      <p class="small">${mine.size} / ${C.TEAM_MAX} people</p>
       ${mine.created_by_me ? `<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
-    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size} / 5 people</p>${members(want)}
-      <div class="savebar">${want.size < 5 ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
-    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others can join until it has 5 people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#board" style="color:var(--accent)">Team Board</a>.</p>${teamForm()}`)
+    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size} / ${C.TEAM_MAX} people</p>${members(want)}
+      <div class="savebar">${want.size < C.TEAM_MAX ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others can join until it has ${C.TEAM_MAX} people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a>.</p>${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
 }
 async function teamRpc(fn, args, btn) {
@@ -642,7 +653,7 @@ $('#teamBox').addEventListener('click', e => {
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b); }
   else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b);
-  else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Teams page.' : 'Leave this team?')) teamRpc('leave_team', {}, b);
+  else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b);
 });
 
 // ---------- My profile overview ----------
@@ -661,7 +672,7 @@ function renderMe() {
   const row = (k, v) => `<div class="drow"><span>${k}</span><span>${v}</span></div>`;
   $('#meCard').innerHTML = `
     <button class="pubtoggle${p.card_published ? ' on' : ''}" type="button" data-pub aria-pressed="${!!p.card_published}">
-      <span>Show my card on Teams<small>${p.card_published ? 'Other students can see your card and connect with you.' : 'Your card is hidden. Turn it on to be found by teammates.'}</small></span>
+      <span>Show my card on Team Match<small>${p.card_published ? 'Other students can see your card and connect with you.' : 'Your card is hidden. Turn it on to be found by teammates.'}</small></span>
       <span class="sw" aria-hidden="true"><span${p.card_published ? '' : ' class="act"'}>NO</span><span${p.card_published ? ' class="act"' : ''}>YES</span></span></button>
     <p class="small" id="pubMsg" hidden></p>
     <div class="mehead"><div class="av">${esc(initials(p.full_name))}</div><div><h2>${esc(p.full_name || 'Your name')}</h2>

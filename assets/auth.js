@@ -1,5 +1,12 @@
 // Shared Supabase client and small helpers. Needs supabase-js and config.js loaded first.
 (function () {
+  // The Supabase library comes from a CDN. If it did not arrive (network, content blocker), say so
+  // instead of leaving "Loading…" on screen for ever.
+  if (!window.supabase) {
+    const m = document.getElementById("startMsg") || document.getElementById("gateText");
+    if (m) m.textContent = "This page could not load fully. Check your connection, turn off any content blocker, then refresh.";
+    return;
+  }
   const C = window.HB_CONFIG;
   const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" }
@@ -7,7 +14,7 @@
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.toString() : ""; } catch { return ""; } };
-  const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const fmtDate = (d) => d && !isNaN(new Date(d)) ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
   // Email + one-time code login (no link to click, so it works when the email is opened on another device).
   // Renders into `box`; on success the new session arrives through onSession.
@@ -28,7 +35,7 @@
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = em.value.trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please enter a valid email.", "bad"); em.focus(); return; }
+      if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) { say("Please enter a valid email.", "bad"); em.focus(); return; }
       btn.disabled = true;
       if (!sent) {
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
