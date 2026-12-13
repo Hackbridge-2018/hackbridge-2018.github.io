@@ -23,7 +23,7 @@ window.HB_CONFIG = {
   // Teammate matching and teams (Find teammates, Connect, Requests, Team registration, the Teams board).
   // false = buttons show "opening soon". Set to true on launch day.
   // Committee preview before then: see ?preview=teams at the top of this file.
-  TEAMS_OPEN: false || HB_PREVIEW_TEAMS || HB_STAGING,
+  TEAMS_OPEN: true,   // opened to everyone 13 Dec 2026. Set to false to show "opening soon" again.
   TEAM_MAX: 4,   // most people in one team. The database enforces the same number (supabase/team_size_4.sql).
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,
