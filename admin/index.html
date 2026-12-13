@@ -220,7 +220,7 @@ $('#zipCvs').addEventListener('click', async () => {
   $('#actMsg').textContent = `Downloaded ${done - failed} CVs` + (failed ? `, ${failed} could not be opened (different key?)` : '') + '. Only share with sponsors CVs that have sponsor consent.';
 });
 $('#exportCsv').addEventListener('click', () => {
-  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
+  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'mailing_list', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
   const head = { hack_track: 'track', track: 'positions' };
   const val = (r, c) => c === 'linkedin' || c === 'github' ? r.links?.[c] : r[c];
   const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };

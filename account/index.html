@@ -187,10 +187,10 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
         <div class="drow"><span>Teammate card · <span id="sCard"></span></span><a class="btn sm" href="#me">Change</a></div>
         <div class="drow"><span>Name, course, highlights and links</span><a class="btn sm" href="#profile" data-edit="edit">Edit profile</a></div></div>
       <div><span class="lbl">Your team</span>
-        <div class="drow"><span id="sTeam">…</span><a class="btn sm" href="#team">Team registration</a></div></div>
-      <div><span class="lbl">Emails we send you</span>
-        <p class="small" style="margin-top:8px">Only these: your login codes; a note when someone wants to team up with you, or accepts your request;
-          and a note when someone joins your team, or you are removed from one. No newsletters.</p></div>
+        <div class="drow"><span id="sTeam">…</span><a class="btn sm" href="../hackathon/#board">Team Board</a></div></div>
+      <div><span class="lbl">Mailing list</span>
+        <div class="drow"><span id="sMail">Get Hackbridge news and invites to future events by email.</span><button class="btn sm" id="mailBtn" type="button">Subscribe</button></div>
+        <p class="small" id="mailMsg" hidden></p></div>
       <div><span class="lbl">Help</span>
         <p class="small" style="margin-top:8px">Questions or a problem? Email <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:var(--accent)">hackbridge@cambridgesu.co.uk</a>.
           How we use your data: <a href="../privacy/" style="color:var(--accent)">privacy notice</a>.</p></div>
@@ -512,6 +512,8 @@ async function renderSettings() {
   const p = profile || {};
   $('#sCv').textContent = p.cv_path ? `uploaded ${fmtDate(p.cv_uploaded_at)}, encrypted` : 'not uploaded';
   $('#sCard').textContent = p.card_published ? 'shown on Team Match' : 'hidden';
+  $('#sMail').textContent = p.mailing_list ? "You're subscribed to Hackbridge news." : 'Get Hackbridge news and invites to future events by email.';
+  $('#mailBtn').textContent = p.mailing_list ? 'Unsubscribe' : 'Subscribe';
   $('#sTeam').textContent = '…';
   const { data } = await sb.rpc('list_teams');
   const t = (data || []).find(x => x.mine);
@@ -519,6 +521,13 @@ async function renderSettings() {
 }
 
 $('#settings').addEventListener('click', e => { const ed = e.target.closest('[data-edit]'); if (ed) startEdit(ed.dataset.edit); });
+$('#mailBtn').addEventListener('click', async () => {
+  const on = !profile?.mailing_list, b = $('#mailBtn'); b.disabled = true;
+  const { data, error } = await sb.from('profiles').update({ mailing_list: on, mailing_list_at: on ? new Date().toISOString() : null }).eq('id', user.id).select().maybeSingle();
+  b.disabled = false; $('#mailMsg').hidden = !error && !!data;
+  if (error || !data) { $('#mailMsg').textContent = 'Could not change it: ' + (error?.message || 'please log in again'); return; }
+  profile = data; renderSettings();
+});
 
 // ---------- delete (with in-page confirmation) ----------
 function confirmThen(text, label, fn) {
