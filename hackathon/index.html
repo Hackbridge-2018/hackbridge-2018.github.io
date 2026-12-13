@@ -108,8 +108,8 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 @media(max-width:860px){.jcols{grid-template-columns:1fr}}
 .jcols h3{padding-bottom:12px;border-bottom:1px solid var(--accent)}
 .jrow{padding:14px 0;border-bottom:1px solid var(--line)}.jrow b{display:block;font-weight:500}.jrow span{font-size:14px;color:var(--muted)}
-.perks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media(max-width:960px){.perks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.perks{grid-template-columns:1fr}}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.perks{grid-template-columns:1fr}}
 .perk{padding:24px 22px;border:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;gap:10px}
 .perk h3{font-size:26px}.perk p{color:var(--muted);font-size:14.5px;font-weight:300}
 
@@ -120,7 +120,7 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .steps li{display:flex;align-items:center;gap:16px;font:400 clamp(22px,2.6vw,28px)/1.2 var(--serif)}
 .steps span{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--accent);color:var(--accent);font:500 14px/1 var(--sans)}
-.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
 .tfil{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
 .tf{min-height:40px;padding:8px 12px;font:500 12px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:none;border:1px solid rgba(255,255,255,.16);cursor:pointer}
 .tf[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -207,7 +207,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
         <div class="perk"><h3>API credits &amp; tools</h3><p>From our partners, to build with during the hackathon.</p></div>
         <div class="perk"><h3>Mentors</h3><p>From industry, research and investment firms.</p></div>
         <div class="perk"><h3>Get noticed by recruiters</h3><p>Your profile goes to our hiring partners.</p></div>
-        <div class="perk"><h3>Free entry</h3><p>Open to students and graduates from every university and discipline.</p></div>
       </div>
     </div>
   </div>
@@ -236,9 +235,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 </section>
 <section id="board" data-tab>
   <div class="band"><div class="wrap">
-    <div class="head"><div><div class="eye">Team Board</div><h2>Who's building <em>what.</em></h2></div>
-      <p>Formed a team? One of you registers it, then the others press Join.</p></div>
-    <div class="bhead"><span class="muted" id="bCount"></span><a class="btn solid" id="bReg" href="../account/?from=teams#team">Register your team</a></div>
+    <div class="bhead"><div><div class="eye" id="bCount">Team Board</div><h2>Team <em>Board.</em></h2></div>
+      <a class="btn solid" id="bReg" href="../account/?from=teams#team">+ Register your team</a></div>
     <div class="tfil" id="bFil" role="group" aria-label="Filter teams by track"></div>
     <div class="tgrid" id="bGrid" aria-live="polite"><p class="muted">Loading…</p></div>
   </div></div>
@@ -295,7 +293,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a></p>
 </div></footer>
 
-<script src="../assets/config.js?v=20261213b"></script>
+<script src="../assets/config.js?v=20261213c"></script>
 <script>
 // Teammate matching not open yet: grey out every "find" button and hide Requests (TEAMS_OPEN in config.js).
 if (!window.HB_CONFIG.TEAMS_OPEN) {
@@ -316,9 +314,9 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_MAX ? '<span class="btn off">Full</span>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Join ${e(t.name)}">Join</a>`}</div>`;
   const render = () => {
-    $('bReg').textContent = teams.some(t => t.mine) ? 'Your team' : 'Register your team';
+    $('bReg').textContent = teams.some(t => t.mine) ? 'Your team' : '+ Register your team';
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
-    $('bCount').textContent = `${teams.length} ${teams.length === 1 ? 'team' : 'teams'} registered`;
+    $('bCount').textContent = `Team Board · ${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`;
     $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted" style="grid-column:1/-1">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');

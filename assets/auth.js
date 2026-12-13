@@ -21,7 +21,7 @@
   function mountLogin(box) {
     box.innerHTML = '<form class="stack" novalidate>'
       + '<label class="f">Email<input type="email" name="email" autocomplete="email" required></label>'
-      + '<label class="f" hidden>Code from the email<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>'
+      + '<label class="f" hidden>Code from the email<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>'
       + '<button class="btn solid" type="submit">Email me a code</button>'
       + '<button class="btn sm" type="button" data-back hidden>Use a different email</button>'
       + '<p class="msg" role="status" hidden></p></form>';
@@ -45,6 +45,8 @@
         const token = code.value.replace(/\D/g, "");
         const { error } = token.length >= 6 ? await sb.auth.verifyOtp({ email, token, type: "email" }) : { error: 1 };
         if (error) { say("That code didn't work. Check it, or go back and ask for a new one.", "bad"); code.focus(); }
+        // A plain login (no Join / Teams / Recruiting link and no #tab asked for) goes to the hackathon Home.
+        else if (box.dataset.home !== undefined && !location.search && !location.hash) { location.href = "../hackathon/#home"; return; }
       }
       btn.disabled = false;
     });
