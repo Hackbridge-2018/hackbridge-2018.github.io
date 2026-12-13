@@ -561,7 +561,9 @@ async function loadTeammates() {
   $('#cards').innerHTML = '<p class="small">Loading…</p>';
   const { data, error } = await sb.rpc('list_teammates');
   if (error) { $('#cards').innerHTML = `<div class="empty">Could not load teammates: ${esc(error.message)}</div>`; return; }
-  teammates = data || []; renderTeammates();
+  // Everyone sees their own order, the same all day, so the same few people are not always on top.
+  const day = new Date().toISOString().slice(0, 10), rank = id => { let h = 2166136261; for (const c of user.id + day + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  teammates = (data || []).sort((a, b) => rank(a.id) - rank(b.id)); renderTeammates();
 }
 function teamAction(p) {
   const r = p.request_status;
