@@ -693,7 +693,7 @@ $('#teamBox').addEventListener('click', e => {
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
   else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'joined' });
-  else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b);
+  else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b, b.textContent === 'Delete team' ? null : { action: 'left' });
 });
 
 // ---------- My profile overview ----------
