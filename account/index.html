@@ -655,13 +655,18 @@ const teamForm = (t) => `<form class="stack" id="teamSave" style="gap:16px">
   <div class="savebar"><button class="btn solid" type="submit">${t ? 'Save changes' : 'Create team'}</button>${t ? '<button class="btn danger" type="button" data-leave>Delete team</button>' : ''}</div></form>`;
 async function loadTeam() {
   const box = $('#teamBox'); box.innerHTML = '<p class="small">Loading…</p>';
-  const { data, error } = await sb.rpc('list_teams');
+  const [{ data, error }, reqs] = await Promise.all([sb.rpc('list_teams'), sb.rpc('my_join_requests')]);
   if (error) { box.innerHTML = `<div class="empty">Could not load teams: ${esc(error.message)}</div>`; return; }
-  const mine = data.find(t => t.mine), want = !mine && data.find(t => t.id === joinId);
+  const asked = (reqs.data || []).find(r => !r.incoming), incoming = (reqs.data || []).filter(r => r.incoming);
+  const mine = data.find(t => t.mine), want = !mine && !asked && data.find(t => t.id === joinId);
   // A Join link that cannot be followed: say why instead of silently showing something else.
-  const why = !joinId || want || mine?.id === joinId ? ''
-    : mine ? `You are already in ${mine.name}. Leave it first to join another team.` : 'This team no longer exists.';
+  const why = !joinId || want || mine?.id === joinId || asked?.team_id === joinId ? ''
+    : mine ? `You are already in ${mine.name}. Leave it first to join another team.`
+    : asked ? `You already asked to join ${asked.team_name}. Withdraw that request first.` : 'This team no longer exists.';
   if (joinId && !want) dropJoin();
+  const reqList = incoming.length ? `<h3 style="margin-top:22px">Asking to join</h3><div>${incoming.map(r => `<div class="drow"><span>${esc(r.name)}${r.school || r.course ? ` · ${esc([r.school, r.course].filter(Boolean).join(', '))}` : ''}</span>
+      <span style="display:flex;gap:8px"><button class="btn solid sm" type="button" data-accept="${esc(r.user_id)}">Accept</button><button class="btn sm" type="button" data-decline="${esc(r.user_id)}">Decline</button></span></div>`).join('')}</div>
+      <p class="small">People you accept join your team and see everyone's name and email.</p>` : '';
   // Inside your own team you see full names and emails; anyone else sees short names only.
   const contacts = mine ? (await sb.rpc('my_team_contacts')).data : null;
   const who = (n, c) => c ? `${esc(c.full_name || n)}${c.email ? ` · <a href="mailto:${esc(c.email)}" style="color:var(--accent)">${esc(c.email)}</a>` : ''}` : esc(n);
@@ -670,11 +675,13 @@ async function loadTeam() {
   box.innerHTML = (why ? `<p class="msg bad" id="tWhy" role="alert">${esc(why)}</p>` : '')
     + (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine, contacts)}
       <p class="small">${mine.size > C.TEAM_SAID ? mine.size : mine.size + ' / ' + C.TEAM_SAID} people</p>
-      ${mine.created_by_me ? `<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
+      ${mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
+    : asked ? `<h2>Waiting for <em>${esc(asked.team_name)}.</em></h2><p class="muted">You asked to join ${esc(asked.team_name)}. The person who started it will accept or decline, and we'll email you either way.</p>
+      <p><button class="btn sm" type="button" data-withdraw>Withdraw request</button></p>`
     : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
-      <div class="savebar">${want.size < C.TEAM_MAX ? '<button class="btn solid" type="button" data-join>Join team</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
-    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others can join until it has ${C.TEAM_SAID} people. Formed a team already? One of you starts it here, then the others press Join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a>.</p>${teamForm()}`)
+      <div class="savebar">${want.size < C.TEAM_MAX ? '<button class="btn solid" type="button" data-join>Ask to join</button>' : '<span class="small">This team is full.</span>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+    : `<h2>Start a <em>team.</em></h2><p class="muted">Your team shows on the Team Board. Others ask to join and you accept or decline, up to ${C.TEAM_SAID} people. Formed a team already? One of you starts it here, then the others press Ask to join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a>.</p>${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
 }
 async function teamRpc(fn, args, btn, notice) {
@@ -689,10 +696,13 @@ $('#teamBox').addEventListener('submit', e => {
   teamRpc('save_team', { p_name: $('#tName').value, p_track: $('input[name=tTrack]:checked')?.value || null }, e.target.querySelector('[type=submit]'));
 });
 $('#teamBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove]'); if (!b) return;
+  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove],[data-accept],[data-decline],[data-withdraw]'); if (!b) return;
   if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
+  else if (b.dataset.accept) teamRpc('accept_join_request', { p_user: b.dataset.accept }, b, { action: 'notify' });
+  else if (b.dataset.decline) teamRpc('decline_join_request', { p_user: b.dataset.decline }, b, { action: 'notify' });
+  else if ('withdraw' in b.dataset) teamRpc('withdraw_join_request', {}, b);
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
-  else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'joined' });
+  else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'notify' });
   else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b, b.textContent === 'Delete team' ? null : { action: 'left' });
 });
 

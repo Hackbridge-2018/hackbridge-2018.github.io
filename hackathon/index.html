@@ -308,11 +308,12 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   const e = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const call = t => fetch(C.SUPABASE_URL + '/rest/v1/rpc/list_teams', { method: 'POST', body: '{}',
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
-  let teams = [], tr = 'All';
+  let teams = [], tr = 'All', asked = null;
   const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
     <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_MAX ? '<span class="btn off">Full</span>'
-      : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Join ${e(t.name)}">Join</a>`}</div>`;
+      : t.id === asked ? '<a class="btn" href="../account/?from=teams#team">Request sent</a>'
+      : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
   const render = () => {
     $('bReg').textContent = teams.some(t => t.mine) ? 'Your team' : '+ Register your team';
     const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
@@ -322,7 +323,9 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
   $('bFil').addEventListener('click', ev => { const b = ev.target.closest('.tf'); if (!b) return; tr = b.textContent; $('bFil').querySelectorAll('.tf').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
   (tok ? call(tok).then(r => r.ok ? r : call()) : call()).then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { teams = d; render(); }).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
+    .then(d => { teams = d; render(); })
+    .then(() => tok && fetch(C.SUPABASE_URL + '/rest/v1/rpc/my_join_requests', { method: 'POST', body: '{}', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok } })
+      .then(r => r.ok ? r.json() : []).then(rs => { asked = rs.find(r => !r.incoming)?.team_id; if (asked) render(); }).catch(() => {})).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
 }
 // Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
 try {
