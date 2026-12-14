@@ -80,6 +80,7 @@ th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;
 .scroll{overflow-x:auto}
 code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 footer.foot{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:13px}
+footer.foot .wrap > a{display:inline-block;padding:4px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* sponsor line at the top of every footer */
 .fsp1{display:flex;flex-wrap:wrap;align-items:center;gap:18px 40px;padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
