@@ -383,7 +383,8 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
   const render = () => {
     $('bReg').textContent = teams.some(t => t.mine) ? 'Your team' : '+ Register your team';
-    const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr);
+    const list = teams.filter(t => tr === 'All' || (t.hack_track || 'Not sure yet') === tr)
+      .sort((a, b) => !!b.mine - !!a.mine); // your own team first; the rest keep their order (newest first)
     $('bGrid').innerHTML = list.length ? list.map(card).join('') : `<p class="muted" style="grid-column:1/-1">${teams.length ? 'No teams in this track yet.' : 'No teams yet. Be the first to register one.'}</p>`;
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
