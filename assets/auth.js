@@ -44,7 +44,7 @@
       } else {
         const token = code.value.replace(/\D/g, "");
         const { error } = token.length >= 6 ? await sb.auth.verifyOtp({ email, token, type: "email" }) : { error: 1 };
-        if (error) { say("That code didn't work. Check it, or go back and ask for a new one.", "bad"); code.focus(); }
+        if (error) { say("That code didn't work. Check it, or go back and ask for a new one." + (error.code ? ` (${error.code})` : ""), "bad"); code.focus(); } // the code helps us when students report it
         // A plain login (no Join / Teams / Recruiting link and no #tab asked for) goes to the hackathon Home.
         else if (box.dataset.home !== undefined && !location.search && !location.hash) { location.href = "../hackathon/#home"; return; }
       }
