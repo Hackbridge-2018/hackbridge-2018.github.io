@@ -105,7 +105,9 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);background:var(--bg2)}
 .facts div{padding:26px 24px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
 .facts b{display:block;margin-top:8px;font:400 26px/1.15 var(--serif)}
-.facts.stats b{margin:0 0 6px;font-size:clamp(34px,4vw,46px);line-height:1;color:var(--ink)}
+.facts.stats div{text-align:center}
+.facts.stats b{margin:0;font:700 clamp(34px,4vw,48px)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--accent)}
+.facts.stats .lbl{display:block;margin-top:10px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--ink);opacity:.8}
 @media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
 .tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
