@@ -185,6 +185,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;
 footer .priv{flex-basis:100%;font-size:11.5px;line-height:1.6;color:var(--muted);max-width:760px}footer .priv a{color:inherit;padding:5px 0}
 footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-block;padding:4px 0;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none}footer nav a:hover{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1.one{white-space:nowrap;font-size:clamp(40px,4.9vw,72px)}
+@media(max-width:860px){h1.one{white-space:normal}}
+.hero{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}.hero > .hero-spons{margin-top:28px}
+.poster.small{margin-top:34px;max-width:400px}
+.hero-spons img{width:auto;display:block}.hero-spons .hj{filter:brightness(0) invert(1)}
+.hs-eye{margin:0;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.hs-more{margin:0;font-size:12.5px;color:var(--muted)}.hs-more a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor}
+.hero-spons{border-left:1px solid var(--line);padding:6px 0 6px clamp(28px,3.4vw,52px);display:flex;flex-direction:column;gap:30px}
+.hs-t{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.hs-t span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.hs-row{display:flex;align-items:center;gap:30px}
+.hero-spons .hf{height:34px}.hero-spons .hj{height:44px}.hero-spons .ha{height:25px}.hero-spons .hm{height:19px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:0}.hero > div:first-child{display:contents}.hero > .hero-spons{order:1;margin-top:36px;border-left:0;border-top:1px solid var(--line);padding:28px 0 0;gap:24px}.hero .poster.small,.hero .count{order:2}.hero .poster.small{max-width:100%}}
 </style>
 </head>
 <body>
@@ -208,20 +220,25 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <section id="home" data-tab class="on">
   <div class="wrap hero">
     <div>
-      <a class="dl-pill" href="#timeline"><b>Teams</b> Register by 20 December for priority review <span aria-hidden="true">→</span></a>
       <div class="eye">Hackbridge × neXus · Cambridge</div>
-      <h1>AI Hackathon <em>2027.</em></h1>
-      <p class="lede">Two days in Cambridge, 23–24 January 2027, building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
+      <h1 class="one">AI Hackathon <em>2027.</em></h1>
+      <p class="lede">Two days in Cambridge, 23–24 January 2027, building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent.</p>
       <div class="ctas">
         <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
       </div>
+      <figure class="poster small">
+        <img src="img/hackathon-2027-cover-dark.jpg" alt="Hackbridge AI Hackathon poster: a bridge drawn in code, 23–24 January 2027, Cambridge" width="1200" height="1104">
+        <img class="dino" src="img/nexus-dino.png" alt="" width="212" height="200">
+      </figure>
       <div class="count" id="count"></div>
-      <div class="hero-sp"><span>Backed by</span><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai" width="122" height="20"><img class="lj" src="../img/sponsors/janestreet.svg" alt="Jane Street" width="181" height="49"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs" width="130" height="24"><img class="lm" src="../img/sponsors/amass.svg" alt="Amass" width="80" height="18"></div>
     </div>
-    <figure class="poster">
-      <img src="img/hackathon-2027-cover-dark.jpg" alt="Hackbridge AI Hackathon poster: a bridge drawn in code, 23–24 January 2027, Cambridge" width="1200" height="1104">
-      <img class="dino" src="img/nexus-dino.png" alt="" width="212" height="200">
-    </figure>
+    <aside class="hero-spons" aria-label="Sponsors">
+      <p class="hs-eye">Backed by</p>
+      <div class="hs-t"><span>Title partner</span><img class="hf" src="../img/sponsors/fetchai.svg" alt="Fetch.ai" width="207" height="34"></div>
+      <div class="hs-t"><span>Sponsor partner</span><img class="hj" src="../img/sponsors/janestreet.svg" alt="Jane Street" width="162" height="44"></div>
+      <div class="hs-t"><span>Technical partners</span><div class="hs-row"><img class="ha" src="../img/sponsors/adaption.svg" alt="Adaption Labs" width="136" height="25"><img class="hm" src="../img/sponsors/amass.svg" alt="Amass" width="84" height="19"></div></div>
+      <p class="hs-more">More to be announced · <a href="../sponsor/">Sponsor us</a></p>
+    </aside>
   </div>
   <div class="facts stats">
     <div class="big"><b>730+</b><span class="lbl">applications this year</span></div>
