@@ -114,7 +114,7 @@ const { sb, C, esc, fmtDate } = HB;
 const $ = (s) => document.querySelector(s);
 let rows = [], privKey = null, publicKey = null;
 
-function gate(text, showForm) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#loginForm').hidden = !showForm; }
+function gate(text, showForm) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#loginForm').hidden = !showForm; if (showForm) $('#loginForm input[type=email]')?.focus(); }
 HB.mountLogin($('#loginForm'));
 
 HB.onSession(async (session) => {

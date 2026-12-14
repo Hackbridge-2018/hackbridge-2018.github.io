@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/style.css?v=20261214c">
+<link rel="stylesheet" href="../assets/style.css?v=20261215a">
 <style>
 .login{max-width:520px;margin:clamp(20px,6vw,72px) auto 0}
 .login h1{margin-bottom:14px}
@@ -847,6 +847,7 @@ $('#logout').addEventListener('click', HB.logout);
 HB.onSession(async (session) => {
   if (!session || session.user.is_anonymous) {
     $('#startMsg').hidden = true; $('#loginBox').hidden = false; $('#startView').hidden = false;
+    $('#loginForm input[type=email]')?.focus(); // cursor ready in the email box
     $('#tabs').hidden = true; document.querySelectorAll('[data-tab]').forEach(x => x.hidden = true);
     return;
   }
