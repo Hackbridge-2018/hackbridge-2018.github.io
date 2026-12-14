@@ -105,10 +105,14 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);background:var(--bg2)}
 .facts div{padding:26px 24px;border-right:1px solid var(--line)}.facts div:last-child{border-right:0}
 .facts b{display:block;margin-top:8px;font:400 26px/1.15 var(--serif)}
-.facts.stats div{text-align:center}
-.facts.stats b{margin:0;font:700 clamp(34px,4vw,48px)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--accent)}
-.facts.stats .lbl{display:block;margin-top:10px;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--ink);opacity:.8}
+.facts.stats{grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center}
+.facts.stats div{text-align:left;padding:30px 28px}
+.facts.stats b{margin:0;font:700 clamp(30px,3.2vw,40px)/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
+.facts.stats .big b{font-weight:800;font-size:clamp(56px,7vw,84px);color:var(--accent);background:linear-gradient(90deg,var(--accent),#d4d8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.facts.stats .lbl{display:block;margin-top:8px;font-size:14px;letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.facts.stats .big .lbl{font-size:16px;color:var(--ink);opacity:.85}
 @media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:760px){.facts.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.facts.stats div{padding:20px 14px;border-bottom:0;border-right:1px solid var(--line)}.facts.stats div:last-child{border-right:0}.facts.stats .big{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line)}}
 
 .tracks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 @media(max-width:1100px){.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -162,6 +166,7 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .tcard{border:1px solid var(--line);background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:10px}
 .tcard.mine{border-color:var(--accent)}
+.tst{display:inline-block;margin-left:8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--dim);border-radius:999px;padding:2px 8px;color:var(--ink);vertical-align:1px}.tst.ok{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
 .ttop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ttop h4{margin:0;font:400 24px/1.15 var(--serif);overflow-wrap:anywhere}.ttop span{flex:none;font-size:13px;color:var(--muted)}
 .ttr{font-size:13px;color:var(--accent)}.tnames{font-size:13.5px;color:var(--muted)}
 .tcard .btn{margin-top:auto;min-height:40px}
@@ -201,7 +206,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <section id="home" data-tab class="on">
   <div class="wrap hero">
     <div>
-      <a class="dl-pill" href="#timeline"><b>Teams</b> Register your team by 21 December <span aria-hidden="true">→</span></a>
+      <a class="dl-pill" href="#timeline"><b>Teams</b> Register by 20 December for priority review <span aria-hidden="true">→</span></a>
       <div class="eye">Hackbridge × neXus · Cambridge</div>
       <h1>AI Hackathon <em>2027.</em></h1>
       <p class="lede">Two days in Cambridge, 23–24 January 2027, building with AI. Solve challenges in World Model, AI for Science, AI for Business and Personal Agent, then pitch to judges from industry and research. Free entry, all disciplines welcome. Apply solo or with a team of 2–4.</p>
@@ -216,7 +221,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     </figure>
   </div>
   <div class="facts stats">
-    <div><b>730+</b><span class="lbl">Applications</span></div>
+    <div class="big"><b>730+</b><span class="lbl">applications this year</span></div>
     <div><b>68+</b><span class="lbl">Universities</span></div>
     <div><b>20+</b><span class="lbl">Countries</span></div>
     <div><b>4</b><span class="lbl">AI tracks</span></div>
@@ -278,7 +283,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <ol class="tline">
       <li class="done"><b>1–14 December</b><span>Round 1: individual screening</span>Applications on Luma are reviewed one by one.</li>
       <li class="hot"><b>From 14 December</b><span>Team formation <em class="now">Now</em></span>Find teammates on <a href="#teams">Team Match</a>, then register your team on the <a href="#board">Team Board</a>.</li>
-      <li class="hot"><b>21 December</b><span>Rolling selection starts</span>Teams registered earlier are reviewed first. Offers roll out until places are filled.</li>
+      <li class="hot"><b>21 December</b><span>Round 2: rolling team selection</span>Teams registered earlier are reviewed first. Offers roll out until places are filled.</li>
       <li><b>By 5 January</b><span>Final decisions</span>Every team hears back. Selected teams get a final offer by email.</li>
       <li><b>23–24 January</b><span>Hackathon</span>Two days in Cambridge.</li>
     </ol>
@@ -384,7 +389,7 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
   let teams = [], tr = 'All', asked = new Set();
   const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
-    <div class="ttr">${e(t.hack_track || 'Not sure yet')}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
+    <div class="ttr">${e(t.hack_track || 'Not sure yet')}${t.status ? ` <span class="tst${t.status === 'accepted' ? ' ok' : ''}">${t.status === 'accepted' ? 'Accepted' : 'Under review'}</span>` : ''}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_SAID ? '<span class="btn off">Full</span>'
       : asked.has(t.id) ? '<a class="btn" href="../account/#requests">Request sent</a>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
@@ -421,7 +426,7 @@ const FAQ = [
   ['Who can apply?','Students and graduates from any university and any discipline. You don\'t need to be a computer scientist: science, business and design backgrounds make teams stronger.'],
   ['How much does it cost?','Nothing. Entry is free.'],
   ['Do I need a team?','You can apply solo, but final places go to teams of 2–4. Find teammates on Team Match, then register your team on the Team Board.'],
-  ['When does team selection start?','On 21 December, on a rolling basis. Please register your team before 21 December.'],
+  ['When does team selection start?','Round 2 is rolling selection, starting on 21 December. Register your team by 20 December for priority review. You can still register after that, until places are filled.'],
   ['When will I know if my team got a place?','All final results are sent by email by 5 January.'],
   ['Where is it?','In person in Cambridge. The venue will be shared later.'],
   ['Can I start building before the event?','Yes.'],

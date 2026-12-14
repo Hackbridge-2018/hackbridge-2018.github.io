@@ -21,6 +21,7 @@
   function mountLogin(box) {
     box.innerHTML = '<form class="stack" novalidate>'
       + '<label class="f">Email<input type="email" name="email" autocomplete="email" required></label>'
+      + '<p class="small" data-luma>Please use the same email address you used to apply on Luma so we can match your profile with your application.</p>'
       + '<label class="f" hidden>Code from the email<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>'
       + '<button class="btn solid" type="submit">Email me a code</button>'
       + '<button class="btn sm" type="button" data-back hidden>Use a different email</button>'
