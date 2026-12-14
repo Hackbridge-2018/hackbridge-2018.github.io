@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsor us · Hackbridge AI Hackathon 2027</title>
+<meta name="description" content="Sponsor the Hackbridge AI Hackathon 2027 in Cambridge: title, sponsor and technical partner packages.">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.sp-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:800px){.sp-wrap{grid-template-columns:1fr}}
+.card{border:1px solid var(--line2);padding:clamp(20px,3vw,32px);background:rgba(255,255,255,.02)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:520px){.pair{grid-template-columns:1fr}}
+.req{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="logo" href="../hackathon/">HACKBRIDGE</a><span class="where">AI Hackathon 2027</span>
+  <a class="btn sm" href="../hackathon/#home" style="margin-left:auto">&larr; Back to home</a>
+</div></header>
+<main class="wrap" style="padding-block:clamp(28px,6vw,64px)">
+  <section id="thanks" hidden style="max-width:720px">
+    <span class="lbl">Sponsor us</span>
+    <h1 style="margin:10px 0 12px" tabindex="-1">Thank you, we'll <em>be in touch.</em></h1>
+    <p class="muted" id="thanksText" style="margin:0 0 28px"></p>
+    <div><a class="btn solid" href="../hackathon/#home">Back to the hackathon</a></div>
+  </section>
+  <div class="sp-wrap" id="ask">
+    <section>
+      <span class="lbl">Sponsor us</span>
+      <h1 style="margin:10px 0 16px">Sponsor <em>us.</em></h1>
+      <p class="muted" style="margin:0 0 14px">The Hackbridge AI Hackathon 2027 is free for students because of our sponsors. Meet 200+ builders from Cambridge and beyond on 23&ndash;24 January 2027.</p>
+      <p class="muted" style="margin:0 0 14px">We offer title, sponsor and technical partner packages, and we'll shape one around what your team wants to achieve: hiring, product feedback, or getting your tools into students' hands.</p>
+      <p class="muted" style="margin:0">Prefer email? <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:var(--accent)">hackbridge@cambridgesu.co.uk</a></p>
+    </section>
+    <section class="card">
+      <h2 style="margin:0 0 20px;font-size:clamp(26px,3vw,34px)">Let's work <em>together.</em></h2>
+      <form id="form" class="stack" style="gap:18px" novalidate>
+        <div class="pair">
+          <label><span class="lbl">Full name <span class="req">*</span></span><input type="text" id="name" maxlength="120" autocomplete="name" required></label>
+          <label><span class="lbl">Company <span class="req">*</span></span><input type="text" id="company" maxlength="120" autocomplete="organization" required></label>
+        </div>
+        <label><span class="lbl">Email <span class="req">*</span></span><input type="email" id="email" maxlength="200" autocomplete="email" required></label>
+        <label><span class="lbl">What would you like to do? <span class="req">*</span></span>
+          <textarea id="message" maxlength="2000" required placeholder="For example: we'd like to run a workshop and meet students for internships."></textarea></label>
+        <p class="msg" id="msg" role="status" hidden></p>
+        <div><button class="btn solid" type="submit" id="send">Send</button></div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer class="foot"><div class="wrap">Hackbridge &middot; a Cambridge student society &middot; <a href="mailto:hackbridge@cambridgesu.co.uk" style="color:inherit">hackbridge@cambridgesu.co.uk</a> &middot; <a href="../privacy/" style="color:inherit">Privacy notice</a> &middot; <a href="../help/?from=sponsor" style="color:inherit">Help</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="../assets/config.js?v=20261213c"></script>
+<script src="../assets/auth.js"></script>
+<script>
+{
+const { sb } = HB, $ = (s) => document.querySelector(s);
+const say = (t, kind) => { $('#msg').hidden = false; $('#msg').className = 'msg ' + kind; $('#msg').textContent = t; };
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = { name: $('#name').value.trim(), company: $('#company').value.trim(), email: $('#email').value.trim(), message: $('#message').value.trim() };
+  for (const [k, t] of [['name', 'Add your name.'], ['company', 'Add your company.'], ['email', 'Add your email.'], ['message', 'Tell us what you would like to do.']])
+    if (!v[k]) { say(t, 'bad'); $('#' + k).focus(); return; }
+  if (!$('#email').checkValidity()) { say('Please check your email address.', 'bad'); $('#email').focus(); return; }
+  $('#send').disabled = true; say('Sending\u2026', '');
+  const { data, error } = await sb.functions.invoke('team', { body: { action: 'sponsor', ...v } });
+  if (error || !data?.ok) {
+    let m = 'Could not send it. Please email hackbridge@cambridgesu.co.uk instead.';
+    try { m = (await error?.context?.json())?.error || m; } catch {}
+    $('#send').disabled = false; say(m, 'bad'); return;
+  }
+  $('#thanksText').textContent = `The committee will reply to ${v.email} soon.`;
+  $('#ask').hidden = true; $('#thanks').hidden = false; window.scrollTo(0, 0); $('#thanks h1').focus();
+});
+}
+</script>
+</body>
+</html>

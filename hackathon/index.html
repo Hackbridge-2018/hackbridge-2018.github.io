@@ -118,6 +118,11 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .sp img{height:28px;width:auto;max-width:80%}.sp img.js{height:40px;filter:brightness(0) invert(1)}
 .sp.big{min-height:128px;font-size:36px;margin-bottom:32px}.sp.big img{height:44px}
 .sp.tba{border-style:dashed;background:none;font:400 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.wall{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,4vw,40px);padding-block:8px}
+.wall-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(32px,7vw,72px)}
+.wall img{width:auto;max-width:80vw}.wall .w1{height:clamp(40px,6vw,64px)}.wall .w2{height:clamp(36px,4.5vw,50px);filter:brightness(0) invert(1)}.wall .w3{height:clamp(24px,3vw,32px)}
+.wall-more{text-align:center;color:var(--muted);font-size:14px;margin:clamp(28px,4vw,40px) 0 18px}
+.box .sp-tier{margin-top:18px}.box .sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:0}.box .sp{min-height:64px;padding:12px}.box .sp.big{min-height:84px;margin-bottom:0}.box .sp img{height:22px}.box .sp img.js{height:30px}.box .sp.big img{height:30px}
 .perk h3{font-size:26px}.perk p{color:var(--muted);font-size:14.5px;font-weight:300}
 
 /* lists, faq, pictures */
@@ -141,7 +146,6 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .ttr{font-size:13px;color:var(--accent)}.tnames{font-size:13.5px;color:var(--muted)}
 .tcard .btn{margin-top:auto;min-height:40px}
 .box ul{margin:16px 0 0;padding:0;list-style:none}.box li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-weight:300}
-.box li.spl{display:flex;align-items:center;justify-content:space-between;gap:16px}.box li.spl img{height:22px;width:auto;max-width:45%}.box li.spl img.js{height:30px;filter:brightness(0) invert(1)}
 .box li a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px;padding:2px 0}
 details{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:20px 0;font:400 24px/1.25 var(--serif)}
@@ -224,20 +228,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 
   <div class="band" id="sponsors">
     <div class="wrap">
-      <div class="head"><div><div class="eye">Sponsors</div><h2>Backed <em>by.</em></h2></div><p>More sponsors to be announced. Want to sponsor? <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p></div>
-      <p class="sp-tier">Title partner</p>
-      <div class="sp big"><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai"></div>
-      <p class="sp-tier">Sponsor partners</p>
-      <div class="sp-grid">
-        <div class="sp"><img class="js" src="../img/sponsors/janestreet.svg" alt="Jane Street"></div>
-        <div class="sp tba">To be announced</div>
+      <div class="head"><div><div class="eye">Sponsors</div><h2>Backed <em>by.</em></h2></div><p>Thank you to the companies that keep the hackathon free for students.</p></div>
+      <div class="wall">
+        <div class="wall-row"><img class="w1" src="../img/sponsors/fetchai.svg" alt="Fetch.ai, title partner" width="122" height="20"></div>
+        <div class="wall-row"><img class="w2" src="../img/sponsors/janestreet.svg" alt="Jane Street, sponsor partner" width="181" height="49"></div>
+        <div class="wall-row"><img class="w3" src="../img/sponsors/adaption.svg" alt="Adaption Labs, technical partner" width="130" height="24"><img class="w3" src="../img/sponsors/amass.svg" alt="Amass, technical partner" width="80" height="18"></div>
       </div>
-      <p class="sp-tier">Technical partners</p>
-      <div class="sp-grid">
-        <div class="sp"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs"></div>
-        <div class="sp"><img src="../img/sponsors/amass.svg" alt="Amass"></div>
-        <div class="sp tba">To be announced</div>
-      </div>
+      <p class="wall-more">More sponsors to be announced</p>
+      <p style="text-align:center;margin:0"><a class="btn" href="../sponsor/">Sponsor us</a></p>
     </div>
   </div>
 
@@ -281,7 +279,22 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div class="head"><div><div class="eye">Resources</div><h2>Everything <em>you need.</em></h2></div></div>
     <div class="cols two">
       <div class="box"><h3>Links</h3><ul><li><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a></li><li><a href="https://hackbridge.tech/" target="_blank" rel="noopener">Hackbridge website</a></li><li>Partner datasets, APIs and credits: coming soon</li></ul></div>
-      <div class="box"><h3>Sponsors</h3><ul><li class="spl"><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai"><span>Title partner</span></li><li class="spl"><img class="js" src="../img/sponsors/janestreet.svg" alt="Jane Street"><span>Sponsor partner</span></li><li class="spl"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs"><span>Technical partner</span></li><li class="spl"><img src="../img/sponsors/amass.svg" alt="Amass"><span>Technical partner</span></li><li>More to be announced</li></ul></div>
+      <div class="box"><h3>Sponsors</h3>
+        <p class="sp-tier">Title partner</p>
+        <div class="sp big"><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai" width="122" height="20"></div>
+        <p class="sp-tier">Sponsor partners</p>
+        <div class="sp-grid">
+          <div class="sp"><img class="js" src="../img/sponsors/janestreet.svg" alt="Jane Street" width="181" height="49"></div>
+          <div class="sp tba">To be announced</div>
+        </div>
+        <p class="sp-tier">Technical partners</p>
+        <div class="sp-grid">
+          <div class="sp"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs" width="130" height="24"></div>
+          <div class="sp"><img src="../img/sponsors/amass.svg" alt="Amass" width="80" height="18"></div>
+          <div class="sp tba">To be announced</div>
+        </div>
+        <p style="margin:18px 0 0"><a class="btn sm" href="../sponsor/">Sponsor us</a></p>
+      </div>
     </div>
     <h3 class="sub">Questions</h3>
     <div id="faq"></div>
@@ -323,7 +336,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
   <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
-  <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a> · <a href="../help/?from=hackathon">Help</a></p>
+  <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a> · <a href="../help/?from=hackathon">Help</a> · <a href="../sponsor/">Sponsor us</a></p>
 </div></footer>
 
 <script src="../assets/config.js?v=20261213c"></script>
