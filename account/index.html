@@ -64,6 +64,7 @@ dialog.team{background:var(--paper);color:var(--ink);border:1px solid var(--line
 dialog.team::backdrop{background:rgba(0,0,0,.6)}
 .req{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
 .req q{color:var(--ink)}
+.luma-note{margin:0 0 4px;padding:14px 16px;border:1px solid var(--accent);border-left-width:4px;background:rgba(154,163,255,.1);color:var(--ink);font-size:15px;line-height:1.5}.luma-note b{display:block;margin-bottom:2px;color:var(--accent);font-size:16px}
 </style>
 </head>
 <body>
@@ -86,7 +87,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
       <p class="muted" id="startMsg">Loading your profile…</p>
       <div id="loginBox" hidden>
         <h1>Log in <em>with your email.</em></h1>
-        <p class="muted">We'll email you a code. Use the same email on any device to get back to your card.</p>
+        <p class="luma-note" data-luma><b>Use your Luma email.</b> Please use the same email address you used to apply on Luma so we can match your profile with your application.</p>
         <div id="loginForm" data-home></div>
       </div>
     </div>
