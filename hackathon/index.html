@@ -115,8 +115,8 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .sp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:32px}
 @media(max-width:760px){.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sp{min-height:88px;padding:16px;border:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;font:500 24px/1.2 var(--serif);color:var(--ink)}
-.sp img{max-width:70%;max-height:48px}
-.sp.big{min-height:128px;font-size:36px;margin-bottom:32px}.sp.big img{max-height:72px}
+.sp img{height:28px;width:auto;max-width:80%}.sp img.js{height:40px;filter:brightness(0) invert(1)}
+.sp.big{min-height:128px;font-size:36px;margin-bottom:32px}.sp.big img{height:44px}
 .sp.tba{border-style:dashed;background:none;font:400 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .perk h3{font-size:26px}.perk p{color:var(--muted);font-size:14.5px;font-weight:300}
 
@@ -225,12 +225,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div class="wrap">
       <div class="head"><div><div class="eye">Sponsors</div><h2>Backed <em>by.</em></h2></div><p>More sponsors to be announced. Want to sponsor? <a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a></p></div>
       <p class="sp-tier">Headline partner</p>
-      <div class="sp big">Fetch.ai</div>
+      <div class="sp big"><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai"></div>
       <p class="sp-tier">Partners</p>
       <div class="sp-grid">
-        <div class="sp">Jane Street</div>
-        <div class="sp">Adoption</div>
-        <div class="sp">Amass</div>
+        <div class="sp"><img class="js" src="../img/sponsors/janestreet.svg" alt="Jane Street"></div>
+        <div class="sp"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs"></div>
+        <div class="sp"><img src="../img/sponsors/amass.svg" alt="Amass"></div>
         <div class="sp tba">To be announced</div>
         <div class="sp tba">To be announced</div>
         <div class="sp tba">To be announced</div>
@@ -278,7 +278,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
     <div class="head"><div><div class="eye">Resources</div><h2>Everything <em>you need.</em></h2></div></div>
     <div class="cols two">
       <div class="box"><h3>Links</h3><ul><li><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a></li><li><a href="https://hackbridge.tech/" target="_blank" rel="noopener">Hackbridge website</a></li><li>Partner datasets, APIs and credits: coming soon</li></ul></div>
-      <div class="box"><h3>Sponsors</h3><ul><li>Fetch.ai (headline partner)</li><li>Jane Street</li><li>Adoption</li><li>Amass</li><li>More to be announced</li></ul></div>
+      <div class="box"><h3>Sponsors</h3><ul><li>Fetch.ai (headline partner)</li><li>Jane Street</li><li>Adaption Labs</li><li>Amass</li><li>More to be announced</li></ul></div>
     </div>
     <h3 class="sub">Questions</h3>
     <div id="faq"></div>
