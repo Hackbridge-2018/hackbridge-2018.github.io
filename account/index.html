@@ -578,9 +578,10 @@ function teamAction(p) {
 }
 function renderTeammates() {
   $('#mkCard').textContent = profile?.card_published ? 'Edit my teammate card' : 'Create my teammate card';
-  const q = $('#q').value.trim().toLowerCase();
+  // Every word must appear somewhere on the card, in any order ("python cambridge").
+  const words = $('#q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const list = teammates.filter(p => (track === 'All' || p.hack_track === track) &&
-    (!q || [p.full_name, p.school, p.course, p.headline, p.idea, p.track, ...(p.highlights || [])].join(' ').toLowerCase().includes(q)));
+    (!words.length || (t => words.every(w => t.includes(w)))([p.full_name, p.school, p.course, p.year_of_study, p.headline, p.idea, p.track, p.hack_track, ...(p.highlights || [])].join(' ').toLowerCase())));
   $('#cards').innerHTML = list.length ? list.map(p => cardHTML(p, teamAction(p))).join('')
     : `<div class="empty" style="grid-column:1/-1"><h3>${teammates.length ? 'No matches' : profile?.card_published ? 'Your card is live' : 'No cards yet'}</h3><p>${teammates.length ? 'Try another search or track.' : profile?.card_published ? 'No one else has joined yet. Check back soon.' : 'Be the first: tick "Show my card on Team Match" in My profile.'}</p></div>`;
 }
