@@ -218,6 +218,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search names, skills, ideas…" aria-label="Search teammates">
       <div id="trackF" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <button class="linkbtn" type="button" id="shuffle" style="margin-left:auto;font-size:14px;min-height:24px">&#8635; Show others</button>
     </div>
     <div class="cards" id="cards"></div>
   </section>
@@ -562,7 +563,10 @@ async function loadTeammates() {
   const { data, error } = await sb.rpc('list_teammates');
   if (error) { $('#cards').innerHTML = `<div class="empty">Could not load teammates: ${esc(error.message)}</div>`; return; }
   // A new random order every time the page opens, so the same few people are not always on top.
-  teammates = data || []; for (let i = teammates.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [teammates[i], teammates[j]] = [teammates[j], teammates[i]]; }
+  teammates = data || []; shuffleTeammates();
+}
+function shuffleTeammates() {
+  for (let i = teammates.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [teammates[i], teammates[j]] = [teammates[j], teammates[i]]; }
   renderTeammates();
 }
 function teamAction(p) {
@@ -682,6 +686,7 @@ $('#reqList').addEventListener('click', async e => {
 });
 
 $('#q').addEventListener('input', renderTeammates);
+$('#shuffle').addEventListener('click', () => { shuffleTeammates(); $('#cards').scrollIntoView({ block: 'nearest' }); });
 $('#trackF').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; track = b.dataset.t; document.querySelectorAll('#trackF .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); renderTeammates(); });
 
 // ---------- team registration: start a team (name + track), join one, leave; see supabase/teams.sql ----------
