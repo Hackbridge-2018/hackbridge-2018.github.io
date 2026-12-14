@@ -75,14 +75,14 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .dl-pill:hover{background:rgba(154,163,255,.1)}
 .dl-pill b{background:var(--accent);color:var(--on);border-radius:999px;padding:4px 11px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .dl-pill span{color:var(--accent)}
-.tline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;position:relative}
+.tline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;position:relative}
 .tline:before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
 .tline li{position:relative;padding-top:42px;color:var(--muted);font-weight:300;font-size:15px;line-height:1.55}
 .tline li:before{content:"";position:absolute;top:0;left:0;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:var(--bg);box-sizing:border-box}
 .tline li.hot:before{background:var(--accent);border-color:var(--accent)}
 .tline li.done{opacity:.55}.tline li.done:before{background:var(--muted);border-color:var(--muted)}
 .tline .now{font-style:normal;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:var(--on);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
-.tline b{display:block;font:400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--ink);margin-bottom:10px}
+.tline b{display:block;white-space:nowrap;font:400 clamp(21px,1.8vw,26px)/1.1 var(--serif);color:var(--ink);margin-bottom:10px}
 .tline li.hot b{color:var(--accent)}
 .tline span{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
 .tline a{color:var(--accent)}
@@ -142,6 +142,8 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .sp img{height:28px;width:auto;max-width:80%}.sp img.js{height:40px;filter:brightness(0) invert(1)}
 .sp.big{min-height:128px;font-size:36px;margin-bottom:32px}.sp.big img{height:44px}
 .sp.tba{border-style:dashed;background:none;font:400 12px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hero-sp{margin-top:30px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px}.hero-sp span{width:100%;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}.hero-sp img{height:30px;width:auto}.hero-sp .lj{height:40px;filter:brightness(0) invert(1)}.hero-sp .lm{height:24px}
+@media(max-width:420px){.hero-sp{gap:16px 26px}.hero-sp img{height:24px}.hero-sp .lj{height:32px}.hero-sp .lm{height:19px}}
 .wall{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,4vw,40px);padding-block:8px}
 .wall-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(32px,7vw,72px)}
 .wall img{width:auto;max-width:80vw}.wall .w1{height:clamp(40px,6vw,64px)}.wall .w2{height:clamp(36px,4.5vw,50px);filter:brightness(0) invert(1)}.wall .w3{height:clamp(24px,3vw,32px)}
@@ -214,6 +216,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
         <a class="btn solid" href="https://luma.com/nywthv75" target="_blank" rel="noopener">Apply on Luma</a>
       </div>
       <div class="count" id="count"></div>
+      <div class="hero-sp"><span>Backed by</span><img src="../img/sponsors/fetchai.svg" alt="Fetch.ai" width="122" height="20"><img class="lj" src="../img/sponsors/janestreet.svg" alt="Jane Street" width="181" height="49"><img src="../img/sponsors/adaption.svg" alt="Adaption Labs" width="130" height="24"><img class="lm" src="../img/sponsors/amass.svg" alt="Amass" width="80" height="18"></div>
     </div>
     <figure class="poster">
       <img src="img/hackathon-2027-cover-dark.jpg" alt="Hackbridge AI Hackathon poster: a bridge drawn in code, 23–24 January 2027, Cambridge" width="1200" height="1104">
@@ -285,6 +288,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
       <li class="hot"><b>14 December</b><span>Team formation <em class="now">Now</em></span>Find teammates on <a href="#teams">Team Match</a>, then register your team on the <a href="#board">Team Board</a>.</li>
       <li class="hot"><b>21 December</b><span>Round 2: rolling team selection</span>Priority goes by when a team reaches 2 members. Offers roll out until places are filled.</li>
       <li><b>By 5 January</b><span>Final decisions</span>Every team hears back. Selected teams get a final offer by email.</li>
+      <li><b>10 January</b><span>Final waitlist offers</span>By 17:00 GMT, the last offers to waitlisted teams are sent by email.</li>
       <li><b>23–24 January</b><span>Hackathon</span>Two days in Cambridge.</li>
     </ol>
   </div></div>
