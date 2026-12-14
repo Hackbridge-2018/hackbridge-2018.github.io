@@ -561,9 +561,9 @@ async function loadTeammates() {
   $('#cards').innerHTML = '<p class="small">Loading…</p>';
   const { data, error } = await sb.rpc('list_teammates');
   if (error) { $('#cards').innerHTML = `<div class="empty">Could not load teammates: ${esc(error.message)}</div>`; return; }
-  // Everyone sees their own order, the same all day, so the same few people are not always on top.
-  const day = new Date().toISOString().slice(0, 10), rank = id => { let h = 2166136261; for (const c of user.id + day + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-  teammates = (data || []).sort((a, b) => rank(a.id) - rank(b.id)); renderTeammates();
+  // A new random order every time the page opens, so the same few people are not always on top.
+  teammates = data || []; for (let i = teammates.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [teammates[i], teammates[j]] = [teammates[j], teammates[i]]; }
+  renderTeammates();
 }
 function teamAction(p) {
   const r = p.request_status;
@@ -714,7 +714,7 @@ async function loadTeam() {
       <p class="small">${mine.size > C.TEAM_SAID ? mine.size : mine.size + ' / ' + C.TEAM_SAID} people</p>
       ${mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
-    : want ? `<h2>Join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
+    : want ? `<h2>Ask to join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
       <div class="savebar">${want.size >= C.TEAM_SAID ? '<span class="small">This team is full.</span>'
         : mineOpen.some(r => r.team_id === want.id) ? `<span class="small">You asked to join. Waiting for a reply · ${seeReq}</span>`
         : profile?.card_published ? '<button class="btn solid" type="button" data-join>Ask to join</button>'
@@ -753,7 +753,7 @@ async function hideFromEmail() {
     const { data } = await sb.from('profiles').update({ card_published: false }).eq('id', user.id).select().maybeSingle();
     if (data) { profile = data; fillForm(profile); }
   }
-  hidNote = !profile.card_published; go('me'); renderMe();
+  hidNote = profile.card_published ? 'fail' : true; go('me'); renderMe();
 }
 async function checkTeam() { const { data } = await sb.rpc('list_teams'); inTeam = !!(data || []).some(t => t.mine); renderMe(); }
 function renderMe() {
@@ -769,7 +769,8 @@ function renderMe() {
   const tags = [p.hack_track, ...(p.track || '').split(',')].map(t => (t || '').trim()).filter(Boolean);
   const hl = (p.highlights || []).filter(Boolean);
   const row = (k, v) => `<div class="drow"><span>${k}</span><span>${v}</span></div>`;
-  const note = hidNote ? `<p class="msg">Your card is hidden from Team Match. Others can no longer find you there; your team and requests are not affected. You can show it again with the switch below.</p>`
+  const note = hidNote === 'fail' ? `<p class="msg bad" role="alert">We could not hide your card. Please try again with the switch below.</p>`
+    : hidNote ? `<p class="msg">Your card is hidden from Team Match. Others can no longer find you there; your team and requests are not affected. You can show it again with the switch below.</p>`
     : inTeam && p.card_published ? `<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1">You're in a team. Hide your card from Team Match so others stop sending you Connect requests?</span><button class="btn sm" type="button" data-pub>Hide my card</button></div>` : '';
   $('#meCard').innerHTML = `${note}
     <button class="pubtoggle${p.card_published ? ' on' : ''}" type="button" data-pub aria-pressed="${!!p.card_published}">
