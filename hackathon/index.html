@@ -197,6 +197,11 @@ h1.one{white-space:nowrap;font-size:clamp(40px,4.9vw,72px)}
 .hs-row{display:flex;align-items:center;gap:30px}
 .hero-spons .hf{height:34px}.hero-spons .hj{height:44px}.hero-spons .ha{height:25px}.hero-spons .hm{height:19px}
 @media(max-width:860px){.hero{grid-template-columns:1fr;gap:0}.hero > div:first-child{display:contents}.hero > .hero-spons{order:1;margin-top:36px;border-left:0;border-top:1px solid var(--line);padding:28px 0 0;gap:24px}.hero .poster.small,.hero .count{order:2}.hero .poster.small{max-width:100%}}
+.fsp1{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:18px 40px;padding-bottom:30px;margin-bottom:30px;border-bottom:1px solid var(--line)}
+.fsp1 span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.fsp1 img{width:auto;height:22px;opacity:.85}.fsp1 .fj{height:30px;filter:brightness(0) invert(1)}.fsp1 .fm{height:15px}.fsp1 img:hover{opacity:1}
+.fsp1 a{margin-left:auto;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+@media(max-width:600px){.fsp1{gap:16px 28px}.fsp1 span{flex-basis:100%}.fsp1 a{margin-left:0;flex-basis:100%}.fsp1 img{height:19px}.fsp1 .fj{height:26px}.fsp1 .fm{height:13px}}
 </style>
 </head>
 <body>
@@ -386,7 +391,7 @@ h1.one{white-space:nowrap;font-size:clamp(40px,4.9vw,72px)}
 </main>
 
 
-<footer><div class="wrap">
+<footer><div class="wrap"><div class="fsp1"><span>Backed by</span><img class="ff" src="../img/sponsors/fetchai.svg" alt="Fetch.ai" width="122" height="20"><img class="fj" src="../img/sponsors/janestreet.svg" alt="Jane Street" width="181" height="49"><img class="fa" src="../img/sponsors/adaption.svg" alt="Adaption Labs" width="130" height="24"><img class="fm" src="../img/sponsors/amass.svg" alt="Amass" width="80" height="18"><a href="../sponsor/">Sponsor us →</a></div></div><div class="wrap">
   <a class="logo" href="https://hackbridge.tech/">HACKBRIDGE</a>
   <nav aria-label="Elsewhere"><a href="https://hackbridge.tech/">Main site</a><a href="https://luma.com/nywthv75" target="_blank" rel="noopener">Luma</a><a href="https://medium.com/hackbridge" target="_blank" rel="noopener">Medium</a><a href="https://www.instagram.com/hackbridge_cambridge/" target="_blank" rel="noopener">Instagram</a></nav>
   <span class="lbl">A Cambridge student society</span>
