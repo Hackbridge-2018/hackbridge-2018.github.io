@@ -149,7 +149,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
             <label class="f">LinkedIn (optional)<input type="url" id="f_linkedin" maxlength="200" placeholder="linkedin.com/in/…"></label>
             <label class="f">GitHub (optional)<input type="url" id="f_github" maxlength="200" placeholder="github.com/…"></label>
             <label class="check consent"><input type="checkbox" id="consentStore" required>
-              <span><span id="consentText">I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.</span>
+              <span><span id="consentText">I agree that Hackbridge stores my CV and shares it with our sponsors, including Jane Street, Fetch.ai, Adaption Labs and others, who may contact me about roles.</span>
                 <small><a id="privacyLink" href="#" hidden style="padding:3px 0">Privacy notice</a></small></span></label>
             <label class="check"><input type="checkbox" id="published"><span>Show my card on Team Match <small>Other students can see your card and connect with you. Your email stays hidden.</small></span></label>
           </div>
@@ -379,8 +379,8 @@ function setMode(m) {
   $('#stepsLbl').textContent = manual ? 'Two steps' : 'Three steps';
   $('#step2 .num').textContent = manual ? '1' : '2';
   $('#step3 .num').textContent = manual ? '2' : '3';
-  $('#consentText').textContent = manual ? 'I agree that Hackbridge stores my card details and shares them with recruiter companies, who may reach out to me if interested.'
-    : 'I agree that Hackbridge stores my CV and shares it with recruiter companies, who may reach out to me if interested.';
+  $('#consentText').textContent = manual ? 'I agree that Hackbridge stores my card details and shares them with our sponsors, including Jane Street, Fetch.ai, Adaption Labs and others, who may contact me about roles.'
+    : 'I agree that Hackbridge stores my CV and shares it with our sponsors, including Jane Street, Fetch.ai, Adaption Labs and others, who may contact me about roles.';
   $('#modeSwitch').textContent = manual ? 'Upload a CV instead' : 'Fill in by hand instead';
 }
 document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => {
