@@ -243,8 +243,8 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
-<script src="../assets/config.js?v=20261213c"></script>
-<script src="../assets/auth.js?v=20261214"></script>
+<script src="../assets/config.js?v=20261214b"></script>
+<script src="../assets/auth.js?v=20261214b"></script>
 <script src="../assets/crypto.js"></script>
 <script>
 {
@@ -714,15 +714,20 @@ async function loadTeam() {
   // Inside your own team you see full names and emails; anyone else sees short names only.
   const contacts = mine ? (await sb.rpc('my_team_contacts')).data : null;
   const who = (n, c) => c ? `${esc(c.full_name || n)}${c.email ? ` · <a href="mailto:${esc(c.email)}" style="color:var(--accent)">${esc(c.email)}</a>` : ''}` : esc(n);
+  const locked = (t) => t.status === 'accepted' || t.status === 'waitlist'; // members locked (the database enforces this too)
+  const help = '<a href="../help/?from=team" style="color:inherit">Help</a>';
+  const statusNote = (st) => ({
+    accepted: `<p class="msg ok" id="tStatus"><b>Status: Accepted.</b> Your team has a place. Members are now locked; if something needs to change, ask us through ${help}.</p>`,
+    waitlist: `<p class="msg" id="tStatus" style="border-color:var(--accent);color:var(--ink)"><b>Status: Waitlist.</b> Your team is on the waitlist. If a place opens up, we will email everyone in the team. Members are locked for now; if something needs to change, ask us through ${help}.</p>`,
+    unsuccessful: '<p class="msg" id="tStatus"><b>Status: Unsuccessful.</b> Thank you for applying as a team. Unfortunately we are not able to offer your team a place this time.</p>',
+  })[st] || '<p class="msg" id="tStatus"><b>Status: Under review.</b> Selection starts on 21 December, and priority counts from when your team reaches 2 members. We will email everyone in the team when there is a decision.</p>';
   const members = (t, cs) => `<div>${t.members.map((n, i) => `<div class="drow"><span>${who(n, cs?.[i])}</span><span>${!i ? 'Started the team'
-    : t.member_ids && t.status !== 'accepted' ? `<button class="linkbtn" type="button" style="font-size:14px" data-remove="${esc(t.member_ids[i])}" aria-label="Remove ${esc(n)}">Remove</button>` : 'Joined'}</span></div>`).join('')}</div>`;
+    : t.member_ids && !locked(t) ? `<button class="linkbtn" type="button" style="font-size:14px" data-remove="${esc(t.member_ids[i])}" aria-label="Remove ${esc(n)}">Remove</button>` : 'Joined'}</span></div>`).join('')}</div>`;
   box.innerHTML = (why ? `<p class="msg bad" id="tWhy" role="alert">${esc(why)}</p>` : '')
     + (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine, contacts)}
       <p class="small">${mine.size > C.TEAM_SAID ? mine.size : mine.size + ' / ' + C.TEAM_SAID} people</p>
-      ${mine.status === 'accepted'
-        ? '<p class="msg ok" id="tStatus"><b>Status: Accepted.</b> Your team has a place. Members are now locked; if something needs to change, ask us through <a href="../help/?from=team" style="color:inherit">Help</a>.</p>'
-        : '<p class="msg" id="tStatus"><b>Status: Under review.</b> Selection starts on 21 December, and teams registered earlier are reviewed first. We will email everyone in the team when there is a decision.</p>'}
-      ${mine.status === 'accepted' ? '' : mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
+      ${statusNote(mine.status)}
+      ${locked(mine) ? '' : mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
     : want ? `<h2>Ask to join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
       <div class="savebar">${want.size >= C.TEAM_SAID ? '<span class="small">This team is full.</span>'

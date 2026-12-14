@@ -25,6 +25,7 @@ window.HB_CONFIG = {
   // Committee preview before then: see ?preview=teams at the top of this file.
   TEAMS_OPEN: true,   // opened to everyone 13 Dec 2026. Set to false to show "opening soon" again.
   TEAM_SAID: 4,  // team size the pages advertise ("2–4", "3 / 4")
+  TEAM_STATUS: { pending: 'Under review', accepted: 'Accepted', waitlist: 'Waitlist', unsuccessful: 'Unsuccessful' }, // team status labels; only a team's own members see theirs
   TEAM_MAX: 4,   // real limit, enforced by the database (supabase/team_status.sql)
   MAX_CV_MB: 10,
   RETENTION_YEARS: 10,

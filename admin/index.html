@@ -64,9 +64,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
     <div class="panel stack" style="margin-top:24px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h3>Teams <span class="small" id="teamCount"></span></h3>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="teamFilter" aria-label="Show teams"><option value="all">All teams</option><option value="pending">Under review</option><option value="accepted">Accepted</option></select>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="teamFilter" aria-label="Show teams"><option value="all">All teams</option><option value="pending">Under review</option><option value="accepted">Accepted</option><option value="waitlist">Waitlist</option><option value="unsuccessful">Unsuccessful</option></select>
           <button class="btn sm" id="exportTeams" type="button">Export CSV</button></div></div>
-      <p class="small">Every team starts Under review. Accept marks a place and locks the team's members. Only the team's own members see their status; no email is sent. Sorted by priority: when the team reached 2 members (teams of 1 come last).</p>
+      <p class="small">Every team starts Under review. Accepted and Waitlist lock the team's members; Unsuccessful teams can still leave or delete the team. Any decided team takes no new members. Only the team's own members see their status; no email is sent. Sorted by priority: when the team reached 2 members (teams of 1 come last).</p>
       <div class="scroll"><table>
         <thead><tr><th>Team</th><th>Track</th><th>Members</th><th>Priority from</th><th>Status</th></tr></thead>
         <tbody id="teams"></tbody>
@@ -105,8 +105,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
-<script src="../assets/config.js?v=20261213c"></script>
-<script src="../assets/auth.js?v=20261214"></script>
+<script src="../assets/config.js?v=20261214b"></script>
+<script src="../assets/auth.js?v=20261214b"></script>
 <script src="../assets/crypto.js"></script>
 <script>
 {
@@ -129,37 +129,36 @@ HB.onSession(async (session) => {
 });
 $('#logout').addEventListener('click', HB.logout);
 
-// ---------- Teams (status: pending = Under review, accepted) ----------
+// ---------- Teams (status labels in C.TEAM_STATUS) ----------
 let teamRows = [];
 async function loadTeams() {
   const { data, error } = await sb.rpc('admin_list_teams');
-  if (error) { $('#teams').innerHTML = `<tr><td colspan="5">${esc(/admin_list_teams/.test(error.message) ? 'Run team_status.sql in Supabase first.' : error.message)}</td></tr>`; return; }
+  if (error) { $('#teams').innerHTML = `<tr><td colspan="5">${esc(/admin_list_teams/.test(error.message) ? 'Run team_status.sql and team_status_more.sql in Supabase first.' : error.message)}</td></tr>`; return; }
   teamRows = data || []; renderTeams();
 }
 const shownTeams = () => teamRows.filter(t => $('#teamFilter').value === 'all' || t.status === $('#teamFilter').value);
 function renderTeams() {
-  const acc = teamRows.filter(t => t.status === 'accepted').length;
-  $('#teamCount').textContent = `· ${teamRows.length} registered, ${acc} accepted`;
+  const n = (st) => teamRows.filter(t => t.status === st).length;
+  $('#teamCount').textContent = `· ${teamRows.length} registered, ${n('accepted')} accepted, ${n('waitlist')} waitlist, ${n('unsuccessful')} unsuccessful`;
   const list = shownTeams();
   $('#teams').innerHTML = list.length ? list.map(t => `<tr>
     <td><b>${esc(t.name)}</b></td><td>${esc(t.hack_track || 'Not sure yet')}</td>
     <td>${t.members.map(m => `${esc(m.name || '')}${m.starter ? ' <span class="small">(starter)</span>' : ''}<br><a class="small" href="mailto:${esc(m.email || '')}">${esc(m.email || '')}</a>`).join('<br>')}</td>
     <td class="small" style="white-space:nowrap">${t.priority_from ? esc(new Date(t.priority_from).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'Only 1 member'}</td>
-    <td style="white-space:nowrap"><span class="small">${t.status === 'accepted' ? 'Accepted' : 'Under review'}</span><br>
-      <button class="btn sm${t.status === 'accepted' ? '' : ' line'}" type="button" data-team="${esc(t.id)}" data-to="${t.status === 'accepted' ? 'pending' : 'accepted'}">${t.status === 'accepted' ? 'Undo' : 'Accept'}</button></td></tr>`).join('')
+    <td style="white-space:nowrap"><select data-team="${esc(t.id)}" aria-label="Status of ${esc(t.name)}">${Object.entries(C.TEAM_STATUS).map(([v, l]) => `<option value="${v}"${t.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td></tr>`).join('')
     : `<tr><td colspan="5" class="small">${teamRows.length ? 'No teams with this status.' : 'No teams yet.'}</td></tr>`;
 }
 $('#teamFilter').addEventListener('change', renderTeams);
-$('#teams').addEventListener('click', async e => {
-  const b = e.target.closest('[data-team]'); if (!b) return;
+$('#teams').addEventListener('change', async e => {
+  const b = e.target.closest('select[data-team]'); if (!b) return;
   b.disabled = true;
-  const { error } = await sb.rpc('admin_set_team_status', { p_team: b.dataset.team, p_status: b.dataset.to });
-  if (error) { b.disabled = false; return alert(error.message); }
+  const { error } = await sb.rpc('admin_set_team_status', { p_team: b.dataset.team, p_status: b.value });
+  if (error) { b.disabled = false; alert(error.message); return loadTeams(); }
   loadTeams();
 });
 $('#exportTeams').addEventListener('click', () => {
   const tcell = (v) => { let s = String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = shownTeams().flatMap(t => t.members.map(m => [t.name, t.hack_track || 'Not sure yet', t.status === 'accepted' ? 'Accepted' : 'Under review', m.name, m.email, m.starter ? 'yes' : '', t.created_at, t.priority_from || '']));
+  const rows = shownTeams().flatMap(t => t.members.map(m => [t.name, t.hack_track || 'Not sure yet', C.TEAM_STATUS[t.status] || t.status, m.name, m.email, m.starter ? 'yes' : '', t.created_at, t.priority_from || '']));
   const csv = [['team', 'track', 'status', 'member', 'email', 'starter', 'registered', 'priority_from'].join(','), ...rows.map(r => r.map(tcell).join(','))].join('\n');
   saveBlob(new Blob(['﻿' + csv], { type: 'text/csv' }), `hackbridge-teams-${new Date().toISOString().slice(0, 10)}.csv`);
 });

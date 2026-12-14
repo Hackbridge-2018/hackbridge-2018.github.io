@@ -166,7 +166,7 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .tcard{border:1px solid var(--line);background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:10px}
 .tcard.mine{border-color:var(--accent)}
-.tst{display:inline-block;margin-left:8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--dim);border-radius:999px;padding:2px 8px;color:var(--ink);vertical-align:1px}.tst.ok{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.tst{display:inline-block;margin-left:8px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--dim);border-radius:999px;padding:2px 8px;color:var(--ink);vertical-align:1px}.tst.accepted{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.tst.waitlist{border-color:var(--accent);color:var(--accent);font-weight:600}.tst.unsuccessful{opacity:.65}
 .ttop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ttop h4{margin:0;font:400 24px/1.15 var(--serif);overflow-wrap:anywhere}.ttop span{flex:none;font-size:13px;color:var(--muted)}
 .ttr{font-size:13px;color:var(--accent)}.tnames{font-size:13.5px;color:var(--muted)}
 .tcard .btn{margin-top:auto;min-height:40px}
@@ -372,7 +372,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
   <p class="priv" id="privacy"><a href="mailto:hackbridge@cambridgesu.co.uk">hackbridge@cambridgesu.co.uk</a> · <a href="../privacy/">Privacy notice</a> · <a href="../help/?from=hackathon">Help</a> · <a href="../sponsor/">Sponsor us</a></p>
 </div></footer>
 
-<script src="../assets/config.js?v=20261213c"></script>
+<script src="../assets/config.js?v=20261214b"></script>
 <script>
 // Teammate matching not open yet: grey out every "find" button and hide Requests (TEAMS_OPEN in config.js).
 if (!window.HB_CONFIG.TEAMS_OPEN) {
@@ -389,7 +389,7 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
     headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }) } });
   let teams = [], tr = 'All', asked = new Set();
   const card = t => `<div class="tcard${t.mine ? ' mine' : ''}"><div class="ttop"><h4>${e(t.name)}</h4><span>${t.size > C.TEAM_SAID ? t.size + ' people' : t.size + ' / ' + C.TEAM_SAID}</span></div>
-    <div class="ttr">${e(t.hack_track || 'Not sure yet')}${t.status ? ` <span class="tst${t.status === 'accepted' ? ' ok' : ''}">${t.status === 'accepted' ? 'Accepted' : 'Under review'}</span>` : ''}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
+    <div class="ttr">${e(t.hack_track || 'Not sure yet')}${t.status ? ` <span class="tst ${e(t.status)}">${e(C.TEAM_STATUS[t.status] || 'Under review')}</span>` : ''}</div>${t.members ? `<div class="tnames">${t.members.map(e).join(' · ')}</div>` : ''}
     ${t.mine ? '<a class="btn" href="../account/?from=teams#team">Your team</a>' : t.size >= C.TEAM_SAID ? '<span class="btn off">Full</span>'
       : asked.has(t.id) ? '<a class="btn" href="../account/#requests">Request sent</a>'
       : `<a class="btn line" href="../account/?from=teams&amp;join=${e(t.id)}#team" aria-label="Ask to join ${e(t.name)}">Ask to join</a>`}</div>`;
