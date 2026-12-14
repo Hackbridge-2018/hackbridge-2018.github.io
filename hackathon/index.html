@@ -75,15 +75,18 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .dl-pill:hover{background:rgba(154,163,255,.1)}
 .dl-pill b{background:var(--accent);color:var(--on);border-radius:999px;padding:4px 11px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .dl-pill span{color:var(--accent)}
-.tline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;position:relative}
+.tline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;position:relative}
 .tline:before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
 .tline li{position:relative;padding-top:42px;color:var(--muted);font-weight:300;font-size:15px;line-height:1.55}
 .tline li:before{content:"";position:absolute;top:0;left:0;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:var(--bg);box-sizing:border-box}
 .tline li.hot:before{background:var(--accent);border-color:var(--accent)}
+.tline li.done{opacity:.55}.tline li.done:before{background:var(--muted);border-color:var(--muted)}
+.tline .now{font-style:normal;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;background:var(--accent);color:var(--on);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 .tline b{display:block;font:400 clamp(26px,2.6vw,34px)/1.1 var(--serif);color:var(--ink);margin-bottom:10px}
 .tline li.hot b{color:var(--accent)}
 .tline span{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
 .tline a{color:var(--accent)}
+@media(max-width:1000px) and (min-width:761px){.tline{grid-template-columns:repeat(3,minmax(0,1fr))}.tline:before{display:none}}
 @media(max-width:760px){.tline{grid-template-columns:1fr;gap:28px;padding-left:34px}.tline:before{left:9px;right:auto;top:0;bottom:0;width:2px;height:auto}.tline li{padding-top:0}.tline li:before{left:-34px;top:6px}}
 .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:end;margin-bottom:44px}
 .head p{color:var(--muted);font-weight:300;font-size:17px;max-width:38em}
@@ -269,11 +272,12 @@ footer nav{display:flex;flex-wrap:wrap;gap:24px}footer nav a{display:inline-bloc
 <section id="timeline" data-tab>
   <div class="band"><div class="wrap">
     <div class="head"><div><div class="eye">Timeline</div><h2>Team selection <em>timeline.</em></h2></div>
-      <p>Passing the first round on Luma qualifies you for team selection. Final places are offered to teams of 2–4 on a rolling basis. Only a final offer email confirms your place in Cambridge.</p></div>
+      <p>Round 1 on Luma gets you into team selection. Places go to teams of 2–4, and only a final offer email confirms yours.</p></div>
     <ol class="tline">
-      <li><b>Now</b><span>Form your team</span>Find teammates on <a href="#teams">Team Match</a>, then register on the <a href="#board">Team Board</a>.</li>
-      <li class="hot"><b>21 December</b><span>Rolling selection starts</span>Teams registered before 21 December will be reviewed first. Offers will be made on a rolling basis until all places are filled.</li>
-      <li class="hot"><b>By 5 January</b><span>All final results</span>Every team hears back by email.</li>
+      <li class="done"><b>1–14 December</b><span>Round 1: individual screening</span>Applications on Luma are reviewed one by one.</li>
+      <li class="hot"><b>From 14 December</b><span>Team formation <em class="now">Now</em></span>Find teammates on <a href="#teams">Team Match</a>, then register your team on the <a href="#board">Team Board</a>.</li>
+      <li class="hot"><b>21 December</b><span>Rolling selection starts</span>Teams registered earlier are reviewed first. Offers roll out until places are filled.</li>
+      <li><b>By 5 January</b><span>Final decisions</span>Every team hears back. Selected teams get a final offer by email.</li>
       <li><b>23–24 January</b><span>Hackathon</span>Two days in Cambridge.</li>
     </ol>
   </div></div>
