@@ -86,6 +86,11 @@ main>section{display:none}main>section.on{display:block;animation:rise .45s ease
 .tline li.hot b{color:var(--accent)}
 .tline span{display:block;color:var(--ink);font-weight:500;margin-bottom:4px}
 .tline a{color:var(--accent)}
+.tline details{border:0}
+.tline details summary{padding:0;font:500 15px/1.55 var(--sans);color:var(--ink);gap:10px;align-items:baseline}
+.tline details summary::after{font-size:17px;line-height:1}
+.tline details summary:hover{color:var(--accent)}
+.tline details p{padding:0;margin:6px 0 0;font-size:15px}
 @media(max-width:1000px) and (min-width:761px){.tline{grid-template-columns:repeat(3,minmax(0,1fr))}.tline:before{display:none}}
 @media(max-width:760px){.tline{grid-template-columns:1fr;gap:28px;padding-left:34px}.tline:before{left:9px;right:auto;top:0;bottom:0;width:2px;height:auto}.tline li{padding-top:0}.tline li:before{left:-34px;top:6px}}
 .head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:end;margin-bottom:44px}
@@ -306,12 +311,12 @@ h1.one{white-space:nowrap;font-size:clamp(40px,4.9vw,72px)}
     <div class="head"><div><div class="eye">Timeline</div><h2>Team selection <em>timeline.</em></h2></div>
       <p>Passing Round 1 on Luma qualifies you for team selection. Teams of 2–4 are selected on a rolling basis. Only a final offer email confirms your place in Cambridge.</p></div>
     <ol class="tline">
-      <li class="done"><b>1–14 December</b><span>Round 1 · Individual screening</span>First batch of applications reviewed. New applications continue to be considered.</li>
+      <li class="done"><b>1–14 December</b><details><summary>Round 1 · Individual screening</summary><p>First batch of applications reviewed. New applications continue to be considered.</p></details></li>
       <li class="hot"><b>14 December</b><span>Team formation <em class="now">Now</em></span>Find teammates on <a href="#teams">Team Match</a>, then register your team on the <a href="#board">Team Board</a>.</li>
-      <li class="hot"><b>21 December</b><span>Round 2: rolling team selection</span>Priority goes by when a team reaches 2 members. Offers roll out until places are filled.</li>
-      <li><b>By 5 January</b><span>Final decisions</span>Every team hears back. Selected teams get a final offer by email.</li>
-      <li><b>10 January</b><span>Final waitlist offers</span>By 17:00 GMT, the last offers to waitlisted teams are sent by email.</li>
-      <li><b>23–24 January</b><span>Hackathon</span>Two days in Cambridge.</li>
+      <li class="hot"><b>21 December</b><details><summary>Round 2: rolling team selection</summary><p>Priority goes by when a team reaches 2 members. Offers roll out until places are filled.</p></details></li>
+      <li><b>By 5 January</b><details><summary>Final decisions</summary><p>Every team hears back. Selected teams get a final offer by email.</p></details></li>
+      <li><b>10 January</b><details><summary>Final waitlist offers</summary><p>By 17:00 GMT, the last offers to waitlisted teams are sent by email.</p></details></li>
+      <li><b>23–24 January</b><details><summary>Hackathon</summary><p>Two days in Cambridge.</p></details></li>
     </ol>
   </div></div>
 </section>
