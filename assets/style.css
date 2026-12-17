@@ -91,3 +91,7 @@ footer.foot .wrap > a{display:inline-block;padding:4px 0}
 /* Fetch.ai is the title partner: its logo is the largest, Jane Street just below it (sponsor agreement 3.1) */
 .fsp1 .ff{height:24px}.fsp1 .fj{height:34px}.fsp1 .fa{height:18px}.fsp1 .fm{height:13px}
 @media(max-width:600px){.fsp1 .ff{height:21px}.fsp1 .fj{height:30px}.fsp1 .fa{height:16px}.fsp1 .fm{height:11px}}
+
+/* TPP: sponsor partner after Jane Street, smaller; colour logo shown white like Jane Street */
+.fsp1 .ft{height:20px;filter:brightness(0) invert(1)}
+@media(max-width:600px){.fsp1 .ft{height:17px}}
