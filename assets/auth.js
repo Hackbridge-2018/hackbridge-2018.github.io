@@ -14,6 +14,11 @@
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:" ? x.toString() : ""; } catch { return ""; } };
+  // Some browsers (an extension, antivirus web protection, strict privacy settings) accept the login
+  // but don't let the site keep it, so every later request goes out logged out. Check the saved login is there.
+  const kept = () => { try { return !!localStorage.getItem(sb.auth.storageKey); } catch { return false; } };
+  const NOT_KEPT = "Your code worked, but your browser isn't letting this site keep you logged in. This is usually an extension, antivirus web protection or strict privacy settings. Please try another browser (e.g. Chrome, Edge or Firefox), or turn these off for hackbridge.tech, then log in again.";
+
   const fmtDate = (d) => d && !isNaN(new Date(d)) ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
   // Email + one-time code login (no link to click, so it works when the email is opened on another device).
@@ -44,6 +49,7 @@
       } else {
         const token = code.value.replace(/\D/g, "");
         const { error } = token.length >= 6 ? await sb.auth.verifyOtp({ email, token, type: "email" }) : { error: 1 };
+        if (!error && !kept()) { say(NOT_KEPT, "bad"); btn.disabled = false; return; }
         if (error) { say("That code didn't work. Check it, or go back and ask for a new one." + (error.code ? ` (${error.code})` : ""), "bad"); code.focus(); } // the code helps us when students report it
         // A plain login (no Join / Teams / Recruiting link and no #tab asked for) goes to the hackathon Home.
         else if (box.dataset.home !== undefined && !location.search && !location.hash) { location.href = "../hackathon/#home"; return; }
@@ -55,7 +61,7 @@
   // Calls back with the session (or null) once on load and on every change.
   function onSession(cb) {
     let last;
-    const fire = (s) => { const id = s?.user?.id || null; if (id !== last) { last = id; cb(s); } };
+    const fire = (s) => { if (s && !kept()) s = null; const id = s?.user?.id || null; if (id !== last) { last = id; cb(s); } };
     sb.auth.getSession().then(({ data }) => fire(data.session));
     sb.auth.onAuthStateChange((_e, s) => fire(s));
   }
