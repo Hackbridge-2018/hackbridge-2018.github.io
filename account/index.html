@@ -9,7 +9,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/style.css?v=20261217a">
+<link rel="stylesheet" href="../assets/style.css?v=20261220a">
 <style>
 .login{max-width:520px;margin:clamp(20px,6vw,72px) auto 0}
 .login h1{margin-bottom:14px}
@@ -88,7 +88,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
       <div id="loginBox" hidden>
         <h1>Log in <em>with your email.</em></h1>
         <p class="luma-note" data-luma><b>Use your Luma email.</b> Please use the same email address you used to apply on Luma so we can match your profile with your application.</p>
-        <div id="loginForm" data-home></div>
+        <div id="loginForm" data-home data-luma></div>
       </div>
     </div>
   </section>
@@ -189,7 +189,14 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
     <div class="stack" style="gap:18px;max-width:720px">
       <h2>Settings</h2>
       <div><span class="lbl">Account</span>
-        <div class="drow"><span>Logged in as <b id="meEmail"></b></span><button class="btn sm" id="logout" type="button">Log out</button></div></div>
+        <div class="drow"><span>Logged in as <b id="meEmail"></b></span><button class="btn sm" id="logout" type="button">Log out</button></div>
+        <div class="drow"><span>Luma email · <b id="sLuma"></b><span class="small" style="display:block">The email you applied with on Luma. We use it to match your account to your application.</span></span><button class="btn sm" id="lumaBtn" type="button">Change</button></div>
+        <form class="drow" id="lumaEdit" hidden novalidate style="display:grid;gap:10px;justify-content:stretch">
+          <label class="chk"><input type="checkbox" id="lumaDiff"><span>I applied on Luma with a different email</span></label>
+          <label class="f">Luma email<input type="email" id="lumaIn" maxlength="200" autocomplete="off"></label>
+          <p class="msg" id="lumaMsg" hidden></p>
+          <div style="display:flex;gap:10px"><button class="btn solid sm" type="submit">Save</button><button class="btn sm" id="lumaCancel" type="button">Cancel</button></div>
+        </form></div>
       <div><span class="lbl">Your profile</span>
         <div class="drow"><span>CV · <span id="sCv"></span></span><button class="btn sm" id="reCv" type="button">Reupload my CV</button></div>
         <div class="drow"><span>Teammate card · <span id="sCard"></span></span><a class="btn sm" href="#me">Change</a></div>
@@ -244,7 +251,7 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="../assets/config.js?v=20261214b"></script>
-<script src="../assets/auth.js?v=20261218a"></script>
+<script src="../assets/auth.js?v=20261220a"></script>
 <script src="../assets/crypto.js"></script>
 <script>
 {
@@ -524,6 +531,8 @@ async function renderSettings() {
   $('#sCard').textContent = p.card_published ? 'shown on Team Match' : 'hidden';
   $('#sMail').textContent = p.mailing_list ? "You're subscribed to Hackbridge news." : 'Get Hackbridge news and invites to future events by email.';
   $('#mailBtn').textContent = p.mailing_list ? 'Unsubscribe' : 'Subscribe';
+  $('#sLuma').textContent = p.luma_email || 'Same as your login email';
+  $('#lumaBtn').textContent = p.luma_email ? 'Change' : 'Add';
   $('#sTeam').textContent = '…';
   const { data } = await sb.rpc('list_teams');
   const t = (data || []).find(x => x.mine);
@@ -537,6 +546,23 @@ $('#mailBtn').addEventListener('click', async () => {
   b.disabled = false; $('#mailMsg').hidden = !error && !!data;
   if (error || !data) { $('#mailMsg').textContent = 'Could not change it: ' + (error?.message || 'please log in again'); return; }
   profile = data; renderSettings();
+});
+
+// Luma email: for people who applied on Luma with a different email from their login.
+$('#lumaBtn').addEventListener('click', () => {
+  $('#lumaDiff').checked = true; $('#lumaIn').value = profile?.luma_email || ''; $('#lumaIn').closest('label').hidden = false;
+  msg($('#lumaMsg'), ''); $('#lumaEdit').hidden = false; $('#lumaIn').focus();
+});
+$('#lumaDiff').addEventListener('change', e => { $('#lumaIn').closest('label').hidden = !e.target.checked; });
+$('#lumaCancel').addEventListener('click', () => { $('#lumaEdit').hidden = true; });
+$('#lumaEdit').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('#lumaDiff').checked ? $('#lumaIn').value.trim().toLowerCase() : '';
+  if ($('#lumaDiff').checked && !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v)) { msg($('#lumaMsg'), 'Please enter the email you used on Luma.', 'bad'); $('#lumaIn').focus(); return; }
+  const val = v && v !== (user.email || '').toLowerCase() ? v : null; // same as the login email: nothing to match
+  const { data, error } = await sb.from('profiles').update({ luma_email: val }).eq('id', user.id).select().maybeSingle();
+  if (error || !data) { msg($('#lumaMsg'), 'Could not save it: ' + (error?.message || 'please log in again'), 'bad'); return; }
+  profile = data; $('#lumaEdit').hidden = true; renderSettings();
 });
 
 // ---------- delete (with in-page confirmation) ----------

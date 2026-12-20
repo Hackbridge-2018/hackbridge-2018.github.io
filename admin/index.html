@@ -106,7 +106,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
 <script src="../assets/config.js?v=20261214b"></script>
-<script src="../assets/auth.js?v=20261218a"></script>
+<script src="../assets/auth.js?v=20261220a"></script>
 <script src="../assets/crypto.js"></script>
 <script>
 {
@@ -209,7 +209,7 @@ function filtered() {
   const q = $('#q').value.trim().toLowerCase(), t = $('#fTrack').value;
   return rows.filter(r => (!$('#fSponsor').checked || r.consent_sponsors) && (!$('#fCv').checked || r.cv_path) &&
     (t === 'All tracks' || r.hack_track === t) &&
-    (!q || [r.full_name, r.email, r.school, r.course, r.hack_track, r.track].join(' ').toLowerCase().includes(q)));
+    (!q || [r.full_name, r.email, r.luma_email, r.school, r.course, r.hack_track, r.track].join(' ').toLowerCase().includes(q)));
 }
 function render() {
   const n = (f) => rows.filter(f).length;
@@ -217,7 +217,7 @@ function render() {
     .map(([l, v]) => `<div><span class="lbl">${l}</span><b>${v}</b></div>`).join('');
   const list = filtered();
   $('#rows').innerHTML = list.map(r => `<tr>
-    <td>${esc(r.full_name || '—')}</td><td>${esc(r.email)}</td>
+    <td>${esc(r.full_name || '—')}</td><td>${esc(r.email)}${r.luma_email ? `<br><span class="small">Luma: ${esc(r.luma_email)}</span>` : ''}</td>
     <td>${esc([r.school, r.course].filter(Boolean).join(' · '))}</td><td>${esc([r.hack_track, r.track].filter(Boolean).join(' · '))}</td>
     <td>${r.cv_path ? `<span class="yes">${esc(fmtDate(r.cv_uploaded_at))}</span>` : '<span class="no">—</span>'}</td>
     <td>${r.consent_sponsors ? '<span class="yes">Yes</span>' : '<span class="no">No</span>'}</td>
@@ -302,7 +302,7 @@ $('#zipCvs').addEventListener('click', async () => {
   $('#actMsg').textContent = `Downloaded ${done - failed} CVs` + (failed ? `, ${failed} could not be opened (different key?)` : '') + '. Only share with sponsors CVs that have sponsor consent.';
 });
 $('#exportCsv').addEventListener('click', () => {
-  const cols = ['full_name', 'email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'mailing_list', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
+  const cols = ['full_name', 'email', 'luma_email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'mailing_list', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
   const head = { hack_track: 'track', track: 'positions' };
   const val = (r, c) => c === 'linkedin' || c === 'github' ? r.links?.[c] : r[c];
   const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
