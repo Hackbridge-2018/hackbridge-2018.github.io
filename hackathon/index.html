@@ -184,6 +184,8 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--accent);font-family:var(--sans);font-weight:300}
 details[open] summary::after{content:"–"}
 details p{padding:0 0 22px;color:var(--muted);font-weight:300;max-width:46em}
+details p:has(+p){padding-bottom:12px}
+.faq-h{margin:40px 0 0;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--muted)}
 
 footer{background:#08090b;padding-block:40px 48px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
@@ -478,6 +480,12 @@ const FAQ = [
   ['Can I start building before the event?','Yes.'],
   ['How are projects judged?','Each track has its own judges. Expect criteria along the lines of technical depth, usefulness, originality and the quality of the demo.'],
 ];
+// International participants & travel: shown under its own heading after the FAQ. An answer can be a list of paragraphs.
+const FAQ_INTL = [
+  ['Can students based outside the UK participate in the hackathon?','Absolutely! We warmly welcome applications from students around the world. All applicants are reviewed against the same selection criteria, wherever they are based. The hackathon is an in-person event in Cambridge, UK, on 23–24 January 2027. In special circumstances, we may allow some overseas team members to join online, provided that at least two members of the team attend in person.'],
+  ['Do you provide visa invitation letters for international participants?',['Yes. Accepted participants who are current students and need a visa to travel to the UK can request a letter confirming their place at the hackathon, the event dates and the venue. Just reply to your acceptance email to ask for one.','PLEASE NOTE: This letter only confirms your participation in the event. It is not visa sponsorship, and we cannot guarantee that your visa application will be successful. All visa decisions are made solely by UK Visas and Immigration (UK Government), and Hackbridge accepts no responsibility for the outcome of any visa application.','As processing can take several weeks, we kindly encourage you to apply as early as possible. Unfortunately, we are not able to provide visa support for non-student participants.']],
+  ['Do you offer travel reimbursements or accommodation support?','We\'re sorry, but we\'re not able to offer travel reimbursements, accommodation or other financial support. Participants are kindly asked to arrange and cover their own travel and accommodation.'],
+];
 // Judges: [name, role, organisation, group]. Group is Investors, Industry or Research.
 const JUDGES = [
   ['Suranga Chandratillake', 'Partner', 'Balderton Capital', 'Investors'],
@@ -516,7 +524,8 @@ function tick(){
 tick(); const timer = setInterval(tick, 30000);
 
 // faq
-$('#faq').innerHTML = FAQ.map(([q,a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('');
+const faqRows = list => list.map(([q,a]) => '<details><summary>' + esc(q) + '</summary>' + [].concat(a).map(t => '<p>' + esc(t) + '</p>').join('') + '</details>').join('');
+$('#faq').innerHTML = faqRows(FAQ) + '<h4 class="faq-h">International participants &amp; travel</h4>' + faqRows(FAQ_INTL);
 
 // tab routing on #hash
 const TABS = [...document.querySelectorAll('[data-tab]')].map(s => s.id);
