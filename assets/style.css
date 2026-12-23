@@ -101,3 +101,7 @@ footer.foot .wrap > a{display:inline-block;padding:4px 0}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);cursor:pointer}
 .chk input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
 label.f .hint{font-size:13px;color:var(--muted)}
+
+/* Databricks (before Jane Street), VLGE (after Jane Street), Rosebud AI (technical, last) */
+.fsp1 .fd{height:20px}.fsp1 .fv{height:14px;filter:brightness(0) invert(1)}.fsp1 .fr{height:17px}
+@media(max-width:600px){.fsp1 .fd{height:17px}.fsp1 .fv{height:12px}.fsp1 .fr{height:14px}}
