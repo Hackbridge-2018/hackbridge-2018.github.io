@@ -105,3 +105,5 @@ label.f .hint{font-size:13px;color:var(--muted)}
 /* Databricks (before Jane Street), VLGE (after Jane Street), Rosebud AI (technical, last) */
 .fsp1 .fd{height:20px}.fsp1 .fv{height:14px;filter:brightness(0) invert(1)}.fsp1 .fr{height:17px}
 @media(max-width:600px){.fsp1 .fd{height:17px}.fsp1 .fv{height:12px}.fsp1 .fr{height:14px}}
+/* every sponsor logo links to the sponsor's website */
+a.sl{display:inline-flex;align-items:center;margin:0!important;padding:0!important;border:0!important;line-height:0}a.sl:hover img{opacity:1}
