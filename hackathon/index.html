@@ -444,7 +444,7 @@ if (!window.HB_CONFIG.TEAMS_OPEN) {
   document.getElementById('reqBtn').style.display = 'none';
   document.getElementById('board').remove(); document.querySelector('#tabs a[href="#board"]').remove(); // Team Board appears on launch day
 }
-// Teams board: everyone sees team names, tracks and sizes; logged-in visitors also see first names.
+// Teams board: only logged-in visitors see the teams (names, tracks, sizes, first names).
 if (window.HB_CONFIG.TEAMS_OPEN) {
   const C = window.HB_CONFIG, ref = new URL(C.SUPABASE_URL).hostname.split('.')[0], $ = id => document.getElementById(id);
   const tok = JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`) || 'null')?.access_token;
@@ -465,10 +465,12 @@ if (window.HB_CONFIG.TEAMS_OPEN) {
   };
   $('bFil').innerHTML = ['All', ...C.TRACKS, 'Not sure yet'].map(t => `<button type="button" class="tf" aria-pressed="${t === 'All'}">${e(t)}</button>`).join('');
   $('bFil').addEventListener('click', ev => { const b = ev.target.closest('.tf'); if (!b) return; tr = b.textContent; $('bFil').querySelectorAll('.tf').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
-  (tok ? call(tok).then(r => r.ok ? r : call()) : call()).then(r => r.ok ? r.json() : Promise.reject())
+  // Logged-out visitors (or an expired login) don't see other teams: the board shows as closed.
+  const closed = () => { document.querySelector('#board .btool, #board .tfil')?.remove(); $('bGrid').innerHTML = '<div class="bhint" style="grid-column:1/-1"><div><b>Team Board is closed to visitors</b><span>Log in to see the teams and ask to join one.</span></div><a class="btn solid" href="../account/?from=teams#team">Log in</a></div>'; };
+  (tok ? call(tok) : Promise.reject('out')).then(r => r.ok ? r.json() : Promise.reject(r.status === 401 || r.status === 403 ? 'out' : 'err'))
     .then(d => { teams = d; render(); })
     .then(() => tok && fetch(C.SUPABASE_URL + '/rest/v1/rpc/my_join_requests', { method: 'POST', body: '{}', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok } })
-      .then(r => r.ok ? r.json() : []).then(rs => { asked = new Set(rs.filter(r => !r.incoming && r.status === 'pending').map(r => r.team_id)); if (asked.size) render(); }).catch(() => {})).catch(() => { $('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'; }); // an expired login falls back to the public view
+      .then(r => r.ok ? r.json() : []).then(rs => { asked = new Set(rs.filter(r => !r.incoming && r.status === 'pending').map(r => r.team_id)); if (asked.size) render(); }).catch(() => {})).catch(err => err === 'out' ? closed() : ($('bGrid').innerHTML = '<p class="muted">Could not load teams. Please refresh.</p>'));
 }
 // Requests badge: if this browser is logged in, count team-up requests waiting for an answer.
 try {
