@@ -10,7 +10,8 @@
     'tpp-logo.png':   ['Sponsor partner', 'A UK health technology company whose clinical software, SystmOne, is used by healthcare providers across the NHS.'],
     'adaption.svg':   ['Technical partner', 'Adaption Labs is building adaptive AI that keeps learning after deployment: efficient models for any industry or language.'],
     'amass.svg':      ['Technical partner', 'Amass turns papers, patents, trials and regulatory records into scientific intelligence that is cited back to its sources.'],
-    'rosebud.png':    ['Technical partner', 'Rosebud AI lets anyone make and play games just by describing them, with its AI game-building assistant, Rosie.']
+    'rosebud.png':    ['Technical partner', 'Rosebud AI lets anyone make and play games just by describing them, with its AI game-building assistant, Rosie.'],
+    'boxlite.svg':    ['Technical partner', 'BoxLite gives AI agents secure, hardware-isolated sandboxes and a micro cloud to run code, browsers and desktops.']
   };
   var WHITE = { 'janestreet.svg': 1, 'vlge.svg': 1, 'anna.png': 1, 'tpp-logo.png': 1 };
 
