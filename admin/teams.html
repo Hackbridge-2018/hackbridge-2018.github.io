@@ -19,7 +19,7 @@
 @media(max-width:700px){.tstats{grid-template-columns:repeat(3,minmax(0,1fr))}.tstats button{border-bottom:1px solid var(--line)}}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .filters input[type=search]{flex:1 1 260px;width:auto}.filters select{width:auto;min-height:40px;padding:6px 10px}
-.offerbar{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);padding:12px 14px;margin-bottom:14px}.ob-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.confirmbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--accent);padding:12px 14px}
+.offerbar{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);padding:12px 14px;margin-bottom:14px}.ob-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hist summary{cursor:pointer}.confirmbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--accent);padding:12px 14px}
 .ob-row select{width:auto;min-height:36px;padding:6px 8px}.ob-row input[type=datetime-local]{min-height:36px;padding:6px 8px;background:none;color:var(--ink);border:1px solid var(--line2);color-scheme:dark}
 .linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:13px;text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--accent)}
 td{vertical-align:top}td select{width:auto;min-height:32px;padding:4px 8px;font-size:14px}
@@ -76,6 +76,10 @@ details.mem div{font-size:13px;line-height:1.5}
       <p class="small">Accepting always sends the invitation. <b>&#9733;</b> = Meet the Builders.</p>
     </div>
 
+    <details class="panel hist" id="histBox" style="margin-bottom:14px"><summary><b>Sent history</b> <span class="small" id="histCount"></span></summary>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>When (UK)</th><th>What</th><th>Team</th><th>Details</th></tr></thead><tbody id="hist"></tbody></table></div>
+    </details>
+
     <div class="scroll"><table>
       <thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all teams on this page"></th><th>Team</th><th>Track</th><th>Members</th><th>Priority from</th><th>Status</th><th>Invitation</th></tr></thead>
       <tbody id="teams"></tbody>
@@ -118,7 +122,19 @@ let page = 1;
 async function loadTeams() {
   const { data, error } = await sb.rpc('admin_list_teams');
   if (error) { $('#teams').innerHTML = `<tr><td colspan="7">${esc(/admin_list_teams/.test(error.message) ? 'Run team_status.sql, team_status_more.sql and team_offers.sql in Supabase first.' : error.message)}</td></tr>`; return; }
-  teamRows = data || []; renderTeams();
+  teamRows = data || []; renderTeams(); renderHistory();
+}
+// Sent history: every invitation, reminder and team reply, newest first (built from the teams' own dates).
+function renderHistory() {
+  const ev = teamRows.flatMap(t => [
+    t.offer_sent_at && [t.offer_sent_at, 'Invitation sent', t, `${t.members.length} people · reply by ${when(t.offer_deadline)}`],
+    t.offer_reminded_at && [t.offer_reminded_at, 'Reminder sent', t, 'to the team lead'],
+    t.offer_responded_at && [t.offer_responded_at, t.offer_response === 'accepted' ? 'Team accepted' : 'Team declined', t, 'by the team lead'],
+  ].filter(Boolean)).sort((a, b) => new Date(b[0]) - new Date(a[0]));
+  const sent = teamRows.filter(t => t.offer_sent_at).length;
+  $('#histCount').textContent = `· ${sent} ${sent === 1 ? 'team' : 'teams'} invited, ${ev.length} ${ev.length === 1 ? 'event' : 'events'}`;
+  $('#hist').innerHTML = ev.length ? ev.map(([d, what, t, info]) => `<tr><td class="small" style="white-space:nowrap">${esc(when(d))}</td><td>${esc(what)}</td><td><b>${esc(t.name)}</b></td><td class="small">${esc(info)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="small">Nothing sent yet.</td></tr>';
 }
 $('#tTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<option>${esc(t)}</option>`).join('');
 const invState = (t) => !t.offer_sent_at ? (t.status === 'accepted' ? 'unsent' : '')
