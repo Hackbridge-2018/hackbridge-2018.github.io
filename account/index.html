@@ -739,6 +739,18 @@ async function loadTeam() {
   const reqList = asking ? `<p class="msg" style="margin-top:18px">${asking} ${asking === 1 ? 'person is' : 'people are'} asking to join your team. ${seeReq}</p>` : '';
   // Inside your own team you see full names and emails; anyone else sees short names only.
   const contacts = mine ? (await sb.rpc('my_team_contacts')).data : null;
+  // An invitation was emailed: the team lead answers Accept or Decline here; everyone else sees who answers and by when.
+  const offer = mine?.status === 'accepted' ? (await sb.rpc('my_team_offer')).data?.[0] : null;
+  const uk = (d) => new Date(d).toLocaleString('en-GB', { timeZone: 'Europe/London', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (UK time)';
+  const lead = esc(contacts?.[0]?.full_name || mine?.members?.[0] || 'your team lead');
+  const offerBox = !offer ? '' : offer.offer_response === 'accepted'
+      ? `<p class="msg ok" id="tOffer"><b>Your team has accepted its place.</b> See you in Cambridge on 23&ndash;24 January. We will email details of the schedule and venue.</p>`
+    : offer.offer_response === 'declined'
+      ? `<p class="msg" id="tOffer"><b>Your team declined its place.</b> Thank you for letting us know. If this was a mistake, tell us through <a href="../help/?from=team" style="color:inherit">Help</a>.</p>`
+    : offer.is_leader
+      ? `<div class="msg info stack" id="tOffer" style="gap:12px"><span><b>Your team is invited to the hackathon.</b> As the team lead, please accept or decline for everyone by <b>${esc(uk(offer.offer_deadline))}</b>.</span>
+         <span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn solid sm" type="button" data-offer="accepted">Accept our place</button><button class="btn danger sm" type="button" data-offer="declined">Decline</button></span></div>`
+      : `<p class="msg info" id="tOffer"><b>Your team is invited to the hackathon.</b> ${lead}, who started the team, will accept or decline for everyone by ${esc(uk(offer.offer_deadline))}.</p>`;
   const who = (n, c) => c ? `${esc(c.full_name || n)}${c.email ? ` · <a href="mailto:${esc(c.email)}" style="color:var(--accent)">${esc(c.email)}</a>` : ''}` : esc(n);
   const locked = (t) => t.status === 'accepted' || t.status === 'waitlist'; // members locked (the database enforces this too)
   const help = '<a href="../help/?from=team" style="color:inherit">Help</a>';
@@ -752,7 +764,7 @@ async function loadTeam() {
   box.innerHTML = (why ? `<p class="msg bad" id="tWhy" role="alert">${esc(why)}</p>` : '')
     + (mine ? `<h2>${esc(mine.name)} <em>· ${esc(mine.hack_track || 'Not sure yet')}</em></h2>${members(mine, contacts)}
       <p class="small">${mine.size > C.TEAM_SAID ? mine.size : mine.size + ' / ' + C.TEAM_SAID} people</p>
-      ${statusNote(mine.status)}
+      ${statusNote(mine.status)}${offerBox}
       ${locked(mine) ? '' : mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
     : want ? `<h2>Ask to join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
@@ -777,8 +789,11 @@ $('#teamBox').addEventListener('submit', e => {
   teamRpc('save_team', { p_name: $('#tName').value, p_track: $('input[name=tTrack]:checked')?.value || null }, e.target.querySelector('[type=submit]'));
 });
 $('#teamBox').addEventListener('click', e => {
-  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove]'); if (!b) return;
-  if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
+  const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove],[data-offer]'); if (!b) return;
+  if (b.dataset.offer) {
+    if (confirm(b.dataset.offer === 'accepted' ? 'Accept the place for your whole team?' : 'Decline the place for your whole team? This cannot be undone.')) teamRpc('respond_team_offer', { p_answer: b.dataset.offer }, b);
+  }
+  else if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
   else if ('join' in b.dataset) teamRpc('join_team', { p_team: joinId }, b, { action: 'notify' }, '../hackathon/#board'); // back to the board, where the card now says Request sent
   else if (confirm(b.textContent === 'Delete team' ? 'Delete this team? Everyone in it is removed from the Team Board.' : 'Leave this team?')) teamRpc('leave_team', {}, b, b.textContent === 'Delete team' ? null : { action: 'left' });
