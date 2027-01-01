@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Participants · Committee · Hackbridge</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--bg2);margin:24px 0}
+.stats div{padding:18px 20px;border-right:1px solid var(--line)}.stats div:last-child{border-right:0}
+.stats b{display:block;font:400 40px/1 var(--serif);margin-top:6px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.toolbar input[type=search]{flex:1 1 240px;width:auto}
+td.num,th.num{text-align:right;white-space:nowrap}
+.yes{color:var(--ok)}.no{color:var(--dim)}
+.keystate{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+td{vertical-align:top}.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:240px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.keyd summary{display:flex;gap:14px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none}.keyd summary::-webkit-details-marker{display:none}.keyd summary b{font-weight:500}.keyd summary::after{content:"\25BE";margin-left:auto;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="../hackathon/">HACKBRIDGE</a>
+    <span class="where">Committee</span>
+    <div class="me" id="me" hidden><a class="btn sm" href="./">Dashboard</a><span id="meEmail"></span><button class="btn sm" id="logout" type="button">Log out</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="gate" class="panel stack" style="max-width:560px">
+    <span class="lbl">Committee only</span>
+    <h1>Committee <em>participants.</em></h1>
+    <p class="muted" id="gateText">Committee members log in with their email. We'll email you a code.</p>
+    <div id="loginForm"></div>
+  </section>
+
+  <section id="app" hidden>
+    <a class="small" href="./">&larr; Committee dashboard</a>
+    <h1 style="margin-top:8px">Participants<em>.</em></h1>
+    <details class="panel keyd" style="margin:20px 0">
+      <summary><b>Private key</b><span id="keyState" class="msg">No key loaded</span><span class="small">needed to open CVs</span></summary>
+      <div class="stack" style="margin-top:14px">
+        <p class="small">Kept in this tab only, never uploaded. <a href="keys.html">Encryption key page</a> <button class="btn sm" id="forget" type="button" hidden>Forget key</button></p>
+        <textarea id="pem" rows="3" aria-label="Private key" placeholder="-----BEGIN PRIVATE KEY----- …" spellcheck="false" autocomplete="off"></textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn line sm" id="loadKey" type="button">Load pasted key</button>
+          <label class="btn sm">Load key file<input type="file" id="pemFile" class="vh" accept=".pem,.txt"></label></div>
+      </div>
+    </details>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, email, school, track…" aria-label="Search profiles">
+      <label class="check"><input type="checkbox" id="fSponsor"> Sponsor consent only</label>
+      <label class="check"><input type="checkbox" id="fCv"> Has CV</label>
+      <select id="fTrack" style="width:auto" aria-label="Track"></select>
+    </div>
+    <div class="toolbar" style="margin-top:0">
+      <button class="btn line sm" id="exportCsv" type="button">Export CSV (filtered)</button>
+      <button class="btn line sm" id="zipCvs" type="button">Download CVs (filtered, needs key)</button>
+      <span id="actMsg" class="small"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>University · course</th><th>Track</th><th>CV</th><th>Sponsors</th><th>Card</th><th>Last login</th><th></th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="pager"><span class="small" id="shown"></span>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="pPrev" type="button">Previous</button><span class="small" id="pPage"></span><button class="btn sm" id="pNext" type="button">Next</button></div></div>
+  </section>
+</main>
+
+<script src="../assets/vendor/supabase-js-2.120.0/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js" integrity="sha384-xVOc29fEvSd2kiehn/G68i0AUsGb67RS3xxFcicOrdV+aizdO11IQHvq0VEMprf/" crossorigin="anonymous"></script>
+<script src="../assets/config.js?v=20261214b"></script>
+<script src="../assets/auth.js?v=20261220a"></script>
+<script src="../assets/crypto.js"></script>
+<script>
+{
+const { sb, C, esc, fmtDate } = HB;
+const $ = (s) => document.querySelector(s);
+let rows = [], privKey = null, publicKey = null;
+
+function gate(text, showForm) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#loginForm').hidden = !showForm; if (showForm) $('#loginForm input[type=email]')?.focus(); }
+HB.mountLogin($('#loginForm'));
+
+HB.onSession(async (session) => {
+  const user = session?.user;
+  if (!user || user.is_anonymous) return gate('Committee members log in with their email. We\'ll email you a code.', true);
+  if (/access_token/.test(location.hash)) history.replaceState(null, '', location.pathname);
+  $('#me').hidden = false; $('#meEmail').textContent = user.email || '';
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) return gate(`${user.email} is not on the committee list yet. Ask an owner to add you in Supabase.`, false);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  await Promise.all([loadRows(), loadSettings()]);
+});
+$('#logout').addEventListener('click', HB.logout);
+
+async function loadSettings() {
+  const { data } = await sb.from('settings').select('key,value').eq('key', 'cv_public_key');
+  publicKey = data?.[0]?.value || null;
+  if (!publicKey) { $('#keyState').className = 'msg bad'; $('#keyState').textContent = 'No public key set yet: create one on the Encryption key page'; }
+}
+async function loadRows() {
+  const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+  if (error) { $('#rows').innerHTML = `<tr><td colspan="10">${esc(error.message)}</td></tr>`; return; }
+  rows = data || []; render();
+}
+$('#fTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<option>${esc(t)}</option>`).join('');
+
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), t = $('#fTrack').value;
+  return rows.filter(r => (!$('#fSponsor').checked || r.consent_sponsors) && (!$('#fCv').checked || r.cv_path) &&
+    (t === 'All tracks' || r.hack_track === t) &&
+    (!q || [r.full_name, r.email, r.luma_email, r.school, r.course, r.hack_track, r.track].join(' ').toLowerCase().includes(q)));
+}
+const PER = 50; // people per page
+let page = 1;
+function render() {
+  const all = filtered(), pages = Math.max(1, Math.ceil(all.length / PER));
+  page = Math.min(Math.max(1, page), pages);
+  const list = all.slice((page - 1) * PER, page * PER);
+  $('#rows').innerHTML = list.map(r => `<tr>
+    <td>${esc(r.full_name || '—')}</td><td>${esc(r.email)}${r.luma_email ? `<br><span class="small">Luma: ${esc(r.luma_email)}</span>` : ''}</td>
+    <td>${esc([r.school, r.course].filter(Boolean).join(' · '))}</td><td>${esc(r.hack_track || '')}${r.track?.length ? `<div class="small clamp" title="${esc([].concat(r.track).join(', '))}">${esc([].concat(r.track).join(', '))}</div>` : ''}</td>
+    <td>${r.cv_path ? `<span class="yes">${esc(fmtDate(r.cv_uploaded_at))}</span>` : '<span class="no">—</span>'}</td>
+    <td>${r.consent_sponsors ? '<span class="yes">Yes</span>' : '<span class="no">No</span>'}</td>
+    <td>${r.card_published ? `<span class="yes">Shown</span> <button class="btn sm" data-hide="${esc(r.id)}" type="button">Hide</button>` : '<span class="no">Hidden</span>'}</td>
+    <td>${esc(fmtDate(r.last_seen_at))}</td>
+    <td>${r.cv_path ? `<button class="btn sm" data-cv="${esc(r.id)}" type="button">Open CV</button>` : ''}</td>
+    <td><button class="btn danger sm" data-del="${esc(r.id)}" type="button">Delete</button></td></tr>`).join('')
+    || '<tr><td colspan="10" class="small">No profiles match.</td></tr>';
+  $('#shown').textContent = all.length ? `Showing ${(page - 1) * PER + 1}–${(page - 1) * PER + list.length} of ${all.length}${all.length < rows.length ? ` (${rows.length} in all)` : ''}` : '';
+  $('#pPage').textContent = `Page ${page} of ${pages}`;
+  $('#pPrev').disabled = page <= 1; $('#pNext').disabled = page >= pages;
+}
+['#q', '#fSponsor', '#fCv', '#fTrack'].forEach(s => $(s).addEventListener('input', () => { page = 1; render(); }));
+$('#pPrev').addEventListener('click', () => { page--; render(); });
+$('#pNext').addEventListener('click', () => { page++; render(); });
+
+// ---------- private key ----------
+async function useKey(pem) {
+  try {
+    const k = await HBCrypto.importPrivatePem(pem);
+    if (publicKey && !(await HBCrypto.keysMatch(k, publicKey))) {
+      $('#keyState').className = 'msg info'; $('#keyState').textContent = 'Key loaded, but it does not match the current public key. It will only open CVs encrypted with an older key.';
+    } else { $('#keyState').className = 'msg ok'; $('#keyState').textContent = 'Key loaded for this tab'; }
+    privKey = k; $('#pem').value = ''; $('#forget').hidden = false;
+  } catch (e) { $('#keyState').className = 'msg bad'; $('#keyState').textContent = 'Could not read that key: ' + e.message; }
+}
+$('#loadKey').addEventListener('click', () => useKey($('#pem').value));
+$('#pemFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) await useKey(await f.text()); e.target.value = ''; });
+$('#forget').addEventListener('click', () => { privKey = null; $('#forget').hidden = true; $('#keyState').className = 'msg'; $('#keyState').textContent = 'No key loaded'; });
+
+// ---------- CVs ----------
+// Chinese names become pinyin (陈坤然 → Chen_Kunran), accents are dropped (José → Jose).
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+const romanize = (n) => n.replace(/\p{Script=Han}+/gu, (h) => {
+  const py = window.pinyinPro ? pinyinPro.pinyin(h, { toneType: 'none', type: 'array' }) : [];
+  return py.length ? ' ' + cap(py[0]) + (py.length > 1 ? ' ' + cap(py.slice(1).join('')) : '') + ' ' : ' ';
+}).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const clean = (n) => romanize(n || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
+const fname = (r) => (clean(r.full_name) || clean((r.email || '').split('@')[0]) || 'cv') + '.pdf';
+async function decryptRow(r) {
+  const { data, error } = await sb.storage.from('cvs').download(r.cv_path);
+  if (error) throw new Error(error.message);
+  return HBCrypto.decryptFile(await data.arrayBuffer(), privKey);
+}
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#rows').addEventListener('click', async e => {
+  const h = e.target.closest('[data-hide]');
+  if (h) {
+    if (!confirm('Hide this card from Team Match? The student can show it again from their profile.')) return;
+    const { error } = await sb.rpc('admin_hide_card', { target: h.dataset.hide });
+    if (error) return alert(error.message);
+    rows.find(x => x.id === h.dataset.hide).card_published = false; return render();
+  }
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    const r = rows.find(x => x.id === d.dataset.del);
+    if (!confirm(`Delete ${r.full_name || r.email || 'this account'} for good? This removes their account, card, CV and team requests. It cannot be undone.`)) return;
+    if (r.cv_path) { const x = await sb.storage.from('cvs').remove([r.cv_path]); if (x.error) return alert('Could not delete CV: ' + x.error.message); }
+    const { error } = await sb.rpc('admin_delete_user', { target: r.id });
+    if (error) return alert(error.message);
+    rows = rows.filter(x => x.id !== r.id); return render();
+  }
+  const b = e.target.closest('[data-cv]'); if (!b) return;
+  if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
+  const r = rows.find(x => x.id === b.dataset.cv);
+  b.disabled = true; $('#actMsg').textContent = 'Decrypting…';
+  try { saveBlob(new Blob([await decryptRow(r)], { type: 'application/pdf' }), fname(r)); $('#actMsg').textContent = ''; }
+  catch (err) { $('#actMsg').textContent = 'Could not open this CV: ' + err.message; }
+  b.disabled = false;
+});
+$('#zipCvs').addEventListener('click', async () => {
+  if (!privKey) { $('#actMsg').textContent = 'Load the private key first.'; return; }
+  const list = filtered().filter(r => r.cv_path);
+  if (!list.length) { $('#actMsg').textContent = 'No CVs in the current filter.'; return; }
+  const zip = new JSZip(), used = new Set(); let done = 0, failed = 0;
+  for (const r of list) {
+    $('#actMsg').textContent = `Decrypting ${done + 1} of ${list.length}…`;
+    try { let n = fname(r); while (used.has(n)) n = n.replace(/\.pdf$/, '_.pdf'); used.add(n); zip.file(n, await decryptRow(r)); }
+    catch { failed++; }
+    done++;
+  }
+  saveBlob(await zip.generateAsync({ type: 'blob' }), `hackbridge-cvs-${new Date().toISOString().slice(0, 10)}.zip`);
+  $('#actMsg').textContent = `Downloaded ${done - failed} CVs` + (failed ? `, ${failed} could not be opened (different key?)` : '') + '. Only share with sponsors CVs that have sponsor consent.';
+});
+$('#exportCsv').addEventListener('click', () => {
+  const cols = ['full_name', 'email', 'luma_email', 'school', 'course', 'year_of_study', 'hack_track', 'track', 'highlights', 'idea', 'linkedin', 'github', 'consent_sponsors', 'card_published', 'mailing_list', 'cv_uploaded_at', 'last_seen_at', 'created_at'];
+  const head = { hack_track: 'track', track: 'positions' };
+  const val = (r, c) => c === 'linkedin' || c === 'github' ? r.links?.[c] : r[c];
+  const cell = (v) => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csv = [cols.map(c => head[c] || c).join(','), ...filtered().map(r => cols.map(c => cell(val(r, c))).join(','))].join('\n');
+  saveBlob(new Blob(['﻿' + csv], { type: 'text/csv' }), `hackbridge-profiles-${new Date().toISOString().slice(0, 10)}.csv`);
+});
+
+}
+</script>
+</body>
+</html>
