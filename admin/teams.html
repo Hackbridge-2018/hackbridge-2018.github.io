@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams · Committee · Hackbridge</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.tstats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);background:var(--bg2);margin:20px 0}
+.tstats button{all:unset;cursor:pointer;padding:14px 18px;border-right:1px solid var(--line);font-size:13px;color:var(--muted)}.tstats button:last-child{border-right:0}
+.tstats button b{display:block;font:400 32px/1 var(--serif);color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+.tstats button[aria-pressed=true]{background:var(--bg3,#1d1f26);box-shadow:inset 0 -2px 0 var(--accent)}
+.tstats button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:700px){.tstats{grid-template-columns:repeat(3,minmax(0,1fr))}.tstats button{border-bottom:1px solid var(--line)}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.filters input[type=search]{flex:1 1 260px;width:auto}.filters select{width:auto;min-height:40px;padding:6px 10px}
+.offerbar{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);padding:12px 14px;margin-bottom:14px}.ob-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ob-row select{width:auto;min-height:36px;padding:6px 8px}.ob-row input[type=datetime-local]{min-height:36px;padding:6px 8px;background:none;color:var(--ink);border:1px solid var(--line2);color-scheme:dark}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:13px;text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--accent)}
+td{vertical-align:top}td select{width:auto;min-height:32px;padding:4px 8px;font-size:14px}
+details.mem summary{cursor:pointer;color:var(--muted);font-size:13px;white-space:nowrap}details.mem[open] summary{margin-bottom:6px}
+details.mem div{font-size:13px;line-height:1.5}
+.inv{font-size:13px;white-space:nowrap}.inv .late{color:var(--bad)}.inv .yes{color:var(--ok)}.inv .no{color:var(--bad)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="../hackathon/">HACKBRIDGE</a>
+    <span class="where">Committee</span>
+    <div class="me" id="me" hidden><a class="btn sm" href="./">Dashboard</a><span id="meEmail"></span><button class="btn sm" id="logout" type="button">Log out</button></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="gate" class="panel stack" style="max-width:560px">
+    <span class="lbl">Committee only</span>
+    <h1>Committee <em>teams.</em></h1>
+    <p class="muted" id="gateText">Committee members log in with their email. We'll email you a code.</p>
+    <div id="loginForm"></div>
+  </section>
+
+  <section id="app" hidden>
+    <a class="small" href="./">&larr; Committee dashboard</a>
+    <h1 style="margin-top:8px">Teams<em>.</em></h1>
+    <div class="tstats" id="teamStats" role="group" aria-label="Show teams by status"></div>
+    <p class="small" style="margin-bottom:14px">Sorted by when the team reached 2 members. Changing a status sends no email.</p>
+
+    <div class="filters">
+      <input type="search" id="tq" placeholder="Search team, member or email" aria-label="Search teams">
+      <select id="teamFilter" aria-label="Show teams"><option value="all">All statuses</option><option value="pending">Under review</option><option value="accepted">Accepted</option><option value="waitlist">Waitlist</option><option value="unsuccessful">Unsuccessful</option></select>
+      <select id="tTrack" aria-label="Track"></select>
+      <select id="tInv" aria-label="Invitation"><option value="all">Any invitation</option><option value="unsent">Accepted, not sent</option><option value="waiting">Sent, no reply yet</option><option value="late">No reply, past reply-by</option><option value="accepted">Team accepted</option><option value="declined">Team declined</option></select>
+      <button class="btn sm" id="exportTeams" type="button">Export CSV</button>
+    </div>
+
+    <div class="offerbar">
+      <div class="ob-row"><b id="selCount">0 teams selected</b>
+        <button class="linkbtn" id="selMatching" type="button"></button><button class="linkbtn" id="selNone" type="button" hidden>Clear selection</button></div>
+      <div class="ob-row"><select id="bulkStatus" aria-label="New status for the selected teams"><option value="">Change status to…</option><option value="pending">Under review</option><option value="accepted">Accepted</option><option value="waitlist">Waitlist</option><option value="unsuccessful">Unsuccessful</option></select>
+        <button class="btn sm" id="bulkApply" type="button">Apply</button></div>
+      <div class="ob-row"><span class="small">Reply by</span><input type="datetime-local" id="offerBy" aria-label="Reply by (UK time)"><span class="small">UK time · empty = 72 hours</span></div>
+      <div class="ob-row"><button class="btn sm" id="offerTest" type="button">Send a test to me</button>
+        <button class="btn sm solid" id="offerSend" type="button">Send invitations</button>
+        <button class="btn sm" id="remindNow" type="button">Send due reminders</button></div>
+      <p class="msg" id="offerMsg" hidden></p>
+      <p class="small">Only Accepted teams not yet emailed get an invitation. <b>&#9733;</b> = Meet the Builders.</p>
+    </div>
+
+    <div class="scroll"><table>
+      <thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all teams on this page"></th><th>Team</th><th>Track</th><th>Members</th><th>Priority from</th><th>Status</th><th>Invitation</th></tr></thead>
+      <tbody id="teams"></tbody>
+    </table></div>
+    <div class="pager"><span class="small" id="tShown"></span>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="tPrev" type="button">Previous</button><span class="small" id="tPage"></span><button class="btn sm" id="tNext" type="button">Next</button></div></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="../assets/config.js?v=20261214b"></script>
+<script src="../assets/auth.js?v=20261220a"></script>
+<script>
+{
+const { sb, C, esc } = HB;
+const $ = (s) => document.querySelector(s);
+
+function gate(text, showForm) { $('#gate').hidden = false; $('#app').hidden = true; $('#gateText').textContent = text; $('#loginForm').hidden = !showForm; if (showForm) $('#loginForm input[type=email]')?.focus(); }
+HB.mountLogin($('#loginForm'));
+HB.onSession(async (session) => {
+  const user = session?.user;
+  if (!user || user.is_anonymous) return gate('Committee members log in with their email. We\'ll email you a code.', true);
+  if (/access_token/.test(location.hash)) history.replaceState(null, '', location.pathname);
+  $('#me').hidden = false; $('#meEmail').textContent = user.email || '';
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) return gate(`${user.email} is not on the committee list yet. Ask an owner to add you in Supabase.`, false);
+  $('#gate').hidden = true; $('#app').hidden = false;
+  await loadTeams();
+});
+$('#logout').addEventListener('click', HB.logout);
+function saveBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// ---------- Teams (status labels in C.TEAM_STATUS) ----------
+let teamRows = [];
+const PER = 25; // teams per page
+let page = 1;
+async function loadTeams() {
+  const { data, error } = await sb.rpc('admin_list_teams');
+  if (error) { $('#teams').innerHTML = `<tr><td colspan="7">${esc(/admin_list_teams/.test(error.message) ? 'Run team_status.sql, team_status_more.sql and team_offers.sql in Supabase first.' : error.message)}</td></tr>`; return; }
+  teamRows = data || []; renderTeams();
+}
+$('#tTrack').innerHTML = ['All tracks', ...C.TRACKS, 'Not sure yet'].map(t => `<option>${esc(t)}</option>`).join('');
+const invState = (t) => !t.offer_sent_at ? (t.status === 'accepted' ? 'unsent' : '')
+  : t.offer_response || (new Date(t.offer_deadline) < new Date() ? 'late' : 'waiting');
+const shownTeams = () => {
+  const st = $('#teamFilter').value, tr = $('#tTrack').value, inv = $('#tInv').value;
+  const words = $('#tq').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return teamRows.filter(t => (st === 'all' || t.status === st)
+    && (tr === 'All tracks' || (t.hack_track || 'Not sure yet') === tr)
+    && (inv === 'all' || invState(t) === inv)
+    && (!words.length || ((h) => words.every(w => h.includes(w)))([t.name, ...t.members.flatMap(m => [m.name, m.email])].join(' ').toLowerCase())));
+};
+const onPage = (list) => list.slice((page - 1) * PER, page * PER);
+const picked = new Set(); // selected team ids (kept across pages, filters and reloads)
+const when = (d) => new Date(d).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function invitation(t) {
+  if (!t.offer_sent_at) return t.status === 'accepted' ? '<span class="small">Not sent</span>' : '';
+  const late = !t.offer_response && new Date(t.offer_deadline) < new Date();
+  const reply = t.offer_response === 'accepted' ? `<span class="yes">Accepted ${esc(when(t.offer_responded_at))}</span>`
+    : t.offer_response === 'declined' ? `<span class="no">Declined ${esc(when(t.offer_responded_at))}</span>`
+    : late ? '<span class="late">No reply, past reply-by</span>' : 'No reply yet';
+  return `Sent ${esc(when(t.offer_sent_at))}<br>Reply by ${esc(when(t.offer_deadline))}<br>${reply}${t.offer_reminded_at ? '<br><span class="small">Reminded ' + esc(when(t.offer_reminded_at)) + '</span>' : ''}`;
+}
+const showSel = () => {
+  const list = teamRows.filter(t => picked.has(t.id)), ready = list.filter(t => t.status === 'accepted' && !t.offer_sent_at), match = shownTeams();
+  $('#selCount').textContent = `${list.length} ${list.length === 1 ? 'team' : 'teams'} selected${list.length ? ` · ${ready.length} ready for an invitation` : ''}`;
+  $('#selMatching').hidden = !match.length || match.every(t => picked.has(t.id));
+  $('#selMatching').textContent = `Select all ${match.length} matching`;
+  $('#selNone').hidden = !list.length;
+};
+const offerMsg = (text, kind) => { $('#offerMsg').hidden = false; $('#offerMsg').className = 'msg ' + kind; $('#offerMsg').textContent = text; };
+const members = (t) => {
+  const lead = t.members.find(m => m.starter) || t.members[0] || {}, stars = t.members.filter(m => m.builders).length;
+  return `<details class="mem"><summary>${t.members.length} ${t.members.length === 1 ? 'member' : 'members'} · ${esc(lead.name || '')}${stars ? ` · ${stars}&#9733;` : ''}</summary><div>${t.members.map(m => `${esc(m.name || '')}${m.starter ? ' <span class="small">(starter)</span>' : ''}${m.builders ? ' <b title="Interested in Meet the Builders">&#9733;</b>' : ''}<br><a class="small" href="mailto:${esc(m.email || '')}">${esc(m.email || '')}</a>`).join('<br>')}</div></details>`;
+};
+function renderTeams() {
+  const n = (st) => teamRows.filter(t => t.status === st).length, cur = $('#teamFilter').value;
+  $('#teamStats').innerHTML = [['all', 'Registered', teamRows.length], ...Object.entries(C.TEAM_STATUS).map(([v, l]) => [v, l, n(v)])]
+    .map(([v, l, k]) => `<button type="button" data-st="${v}" aria-pressed="${cur === v}">${esc(l)}<b>${k}</b></button>`).join('');
+  for (const id of [...picked]) if (!teamRows.some(t => t.id === id)) picked.delete(id);
+  const all = shownTeams(), pages = Math.max(1, Math.ceil(all.length / PER));
+  page = Math.min(Math.max(1, page), pages);
+  const list = onPage(all);
+  $('#selAll').checked = list.length > 0 && list.every(t => picked.has(t.id));
+  $('#teams').innerHTML = list.length ? list.map(t => `<tr>
+    <td><input type="checkbox" data-pick="${esc(t.id)}"${picked.has(t.id) ? ' checked' : ''} aria-label="Select ${esc(t.name)}"></td>
+    <td><b>${esc(t.name)}</b></td><td>${esc(t.hack_track || 'Not sure yet')}</td><td>${members(t)}</td>
+    <td class="small" style="white-space:nowrap">${t.priority_from ? esc(new Date(t.priority_from).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'Only 1 member'}</td>
+    <td style="white-space:nowrap"><select data-team="${esc(t.id)}" aria-label="Status of ${esc(t.name)}">${Object.entries(C.TEAM_STATUS).map(([v, l]) => `<option value="${v}"${t.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td class="inv">${invitation(t)}</td></tr>`).join('')
+    : `<tr><td colspan="7" class="small">${teamRows.length ? 'No teams match these filters.' : 'No teams yet.'}</td></tr>`;
+  $('#tShown').textContent = all.length ? `Showing ${(page - 1) * PER + 1}–${(page - 1) * PER + list.length} of ${all.length}${all.length < teamRows.length ? ` (${teamRows.length} in all)` : ''}` : '';
+  $('#tPage').textContent = `Page ${page} of ${pages}`;
+  $('#tPrev').disabled = page <= 1; $('#tNext').disabled = page >= pages;
+  showSel();
+}
+const refilter = () => { page = 1; renderTeams(); };
+['#teamFilter', '#tTrack', '#tInv'].forEach(s => $(s).addEventListener('change', refilter));
+$('#tq').addEventListener('input', refilter);
+$('#teamStats').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if (!b) return; $('#teamFilter').value = b.dataset.st; refilter(); });
+$('#tPrev').addEventListener('click', () => { page--; renderTeams(); });
+$('#tNext').addEventListener('click', () => { page++; renderTeams(); });
+$('#teams').addEventListener('click', e => { const c = e.target.closest('input[data-pick]'); if (!c) return; c.checked ? picked.add(c.dataset.pick) : picked.delete(c.dataset.pick); $('#selAll').checked = onPage(shownTeams()).every(t => picked.has(t.id)); showSel(); });
+$('#selAll').addEventListener('change', e => { onPage(shownTeams()).forEach(t => e.target.checked ? picked.add(t.id) : picked.delete(t.id)); renderTeams(); });
+$('#selMatching').addEventListener('click', () => { shownTeams().forEach(t => picked.add(t.id)); renderTeams(); });
+$('#selNone').addEventListener('click', () => { picked.clear(); renderTeams(); });
+$('#bulkApply').addEventListener('click', async e => {
+  const st = $('#bulkStatus').value, ids = [...picked];
+  if (!st || !ids.length) return offerMsg('Select teams and a status first.', 'bad');
+  if (!confirm(`Change ${ids.length} ${ids.length === 1 ? 'team' : 'teams'} to ${C.TEAM_STATUS[st]}? No email is sent.`)) return;
+  e.target.disabled = true;
+  const { data, error } = await sb.rpc('admin_set_teams_status', { p_teams: ids, p_status: st });
+  e.target.disabled = false;
+  if (error) return offerMsg(error.message, 'bad');
+  offerMsg(`${data} ${data === 1 ? 'team' : 'teams'} changed to ${C.TEAM_STATUS[st]}.`, 'ok'); $('#bulkStatus').value = ''; loadTeams();
+});
+const replyBy = () => $('#offerBy').value ? new Date($('#offerBy').value).toISOString() : null; // the committee's browsers run on UK time
+async function callTeam(body, btn) {
+  btn.disabled = true;
+  try { const { data, error } = await sb.functions.invoke('team', { body }); if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); } return data; }
+  finally { btn.disabled = false; }
+}
+$('#offerTest').addEventListener('click', async e => {
+  try { const d = await callTeam({ action: 'offers', test: true, deadline: replyBy() }, e.target); offerMsg(d.failed?.length ? `Test not sent (check RESEND_API_KEY).` : `Test sent to ${d.to}: team lead, member and reminder versions. No team was emailed.`, d.failed?.length ? 'bad' : 'ok'); }
+  catch (err) { offerMsg(err.message, 'bad'); }
+});
+$('#offerSend').addEventListener('click', async e => {
+  const ready = teamRows.filter(t => picked.has(t.id) && t.status === 'accepted' && !t.offer_sent_at);
+  if (!ready.length) return offerMsg('No selected team is Accepted and not yet emailed.', 'bad');
+  const people = ready.reduce((n, t) => n + t.members.length, 0), by = replyBy();
+  if (by && new Date(by) < new Date(Date.now() + 12 * 3600e3)) return offerMsg('The reply-by time must be at least 12 hours from now.', 'bad');
+  if (!confirm(`Email the invitation to ${ready.length} ${ready.length === 1 ? 'team' : 'teams'} (${people} people)?\n\nReply by: ${by ? when(by) : '72 hours after sending'} (UK time)\n\nThis sends real emails and cannot be undone.`)) return;
+  try {
+    const d = await callTeam({ action: 'offers', teams: ready.map(t => t.id), deadline: by }, e.target);
+    offerMsg(d.failed?.length ? `Sent to ${d.teams} teams, but ${d.failed.length} emails failed: ${d.failed.join(', ')}. Email them yourself.` : `Invitation sent to ${d.teams} ${d.teams === 1 ? 'team' : 'teams'} (${d.emails} emails).`, d.failed?.length ? 'bad' : 'ok');
+    ready.forEach(t => picked.delete(t.id)); loadTeams();
+  } catch (err) { offerMsg(err.message, 'bad'); loadTeams(); }
+});
+$('#remindNow').addEventListener('click', async e => {
+  try { const d = await callTeam({ action: 'remind' }, e.target); offerMsg(d.reminded ? `Reminder sent to ${d.reminded} team ${d.reminded === 1 ? 'lead' : 'leads'}.` : 'No reminders due right now (only leads with no reply, within 24 hours of their reply-by, once).', 'ok'); loadTeams(); }
+  catch (err) { offerMsg(err.message, 'bad'); }
+});
+$('#teams').addEventListener('change', async e => {
+  const b = e.target.closest('select[data-team]'); if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.rpc('admin_set_team_status', { p_team: b.dataset.team, p_status: b.value });
+  if (error) { b.disabled = false; alert(error.message); return loadTeams(); }
+  loadTeams();
+});
+$('#exportTeams').addEventListener('click', () => {
+  const tcell = (v) => { let s = String(v ?? ''); if (/^\s*[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = shownTeams().flatMap(t => t.members.map(m => [t.name, t.hack_track || 'Not sure yet', C.TEAM_STATUS[t.status] || t.status, m.name, m.email, m.starter ? 'yes' : '', t.created_at, t.priority_from || '',
+    t.offer_sent_at || '', t.offer_deadline || '', t.offer_response || (t.offer_sent_at ? 'no reply' : ''), m.builders ? 'yes' : '']));
+  const csv = [['team', 'track', 'status', 'member', 'email', 'starter', 'registered', 'priority_from', 'invitation_sent', 'reply_by', 'team_reply', 'meet_the_builders'].join(','), ...rows.map(r => r.map(tcell).join(','))].join('\n');
+  saveBlob(new Blob(['\ufeff' + csv], { type: 'text/csv' }), `hackbridge-teams-${new Date().toISOString().slice(0, 10)}.csv`);
+});
+}
+</script>
+</body>
+</html>

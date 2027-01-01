@@ -65,6 +65,9 @@ dialog.team::backdrop{background:rgba(0,0,0,.6)}
 .req{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;gap:10px}
 .req q{color:var(--ink)}
 .luma-note{margin:0 0 4px;padding:14px 16px;border:1px solid var(--accent);border-left-width:4px;background:rgba(154,163,255,.1);color:var(--ink);font-size:15px;line-height:1.5}.luma-note b{display:block;margin-bottom:2px;color:var(--accent);font-size:16px}
+.cardwarn{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0;padding:14px 16px;border:1px solid rgba(255,143,143,.55);background:rgba(255,143,143,.08)}
+.cardwarn>div{flex:1 1 260px}.cardwarn b{display:block;color:var(--bad);font-size:16px;margin-bottom:2px}.cardwarn span:not(.cw-ic){color:var(--ink);font-size:14px}
+.cw-ic{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bad);color:#0d0e11;font:700 17px/28px var(--sans);text-align:center}
 </style>
 </head>
 <body>
@@ -768,10 +771,11 @@ async function loadTeam() {
       ${locked(mine) ? '' : mine.created_by_me ? `${reqList}<details class="edit"><summary>Edit name or track</summary>${teamForm(mine)}</details>`
         : '<p><button class="btn danger sm" type="button" data-leave>Leave team</button></p>'}`
     : want ? `<h2>Ask to join <em>${esc(want.name)}?</em></h2><p class="muted">${esc(want.hack_track || 'Not sure yet')} · ${want.size > C.TEAM_SAID ? want.size : want.size + ' / ' + C.TEAM_SAID} people</p>${members(want)}
+      ${want.size < C.TEAM_SAID && !mineOpen.some(r => r.team_id === want.id) && !profile?.card_published ? `<div class="cardwarn" role="alert"><span class="cw-ic" aria-hidden="true">!</span><div><b>Your teammate card is hidden</b><span>Show your teammate card on Team Match first, so the team can see who you are. Then come back and press Ask to join.</span></div><a class="btn solid sm" href="#me">Show my card</a></div>` : ''}
       <div class="savebar">${want.size >= C.TEAM_SAID ? '<span class="small">This team is full.</span>'
         : mineOpen.some(r => r.team_id === want.id) ? `<span class="small">You asked to join. Waiting for a reply · ${seeReq}</span>`
         : profile?.card_published ? '<button class="btn solid" type="button" data-join>Ask to join</button>'
-        : '<span class="small">Show your teammate card on Team Match first, so the team can see who you are.</span><a class="btn solid" href="#me">Show my card</a>'}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
+        : ''}<button class="btn" type="button" data-nojoin>Cancel</button></div>`
     : `<h2>Register your <em>team.</em></h2><p class="muted">Formed a team? One of you registers it here, then the others press Ask to join on the <a href="../hackathon/#board" style="color:var(--accent);padding:2px 0">Team Board</a> and you accept them, up to ${C.TEAM_SAID} people. Still looking for people? Find them on <a href="#teammates" style="color:var(--accent);padding:2px 0">Team Match</a> first.</p>
       ${mineOpen.length ? `<p class="msg">You've asked to join ${mineOpen.map(r => esc(r.team_name)).join(' and ')}. ${seeReq}</p>` : ''}${teamForm()}`)
     + '<p class="msg bad" id="tErr" role="alert" hidden></p>';
