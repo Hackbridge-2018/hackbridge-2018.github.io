@@ -795,7 +795,7 @@ $('#teamBox').addEventListener('submit', e => {
 $('#teamBox').addEventListener('click', e => {
   const b = e.target.closest('[data-leave],[data-join],[data-nojoin],[data-remove],[data-offer]'); if (!b) return;
   if (b.dataset.offer) {
-    if (confirm(b.dataset.offer === 'accepted' ? 'Accept the place for your whole team?' : 'Decline the place for your whole team? This cannot be undone.')) teamRpc('respond_team_offer', { p_answer: b.dataset.offer }, b);
+    if (confirm(b.dataset.offer === 'accepted' ? 'Accept the place for your whole team?' : 'Decline the place for your whole team? This cannot be undone.')) teamRpc('respond_team_offer', { p_answer: b.dataset.offer }, b, { action: 'confirm' });
   }
   else if ('nojoin' in b.dataset) { dropJoin(); loadTeam(); }
   else if (b.dataset.remove) { if (confirm('Remove this person from your team? They cannot join it again.')) teamRpc('remove_team_member', { p_user: b.dataset.remove }, b, { action: 'removed', user: b.dataset.remove }); }
