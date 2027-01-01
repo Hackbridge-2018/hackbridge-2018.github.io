@@ -19,7 +19,7 @@
 @media(max-width:700px){.tstats{grid-template-columns:repeat(3,minmax(0,1fr))}.tstats button{border-bottom:1px solid var(--line)}}
 .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .filters input[type=search]{flex:1 1 260px;width:auto}.filters select{width:auto;min-height:40px;padding:6px 10px}
-.offerbar{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);padding:12px 14px;margin-bottom:14px}.ob-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.offerbar{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line2);padding:12px 14px;margin-bottom:14px}.ob-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.confirmbox{display:flex;flex-direction:column;gap:8px;border:1px solid var(--accent);padding:12px 14px}
 .ob-row select{width:auto;min-height:36px;padding:6px 8px}.ob-row input[type=datetime-local]{min-height:36px;padding:6px 8px;background:none;color:var(--ink);border:1px solid var(--line2);color-scheme:dark}
 .linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:13px;text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--accent)}
 td{vertical-align:top}td select{width:auto;min-height:32px;padding:4px 8px;font-size:14px}
@@ -62,14 +62,18 @@ details.mem div{font-size:13px;line-height:1.5}
     <div class="offerbar">
       <div class="ob-row"><b id="selCount">0 teams selected</b>
         <button class="linkbtn" id="selMatching" type="button"></button><button class="linkbtn" id="selNone" type="button" hidden>Clear selection</button></div>
-      <div class="ob-row"><select id="bulkStatus" aria-label="New status for the selected teams"><option value="">Change status to…</option><option value="pending">Under review</option><option value="accepted">Accepted</option><option value="waitlist">Waitlist</option><option value="unsuccessful">Unsuccessful</option></select>
+      <div class="ob-row"><select id="bulkStatus" aria-label="New status for the selected teams"><option value="">Change status to…</option><option value="pending">Under review</option><option value="waitlist">Waitlist</option><option value="unsuccessful">Unsuccessful</option></select>
         <button class="btn sm" id="bulkApply" type="button">Apply</button></div>
       <div class="ob-row"><span class="small">Reply by</span><input type="datetime-local" id="offerBy" aria-label="Reply by (UK time)"><span class="small">UK time · empty = 72 hours</span></div>
       <div class="ob-row"><button class="btn sm" id="offerTest" type="button">Send a test to me</button>
-        <button class="btn sm solid" id="offerSend" type="button">Send invitations</button>
+        <button class="btn sm solid" id="offerSend" type="button">Accept &amp; send invitations</button>
         <button class="btn sm" id="remindNow" type="button">Send due reminders</button></div>
+      <div class="confirmbox" id="offerConfirm" hidden>
+        <b id="ocTitle"></b><div class="small" id="ocTeams"></div><div class="small" id="ocBy"></div>
+        <div class="ob-row"><button class="btn sm solid" id="ocGo" type="button">Confirm and send</button><button class="btn sm" id="ocCancel" type="button">Cancel</button></div>
+      </div>
       <p class="msg" id="offerMsg" hidden></p>
-      <p class="small">Only Accepted teams not yet emailed get an invitation. <b>&#9733;</b> = Meet the Builders.</p>
+      <p class="small">Accepting always sends the invitation. <b>&#9733;</b> = Meet the Builders.</p>
     </div>
 
     <div class="scroll"><table>
@@ -163,7 +167,7 @@ function renderTeams() {
     <td><input type="checkbox" data-pick="${esc(t.id)}"${picked.has(t.id) ? ' checked' : ''} aria-label="Select ${esc(t.name)}"></td>
     <td><b>${esc(t.name)}</b></td><td>${esc(t.hack_track || 'Not sure yet')}</td><td>${members(t)}</td>
     <td class="small" style="white-space:nowrap">${t.priority_from ? esc(new Date(t.priority_from).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'Only 1 member'}</td>
-    <td style="white-space:nowrap"><select data-team="${esc(t.id)}" aria-label="Status of ${esc(t.name)}">${Object.entries(C.TEAM_STATUS).map(([v, l]) => `<option value="${v}"${t.status === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td style="white-space:nowrap"><select data-team="${esc(t.id)}" aria-label="Status of ${esc(t.name)}">${Object.entries(C.TEAM_STATUS).map(([v, l]) => `<option value="${v}"${t.status === v ? ' selected' : v === 'accepted' ? ' disabled' : ''}>${l}</option>`).join('')}</select></td>
     <td class="inv">${invitation(t)}</td></tr>`).join('')
     : `<tr><td colspan="7" class="small">${teamRows.length ? 'No teams match these filters.' : 'No teams yet.'}</td></tr>`;
   $('#tShown').textContent = all.length ? `Showing ${(page - 1) * PER + 1}–${(page - 1) * PER + list.length} of ${all.length}${all.length < teamRows.length ? ` (${teamRows.length} in all)` : ''}` : '';
@@ -201,17 +205,29 @@ $('#offerTest').addEventListener('click', async e => {
   try { const d = await callTeam({ action: 'offers', test: true, deadline: replyBy() }, e.target); offerMsg(d.failed?.length ? `Test not sent (check RESEND_API_KEY).` : `Test sent to ${d.to}: team lead, member and reminder versions. No team was emailed.`, d.failed?.length ? 'bad' : 'ok'); }
   catch (err) { offerMsg(err.message, 'bad'); }
 });
-$('#offerSend').addEventListener('click', async e => {
-  const ready = teamRows.filter(t => picked.has(t.id) && t.status === 'accepted' && !t.offer_sent_at);
-  if (!ready.length) return offerMsg('No selected team is Accepted and not yet emailed.', 'bad');
-  const people = ready.reduce((n, t) => n + t.members.length, 0), by = replyBy();
+let toSend = [];
+$('#offerSend').addEventListener('click', () => {
+  toSend = teamRows.filter(t => picked.has(t.id) && !t.offer_sent_at);
+  if (!toSend.length) return offerMsg(picked.size ? 'The selected teams already have an invitation.' : 'Tick the teams to accept first.', 'bad');
+  const by = replyBy();
   if (by && new Date(by) < new Date(Date.now() + 12 * 3600e3)) return offerMsg('The reply-by time must be at least 12 hours from now.', 'bad');
-  if (!confirm(`Email the invitation to ${ready.length} ${ready.length === 1 ? 'team' : 'teams'} (${people} people)?\n\nReply by: ${by ? when(by) : '72 hours after sending'} (UK time)\n\nThis sends real emails and cannot be undone.`)) return;
+  const people = toSend.reduce((n, t) => n + t.members.length, 0), names = toSend.map(t => t.name);
+  $('#ocTitle').textContent = `Accept and email ${toSend.length} ${toSend.length === 1 ? 'team' : 'teams'} (${people} people)?`;
+  $('#ocTeams').textContent = names.slice(0, 12).join(' · ') + (names.length > 12 ? ` · +${names.length - 12} more` : '');
+  $('#ocBy').textContent = `Reply by ${by ? when(by) : '72 hours after sending'} (UK time). Real emails; cannot be undone.`;
+  $('#offerConfirm').hidden = false; $('#offerMsg').hidden = true;
+});
+$('#ocCancel').addEventListener('click', () => { $('#offerConfirm').hidden = true; toSend = []; });
+$('#ocGo').addEventListener('click', async e => {
+  const ids = toSend.map(t => t.id), toAccept = toSend.filter(t => t.status !== 'accepted').map(t => t.id);
+  $('#offerConfirm').hidden = true;
   try {
-    const d = await callTeam({ action: 'offers', teams: ready.map(t => t.id), deadline: by }, e.target);
-    offerMsg(d.failed?.length ? `Sent to ${d.teams} teams, but ${d.failed.length} emails failed: ${d.failed.join(', ')}. Email them yourself.` : `Invitation sent to ${d.teams} ${d.teams === 1 ? 'team' : 'teams'} (${d.emails} emails).`, d.failed?.length ? 'bad' : 'ok');
-    ready.forEach(t => picked.delete(t.id)); loadTeams();
-  } catch (err) { offerMsg(err.message, 'bad'); loadTeams(); }
+    if (toAccept.length) { const { error } = await sb.rpc('admin_set_teams_status', { p_teams: toAccept, p_status: 'accepted' }); if (error) throw error; }
+    const d = await callTeam({ action: 'offers', teams: ids, deadline: replyBy() }, e.target);
+    offerMsg(d.failed?.length ? `Sent to ${d.teams} teams, but ${d.failed.length} emails failed: ${d.failed.join(', ')}. Email them yourself.` : `Accepted and invitation sent to ${d.teams} ${d.teams === 1 ? 'team' : 'teams'} (${d.emails} emails).`, d.failed?.length ? 'bad' : 'ok');
+    ids.forEach(id => picked.delete(id));
+  } catch (err) { offerMsg(err.message, 'bad'); }
+  toSend = []; loadTeams();
 });
 $('#remindNow').addEventListener('click', async e => {
   try { const d = await callTeam({ action: 'remind' }, e.target); offerMsg(d.reminded ? `Reminder sent to ${d.reminded} team ${d.reminded === 1 ? 'lead' : 'leads'}.` : 'No reminders due right now (only leads with no reply, within 24 hours of their reply-by, once).', 'ok'); loadTeams(); }
